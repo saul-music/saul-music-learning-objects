@@ -1,9 +1,14 @@
 # Estado de saul-music-learning-objects
 
-> Registro vivo. Última actualización: 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
+> Registro vivo. Última actualización: 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
 
 ## Paso actual
 
+- **Vigilar el reloj y recuperar el audio (O28; 2026-12-03, en PR):** con O27 el usuario mejoró, pero el registro siguiente mostró un contexto «running»
+  cuyo reloj no avanza tras `interrupted` → `suspended` (`resume()` resuelve bien), un contexto nuevo también mudo y un `<audio>` que sí suena. Ahora, tras
+  reanudar, se comprueba el reloj a los 400 ms y, si no corre, se prueba (1) reactivar la sesión con `<audio>` silencioso y `resume()`, (2) `suspend()` +
+  `resume()`, y si nada sirve Aprende avisa «El sonido se detuvo. Cierra esta pestaña y ábrela de nuevo.». Verificado: 160 pruebas y Aprende compila.
+  **Pendiente (no comprobado):** que algún paso recupere el sonido en un iPhone real (el registro dice cuál); el aviso a ojo.
 - **`resume()` en cada gesto (O27; 2026-12-03, en PR):** el panel de O26 reprodujo el fallo en iPhone al salir a WhatsApp y volver: el contexto
   sigue en `running` sin ningún cambio de estado y el sonido no vuelve; nuestro código no lo reintentaba porque solo llamaba a `resume()` si
   el estado no era `running`. El reproductor de render (que no falla) llama a `resume()` en cada ▶. Paso 1: `resumeAudio()` llama a `resume()`
@@ -56,3 +61,4 @@
 2026-11-25 · Aprende sin sesión salta directo a entrar (O25, en PR) · antes mostraba una pantalla con un botón: dos pasos; ahora va a `/entrar.html?volver=/aprende/…` y vuelve a la misma lección · pendiente: mezclar y verificar en producción
 2026-12-02 · diagnóstico de audio en Aprende · plan aprobado; `packages/audio` suma registro y panel, activos solo con `?debug=audio`; sin arreglo del sonido · pendiente: iPhone real, primer registro de un fallo · O26
 2026-12-03 · resume() en cada gesto · registros de O26 muestran contexto «running» sin cambios de estado y sin sonido; comparado con el reproductor de render, que llama a resume() en cada ▶ · pendiente: prueba en iPhone real, paso 2 si no basta · O27
+2026-12-03 · vigilar el reloj y recuperar el audio · registro con reloj congelado tras interrupted→suspended, contexto nuevo mudo y <audio> sonando; plan aprobado, juegos en PR · pendiente: prueba en iPhone real · O28

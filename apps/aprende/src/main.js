@@ -4,7 +4,7 @@ import "@saul-music/theme/acordia.css";
 import "@saul-music/theme/base.css";
 import "@saul-music/lo-kit/kit.css";
 import "./aprende.css";
-import { createSampler, createSfx, enableAudioDebug, GUITAR_NYLON_NOTES, installGestureUnlock, mountAudioDebugPanel, resumeAudio } from "@saul-music/audio";
+import { createSampler, createSfx, enableAudioDebug, GUITAR_NYLON_NOTES, installGestureUnlock, mountAudioDebugPanel, onAudioStuck, resumeAudio } from "@saul-music/audio";
 import { shapeMidis } from "@saul-music/lo-chord-shapes";
 import { el, rich } from "@saul-music/lo-kit";
 import { ApiError, createApi } from "./api.js";
@@ -32,6 +32,14 @@ mountAudioDebugPanel({
     { label: "Efecto", run: () => { resumeAudio(); sfx.unlock(); sfx.correct(2); } },
   ],
 });
+
+// O28: si el audio se detuvo y no se pudo recuperar (iOS tras volver de otra app), un aviso discreto en vez de un juego mudo.
+const audioNotice = el("div", { class: "ap-audio-notice", role: "status" },
+  el("span", {}, "El sonido se detuvo. Cierra esta pestaña y ábrela de nuevo."),
+  el("button", { class: "lo-btn lo-btn--ghost lo-btn--sm", type: "button", onclick: () => { audioNotice.hidden = true; } }, "Entendido"));
+audioNotice.hidden = true;
+document.body.append(audioNotice);
+onAudioStuck((isStuck) => { audioNotice.hidden = !isStuck; });
 
 const state = { api: null, auth: null, progress: {} };
 let unmount = null;

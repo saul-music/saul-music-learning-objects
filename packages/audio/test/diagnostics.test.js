@@ -144,6 +144,7 @@ describe("resume() con el diagnóstico activo", () => {
 describe("tras volver a la pestaña (O27)", () => {
   let handlers;
   let clockNow;
+  const fire = (t) => (handlers[t] ?? []).forEach((f) => f());
   const boot = async (state = "running") => {
     vi.resetModules();
     vi.useFakeTimers();
@@ -151,7 +152,7 @@ describe("tras volver a la pestaña (O27)", () => {
     clockNow = 0;
     globalThis.location = { search: "?debug=audio" };
     globalThis.sessionStorage = fakeStorage();
-    globalThis.document = { visibilityState: "visible", addEventListener: (t, f) => { handlers[t] = f; } };
+    globalThis.document = { visibilityState: "visible", addEventListener: (t, f) => { (handlers[t] ??= []).push(f); } };
     globalThis.addEventListener = () => {};
     const audioSession = { type: "playback", state: "active", addEventListener: (t, f) => { handlers[`as:${t}`] = f; } };
     Object.defineProperty(globalThis.navigator, "audioSession", { value: audioSession, configurable: true });
@@ -164,6 +165,7 @@ describe("tras volver a la pestaña (O27)", () => {
     d.enableAudioDebug();
     const c = await import("../src/context.js");
     c.audioContext();
+    c.installGestureUnlock(globalThis.document);
     return { d, c, audioSession };
   };
   afterEach(() => {
@@ -175,7 +177,7 @@ describe("tras volver a la pestaña (O27)", () => {
   it("al volver mide el reloj: «quieto» si el contexto dice running pero no avanza", async () => {
     const { d } = await boot();
     globalThis.document.visibilityState = "visible";
-    handlers.visibilitychange();
+    fire("visibilitychange");
     vi.advanceTimersByTime(600);
     const clock = d.audioLog().entries().find((e) => e.e === "clock");
     expect(clock).toMatchObject({ test: "al-volver", state: "running", clock: "quieto" });
@@ -183,7 +185,7 @@ describe("tras volver a la pestaña (O27)", () => {
 
   it("si el reloj avanza lo anota como «avanza»", async () => {
     const { d } = await boot();
-    handlers.visibilitychange();
+    fire("visibilitychange");
     clockNow = 0.7;
     vi.advanceTimersByTime(600);
     expect(d.audioLog().entries().find((e) => e.e === "clock").clock).toBe("avanza");
@@ -193,7 +195,7 @@ describe("tras volver a la pestaña (O27)", () => {
     const { d, c } = await boot();
     c.resumeAudio();
     expect(d.audioLog().entries().filter((e) => e.e === "resume-call")).toHaveLength(0);
-    handlers.visibilitychange();
+    fire("visibilitychange");
     c.resumeAudio();
     c.resumeAudio();
     expect(d.audioLog().entries().filter((e) => e.e === "resume-call")).toHaveLength(1);
