@@ -140,3 +140,70 @@ describe("resume() con el diagnóstico activo", () => {
     expect(d.audioLog().entries().some((e) => e.e === "resume-pending")).toBe(false);
   });
 });
+
+describe("tras volver a la pestaña (O27)", () => {
+  let handlers;
+  let clockNow;
+  const boot = async (state = "running") => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    handlers = {};
+    clockNow = 0;
+    globalThis.location = { search: "?debug=audio" };
+    globalThis.sessionStorage = fakeStorage();
+    globalThis.document = { visibilityState: "visible", addEventListener: (t, f) => { handlers[t] = f; } };
+    globalThis.addEventListener = () => {};
+    const audioSession = { type: "playback", state: "active", addEventListener: (t, f) => { handlers[`as:${t}`] = f; } };
+    Object.defineProperty(globalThis.navigator, "audioSession", { value: audioSession, configurable: true });
+    globalThis.AudioContext = class {
+      constructor() { this.state = state; this.sampleRate = 48000; }
+      get currentTime() { return clockNow; }
+      resume() { return Promise.resolve(); }
+    };
+    const d = await import("../src/diagnostics.js");
+    d.enableAudioDebug();
+    const c = await import("../src/context.js");
+    c.audioContext();
+    return { d, c, audioSession };
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    for (const k of ["location", "sessionStorage", "document", "addEventListener", "AudioContext"]) delete globalThis[k];
+    delete globalThis.navigator.audioSession;
+  });
+
+  it("al volver mide el reloj: «quieto» si el contexto dice running pero no avanza", async () => {
+    const { d } = await boot();
+    globalThis.document.visibilityState = "visible";
+    handlers.visibilitychange();
+    vi.advanceTimersByTime(600);
+    const clock = d.audioLog().entries().find((e) => e.e === "clock");
+    expect(clock).toMatchObject({ test: "al-volver", state: "running", clock: "quieto" });
+  });
+
+  it("si el reloj avanza lo anota como «avanza»", async () => {
+    const { d } = await boot();
+    handlers.visibilitychange();
+    clockNow = 0.7;
+    vi.advanceTimersByTime(600);
+    expect(d.audioLog().entries().find((e) => e.e === "clock").clock).toBe("avanza");
+  });
+
+  it("el primer gesto tras volver se anota aunque el contexto diga running, y los siguientes no", async () => {
+    const { d, c } = await boot();
+    c.resumeAudio();
+    expect(d.audioLog().entries().filter((e) => e.e === "resume-call")).toHaveLength(0);
+    handlers.visibilitychange();
+    c.resumeAudio();
+    c.resumeAudio();
+    expect(d.audioLog().entries().filter((e) => e.e === "resume-call")).toHaveLength(1);
+  });
+
+  it("anota el estado de la sesión de audio y sus cambios", async () => {
+    const { d, audioSession } = await boot();
+    audioSession.state = "interrupted";
+    handlers["as:statechange"]();
+    const ev = d.audioLog().entries().find((e) => e.e === "audiosession");
+    expect(ev).toMatchObject({ session: "playback", sessionState: "interrupted" });
+  });
+});

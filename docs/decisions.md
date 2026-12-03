@@ -226,3 +226,10 @@ Accesibilidad de Aprende: al avanzar o retroceder, el foco pasa al **título de 
 **Lectura esperada:** si el contexto nuevo y el `<audio>` tampoco suenan, la sesión de audio de Safari está atascada y el arreglo no puede estar en nuestro código; si solo falla el contexto de la página, sí.
 **Límite:** sin sesión, la redirección a entrar (O25) pierde el `?debug`; hay que abrir el enlace con la sesión ya iniciada.
 **Fuera de alcance:** cualquier arreglo del sonido (recrear el contexto, reintentos al volver a la pestaña).
+
+## O27 · `resume()` en cada gesto, aunque el contexto diga «running» (2026-12-03)
+
+**Contexto:** el panel de O26 reprodujo el fallo en dos registros de un iPhone (salir a WhatsApp y volver): el contexto se mantiene en `running`, **no hay ningún `statechange`, `resume-pending` ni `resume-error`**, y aun así el sonido no vuelve. Nuestro `resumeAudio()` solo llamaba a `resume()` si `state !== "running"`, así que nunca lo reintentaba. El reproductor de render no sufre el fallo; leyendo su código (`acordia.js`) llama a `ctx.resume()` en cada ▶ sin mirar el estado (`AL.resume`) y se detiene al ocultarse la página.
+**Decisión (paso 1, a prueba):** `resumeAudio()` llama a `resume()` en cada gesto, también con el contexto en `running`. Es el cambio mínimo que imita esa diferencia. Nada más cambia el comportamiento. El diagnóstico (solo con `?debug=audio`) suma: estado de la sesión de audio (`navigator.audioSession.state` y su `statechange`), `currentTime` y una comprobación de si el reloj del contexto avanza (al volver a la pestaña y tras cada `resume()` anotado), y el panel muestra el reloj y la sesión.
+**No sabemos** si un `resume()` sobre un contexto «running» reactiva la salida en iOS: es la prueba más barata, no una conclusión. **Si no basta (paso 2):** `suspend()` + `resume()`, o recrear el contexto y volver a decodificar las muestras del sampler, decidido con el registro nuevo.
+**Criterio de cierre:** una persona repite el escenario en un iPhone real (WhatsApp y volver) y el sonido vuelve. Sin eso queda pendiente.
