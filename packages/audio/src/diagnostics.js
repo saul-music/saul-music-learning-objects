@@ -9,7 +9,7 @@ export const FLAG_KEY = "acordia-audio-debug";
 export const MAX_EVENTS = 200;
 
 // Lo único que puede entrar a una entrada del registro. Todo lo demás se descarta.
-const ALLOWED_KEYS = ["state", "visibility", "session", "rate", "persisted", "error", "test", "heard"];
+const ALLOWED_KEYS = ["state", "visibility", "session", "sessionState", "clock", "rate", "persisted", "error", "test", "heard"];
 const MAX_TEXT = 40;
 
 /** Deja solo claves permitidas con valores simples y cortos. */
@@ -73,6 +73,18 @@ export function createLog({ storage = null, max = MAX_EVENTS, now = Date.now } =
 
 let enabled = false;
 let log = createLog();
+const visibleHooks = [];
+
+/** Para el contexto de audio: algo que correr cada vez que la pestaña vuelve a verse (solo con el diagnóstico). */
+export function addVisibleHook(fn) {
+  visibleHooks.push(fn);
+}
+
+/** Tipo y estado de la sesión de audio del navegador (Safari 16.4+): «active», «inactive» o «interrupted». */
+const sessionInfo = () => {
+  const a = globalThis.navigator?.audioSession;
+  return a ? { session: a.type, sessionState: a.state } : {};
+};
 
 const safeStorage = () => {
   try {
@@ -117,8 +129,16 @@ export function enableAudioDebug() {
   log = createLog({ storage });
   const doc = globalThis.document;
   const state = () => ({ visibility: doc?.visibilityState });
-  log.add("load", state());
-  doc?.addEventListener("visibilitychange", () => log.add("visibilitychange", state()));
+  log.add("load", { ...state(), ...sessionInfo() });
+  doc?.addEventListener("visibilitychange", () => {
+    log.add("visibilitychange", { ...state(), ...sessionInfo() });
+    if (doc.visibilityState === "visible") visibleHooks.forEach((fn) => fn());
+  });
+  try {
+    globalThis.navigator?.audioSession?.addEventListener?.("statechange", () => log.add("audiosession", sessionInfo()));
+  } catch {
+    /* sin audioSession */
+  }
   doc?.addEventListener("freeze", () => log.add("freeze", state()));
   globalThis.addEventListener?.("pageshow", (ev) => log.add("pageshow", { persisted: Boolean(ev?.persisted), ...state() }));
   globalThis.addEventListener?.("pagehide", (ev) => log.add("pagehide", { persisted: Boolean(ev?.persisted), ...state() }));
@@ -129,4 +149,5 @@ export function enableAudioDebug() {
 export function resetAudioDebugForTests() {
   enabled = false;
   log = createLog();
+  visibleHooks.length = 0;
 }

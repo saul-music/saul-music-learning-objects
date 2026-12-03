@@ -47,6 +47,14 @@ describe("contexto de audio para iPhone", () => {
     expect(c.state).toBe("running");
   });
 
+  it("llama a resume() en un gesto aunque el contexto diga «running» (O27: iOS puede dejarlo mudo sin avisar)", () => {
+    const c = mod.audioContext();
+    c.state = "running";
+    const before = calls.filter((x) => x === "resume").length;
+    mod.resumeAudio();
+    expect(calls.filter((x) => x === "resume")).toHaveLength(before + 1);
+  });
+
   it("decodifica con promesa aunque Safari antiguo solo llame callbacks", async () => {
     const oldSafari = { decodeAudioData: (_ab, ok) => { ok("buffer"); return undefined; } };
     await expect(mod.decodeAudio(oldSafari, new ArrayBuffer(8))).resolves.toBe("buffer");

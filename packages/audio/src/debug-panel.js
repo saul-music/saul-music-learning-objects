@@ -53,11 +53,28 @@ export function mountAudioDebugPanel({ extraTests = [], root = globalThis.docume
   body.hidden = true;
   const info = mk("pre", "ac-audiodebug__info");
   const status = mk("p", "ac-audiodebug__status");
+  let lastClock = null;
+  let lastAt = 0;
+  let clockLabel = "sin medir";
   const paint = () => {
     const c = currentAudioContext();
+    const t = c ? c.currentTime : null;
+    // Se compara con la lectura anterior solo si pasó casi medio segundo (dos lecturas seguidas darían «quieto» falso).
+    const nowMs = performance.now();
+    if (t != null && lastClock != null && nowMs - lastAt >= 400) {
+      clockLabel = t > lastClock ? "avanza" : "quieto";
+      lastClock = t;
+      lastAt = nowMs;
+    } else if (t != null && lastClock == null) {
+      lastClock = t;
+      lastAt = nowMs;
+    }
+    const clock = t == null ? "-" : `${t.toFixed(2)} s (${clockLabel})`;
+    const a = globalThis.navigator?.audioSession;
     info.textContent = [
       `contexto: ${c ? c.state : "sin crear"}`,
-      `sesión de audio: ${globalThis.navigator?.audioSession?.type ?? "no disponible"}`,
+      `reloj: ${clock}`,
+      `sesión de audio: ${a ? `${a.type} / ${a.state}` : "no disponible"}`,
       `frecuencia: ${c ? c.sampleRate : "-"} Hz`,
       `pantalla: ${doc.visibilityState}`,
       `eventos en el registro: ${audioLog().entries().length}`,

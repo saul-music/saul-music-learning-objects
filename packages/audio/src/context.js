@@ -7,7 +7,7 @@
 // Además, iOS suspende o «interrumpe» el contexto al cambiar de app: solo un gesto lo reanuda, así
 // que se reanuda en cada toque.
 
-import { audioDebugEnabled, logAudio } from "./diagnostics.js";
+import { addVisibleHook, audioDebugEnabled, logAudio } from "./diagnostics.js";
 
 // 20 ms de silencio en WAV (8 bits, 8 kHz): solo sirve para cambiar la sesión de audio en iOS antiguo.
 const SILENT_WAV = "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
@@ -75,18 +75,43 @@ function trackResume(c, p) {
   );
 }
 
-/** Reanuda el audio. Llamar dentro de un gesto del usuario (toque, clic, tecla). */
+// Solo con el diagnóstico: tras volver a la pestaña, el siguiente gesto se anota aunque el contexto diga «running».
+let returned = false;
+addVisibleHook(() => {
+  returned = true;
+  checkClock("al-volver");
+});
+
+/** Solo con el diagnóstico: ¿el reloj del contexto avanza? Un contexto «running» con el reloj quieto no saca sonido. */
+export function checkClock(why, wait = 500) {
+  const c = ctx;
+  if (!c || !audioDebugEnabled()) return;
+  const t0 = c.currentTime;
+  setTimeout(() => logAudio("clock", { test: why, state: c.state, clock: c.currentTime > t0 ? "avanza" : "quieto" }), wait);
+}
+
+/**
+ * Reanuda el audio. Llamar dentro de un gesto del usuario (toque, clic, tecla).
+ * O27: se llama a `resume()` también con el contexto en «running». Tras volver de otra app, iOS puede dejarlo
+ * diciendo «running» sin sacar sonido (los registros de O26 no muestran ningún cambio de estado); el reproductor de
+ * render, que llama a `resume()` en cada ▶, no lo sufre.
+ */
 export function resumeAudio() {
   setPlaybackSession();
   unlockHtmlAudio();
   const c = audioContext();
-  if (c && c.state !== "running" && c.resume) {
+  if (c && c.resume) {
     const debug = audioDebugEnabled();
-    if (debug) logAudio("resume-call", { state: c.state });
+    // Con el diagnóstico solo se anota lo que importa: contexto no corriendo o primer gesto tras volver (no cada toque).
+    const notable = debug && (c.state !== "running" || returned);
+    if (debug) returned = false;
+    if (notable) logAudio("resume-call", { state: c.state });
     try {
       const p = c.resume();
-      if (debug) trackResume(c, p);
-      else if (p?.catch) p.catch(() => {});
+      if (notable) {
+        trackResume(c, p);
+        if (c.state === "running") checkClock("tras-resume");
+      } else if (p?.catch) p.catch(() => {});
     } catch {
       /* se intentará en el próximo gesto */
     }
