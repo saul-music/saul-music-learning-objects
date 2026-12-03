@@ -214,3 +214,15 @@ Accesibilidad de Aprende: al avanzar o retroceder, el foco pasa al **título de 
 
 **Contexto:** sin sesión, Aprende mostraba «Entra para aprender» con un botón que llevaba a `/entrar.html`: dos pasos.
 **Decisión:** `main.js` redirige con `location.replace` a `/entrar.html?volver=/aprende/<ruta>`; la página de entrada devuelve a la misma ruta al terminar. La pantalla queda de respaldo. Sin cambio en «Un paso más» (falta aceptar el aviso) ni en «Entrar de nuevo» (sesión no reconocida), que explican algo. Comprobado con una compilación de prueba y Firebase simulado sin usuario: de `/aprende/` y de `/aprende/#/basico/ritmo` va a entrar con la ruta intacta.
+
+## O26 · Panel de diagnóstico de audio en Aprende, solo con `?debug=audio` (2026-12-02)
+
+**Contexto:** una persona en iPhone bloqueó el celular mientras jugaba en Aprende; al volver el sonido no regresó y recargar no lo arregló. Es el mismo patrón del pendiente 20 del control (bug de audio en iPhone, RD15). Aprende no tenía diagnóstico; solo el playground (O10). El código reanuda el contexto en cada gesto (`installGestureUnlock`) pero no registra qué pasa con `resume()` ni escucha el ciclo de vida de la página.
+**Decisión:** instrumentar, no arreglar. `packages/audio` suma `diagnostics.js` (registro de los últimos 200 eventos en `sessionStorage`, sobrevive a recargar) y `debug-panel.js` (panel plegable con tres pitidos: contexto de la página, contexto nuevo y `<audio>`; «Se oyó» / «No se oyó»; «Copiar registro»; «Limpiar»). Aprende lo monta con sus pruebas «Guitarra (A)» y «Efecto».
+- **Solo con `?debug=audio`** (la bandera queda en `sessionStorage`; `?debug=off` la quita). Sin ella no se instala ningún oyente ni se escribe nada: el comportamiento de todos los demás es idéntico (prueba), para no influir en un fallo que aún no entendemos.
+- El registro guarda solo nombres de evento, estados del audio y tiempos; una lista cerrada de claves (`sanitize`) descarta todo lo demás. Nunca cuenta, correo, lección, avance, rutas ni `userAgent`. Nada sale del navegador: la persona copia y envía.
+- Eventos: `create`, `statechange`, `resume-call`, `resume-ok`, `resume-error`, `resume-pending` (sin respuesta en 1,5 s), `visibilitychange`, `pageshow`, `pagehide`, `freeze`, `test`, `heard`.
+- El panel del playground no se toca (adaptador antes que reescritura); migrarlo al panel común queda opcional.
+**Lectura esperada:** si el contexto nuevo y el `<audio>` tampoco suenan, la sesión de audio de Safari está atascada y el arreglo no puede estar en nuestro código; si solo falla el contexto de la página, sí.
+**Límite:** sin sesión, la redirección a entrar (O25) pierde el `?debug`; hay que abrir el enlace con la sesión ya iniciada.
+**Fuera de alcance:** cualquier arreglo del sonido (recrear el contexto, reintentos al volver a la pestaña).

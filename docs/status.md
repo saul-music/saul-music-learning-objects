@@ -1,9 +1,17 @@
 # Estado de saul-music-learning-objects
 
-> Registro vivo. Última actualización: 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
+> Registro vivo. Última actualización: 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
 
 ## Paso actual
 
+- **Diagnóstico de audio en Aprende (O26; 2026-12-02, en PR):** una persona en iPhone bloqueó el celular jugando, el sonido no volvió y recargar
+  no lo arregló (mismo patrón que el pendiente 20 del control). Con `?debug=audio` Aprende muestra un panel plegable (estado del contexto, tres
+  pitidos: página, contexto nuevo y `<audio>`, «Se oyó» / «No se oyó» y «Copiar registro») y guarda un registro de los últimos 200 eventos del audio
+  en `sessionStorage`. Sin el parámetro no cambia nada. **No arregla el sonido.** Verificado: 148 pruebas en verde (nuevas: tope de 200, recarga,
+  lista cerrada de claves, `resume()` sin respuesta y rechazado, y que sin parámetro no se instala nada), compilación de Aprende y el panel en
+  Chromium con un arnés local (pitidos, recarga, copiar registro). **Pendiente:** el panel en un iPhone real (bloqueo de pantalla, «Copiar registro»
+  en Safari); que alguien reproduzca el fallo con el panel abierto y comparta el registro para decidir la solución; verificar con `curl` tras el
+  despliegue que el paquete servido lo trae.
 - Repo creado y publicado en GitHub Pages (https://saul-music.github.io/saul-music-learning-objects/).
 - Cinco OA en un recorrido (O6), sobre el kit común (O5): «Do es C», «El misterio de E#», «Eco en el mástil»,
   «Escalera del acorde» y «Luz y sombra», cada uno con portada y README.
@@ -41,3 +49,4 @@
 2026-11-24 · «Lee los compases» (O23, en PR) · se archiva `lo-read-chart` (escribir partituras es de admin; queda para un onboarding privado) y entra `lo-read-bars`, que enseña a leer la grilla (reparto de tiempos, orden, arco, gris, silencio, × 2, clave de tiempo y un cuarto de oído); misma posición en Aprende, 115 pruebas y recorrido en Chromium sin errores · pendiente: texto de la lección, oído del juego y celular real, por el usuario · O23
 2026-11-24 · ruta Intermedio (O24, en PR) · diez lecciones de 6 diapositivas con diagramas de guitarra y diez juegos (`lo-barre-chords` … `lo-study-song`) sobre `chord-core`; identidad visual por ruta (oro y jade) y fondo animado del hilo; 137 pruebas y recorrido de los diez juegos en Chromium sin errores · pendiente: el usuario revisa el plan de estudio de punta a punta (≈ 2 semanas) · O24
 2026-11-25 · Aprende sin sesión salta directo a entrar (O25, en PR) · antes mostraba una pantalla con un botón: dos pasos; ahora va a `/entrar.html?volver=/aprende/…` y vuelve a la misma lección · pendiente: mezclar y verificar en producción
+2026-12-02 · diagnóstico de audio en Aprende · plan aprobado; `packages/audio` suma registro y panel, activos solo con `?debug=audio`; sin arreglo del sonido · pendiente: iPhone real, primer registro de un fallo · O26

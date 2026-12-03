@@ -157,3 +157,12 @@ a.ap-path__card:hover, a.ap-path__card:focus-visible { transform: translateY(-4p
   to { transform: translate(22px, -34px) rotate(calc(var(--r, 0deg) * -1 - 8deg)); }
 }
 @media (prefers-reduced-motion: reduce) { .ap-fig { animation: none; } }
+
+/* Diagnóstico de audio (O26): solo aparece con ?debug=audio. */
+.ac-audiodebug { position: fixed; right: .75rem; bottom: .75rem; z-index: 50; display: grid; gap: .4rem; max-width: min(20rem, calc(100vw - 1.5rem)); font-size: .85rem; }
+.ac-audiodebug__toggle, .ac-audiodebug__btn { font: inherit; padding: .5rem .8rem; border-radius: 10px; border: 2px solid var(--ac-accent); background: var(--ac-bg); color: var(--ac-fg); cursor: pointer; }
+.ac-audiodebug__body { display: grid; gap: .4rem; padding: .8rem; border-radius: 12px; background: var(--ac-bg); border: 2px solid var(--ac-accent); max-height: 70vh; overflow: auto; }
+.ac-audiodebug__body[hidden] { display: none; }
+.ac-audiodebug__info { margin: 0; font-size: .8rem; white-space: pre-wrap; color: var(--ac-fg-muted); }
+.ac-audiodebug__status { margin: 0; min-height: 1.2em; }
+.ac-audiodebug__text { width: 100%; min-height: 8rem; font: inherit; font-size: .75rem; }

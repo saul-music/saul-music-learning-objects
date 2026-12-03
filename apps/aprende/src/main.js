@@ -4,7 +4,7 @@ import "@saul-music/theme/acordia.css";
 import "@saul-music/theme/base.css";
 import "@saul-music/lo-kit/kit.css";
 import "./aprende.css";
-import { createSampler, createSfx, GUITAR_NYLON_NOTES, installGestureUnlock, resumeAudio } from "@saul-music/audio";
+import { createSampler, createSfx, enableAudioDebug, GUITAR_NYLON_NOTES, installGestureUnlock, mountAudioDebugPanel, resumeAudio } from "@saul-music/audio";
 import { shapeMidis } from "@saul-music/lo-chord-shapes";
 import { el, rich } from "@saul-music/lo-kit";
 import { ApiError, createApi } from "./api.js";
@@ -23,7 +23,15 @@ const LOGIN = (hash = location.hash) => `/entrar.html?volver=${encodeURIComponen
 
 const guitar = createSampler({ baseUrl: `${import.meta.env.BASE_URL}samples/guitar-nylon`, notes: GUITAR_NYLON_NOTES });
 const sfx = createSfx();
+// Diagnóstico de audio (O26): solo con ?debug=audio; sin él no se instala nada.
+enableAudioDebug();
 installGestureUnlock(document);
+mountAudioDebugPanel({
+  extraTests: [
+    { label: "Guitarra (A)", run: () => { resumeAudio(); guitar.play(57); } },
+    { label: "Efecto", run: () => { resumeAudio(); sfx.unlock(); sfx.correct(2); } },
+  ],
+});
 
 const state = { api: null, auth: null, progress: {} };
 let unmount = null;
