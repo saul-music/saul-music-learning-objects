@@ -7,6 +7,8 @@
 // Además, iOS suspende o «interrumpe» el contexto al cambiar de app: solo un gesto lo reanuda, así
 // que se reanuda en cada toque.
 
+import { audioDebugEnabled, logAudio } from "./diagnostics.js";
+
 // 20 ms de silencio en WAV (8 bits, 8 kHz): solo sirve para cambiar la sesión de audio en iOS antiguo.
 const SILENT_WAV = "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
 
@@ -33,7 +35,11 @@ export function audioContext() {
   if (!Ctor) return null;
   setPlaybackSession();
   ctx = new Ctor();
-  ctx.onstatechange = () => listeners.forEach((f) => f(ctx.state));
+  logAudio("create", { state: ctx.state, rate: ctx.sampleRate, session: globalThis.navigator?.audioSession?.type });
+  ctx.onstatechange = () => {
+    logAudio("statechange", { state: ctx.state });
+    listeners.forEach((f) => f(ctx.state));
+  };
   return ctx;
 }
 
@@ -52,15 +58,35 @@ function unlockHtmlAudio() {
   }
 }
 
+/** Solo con el diagnóstico activo: anota cómo termina `resume()` (resuelto, rechazado o sin respuesta tras 1,5 s). */
+function trackResume(c, p) {
+  let settled = false;
+  const timer = setTimeout(() => {
+    if (!settled) logAudio("resume-pending", { state: c.state });
+  }, 1500);
+  const done = (event, detail) => {
+    settled = true;
+    clearTimeout(timer);
+    logAudio(event, detail);
+  };
+  p?.then?.(
+    () => done("resume-ok", { state: c.state }),
+    (err) => done("resume-error", { state: c.state, error: err?.name ?? "error" }),
+  );
+}
+
 /** Reanuda el audio. Llamar dentro de un gesto del usuario (toque, clic, tecla). */
 export function resumeAudio() {
   setPlaybackSession();
   unlockHtmlAudio();
   const c = audioContext();
   if (c && c.state !== "running" && c.resume) {
+    const debug = audioDebugEnabled();
+    if (debug) logAudio("resume-call", { state: c.state });
     try {
       const p = c.resume();
-      if (p?.catch) p.catch(() => {});
+      if (debug) trackResume(c, p);
+      else if (p?.catch) p.catch(() => {});
     } catch {
       /* se intentará en el próximo gesto */
     }
