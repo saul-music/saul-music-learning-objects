@@ -126,7 +126,7 @@ sin regla dura) y por qué casi nunca se ven E#, B#, Fb y Cb. Cuatro tipos de pr
 - **Path básico:** ocho lecciones, una por juego, en el orden del recorrido: Do es C, El misterio de E#, Nombra bien la nota, Eco en el mástil, Escalera del acorde, Luz y sombra, Manos de acorde y Pulso. El orden se **recomienda** (insignia «Sigue aquí» en la primera sin jugar) pero **no se bloquea**.
 - **Solo con cuenta (C23, C24):** la app lee la sesión de Firebase (mismo origen que `/entrar.html`, así que la comparte); sin sesión o sin el aviso vigente aceptado, manda a `/entrar.html?volver=/aprende/…`, que regresa al terminar. El progreso va a `GET` y `PUT /api/me/progress` del sitio (S103): nada de Firestore en el navegador.
 - **Datos:** `{ ruta: { lección: { points 0 a 100, stars 0 a 3, plays } } }`. Los identificadores de lección tienen como máximo 24 caracteres (lo exige el servidor); una prueba lo comprueba (de ahí `misterio-de-e` y no `el-misterio-de-e-sostenido`).
-- **Servicio:** archivos estáticos con `base: /aprende/` y rutas por `#/`, así que **no necesita reglas de reescritura**. `scripts/deploy-hosting.mjs` los publica en Firebase Hosting: toma la configuración de la versión vigente (el rewrite `** -> musicsite` y `noindex` los fija infra, `hosting.sh`), crea una versión nueva con esa configuración y solo los archivos de `/aprende/`, sube lo que falta, finaliza y lanza. **Se niega** si la versión vigente no tiene rewrites o trae archivos ajenos a `/aprende/` (se perderían). Pipeline: tests, build, Pages y por último «publicar Aprende», solo en main, con Workload Identity Federation (cuenta `aprende-deployer`, infra I18) y la llave pública del navegador desde la variable `FIREBASE_SITE_API_KEY`.
+- **Servicio:** archivos estáticos con `base: /aprende/` y rutas por `#/`, así que **no necesita reglas de reescritura**. `scripts/deploy-hosting.mjs` los publica en Firebase Hosting: toma la configuración de la versión vigente (el rewrite `** -> musicsite` y `noindex` los fija infra, `hosting.sh`), crea una versión nueva con esa configuración y solo los archivos de `/aprende/`, sube lo que falta, finaliza y lanza. **Se niega** si la versión vigente no tiene rewrites o trae archivos ajenos a `/aprende/` (se perderían). Pipeline: tests, build, Pages y por último «publicar Aprende» (sin Pages desde O31), solo en main, con Workload Identity Federation (cuenta `aprende-deployer`, infra I18) y la llave pública del navegador desde la variable `FIREBASE_SITE_API_KEY`.
 - **Licencia (C22):** `apps/aprende/` es **todos los derechos reservados** (`apps/aprende/LICENSE`); el resto del repo sigue CC BY 4.0 y `NOTICE.md` y el README lo dicen. El código es público (el repo lo es), pero las lecciones no se pueden copiar ni redistribuir.
 - **Contenido:** original de Acordia, sin letras ni canciones (M9); clave americana siempre; una prueba rechaza «Do#», «Reb» y similares.
 - **Pruebas:** lógica de avance, cliente de API (token solo en la cabecera, errores con su estado), forma y consistencia de las lecciones (3 a 6 diapositivas, el juego existe y su título coincide, identificadores válidos, notas MIDI en rango, figuras y tablas bien formadas) y el despliegue contra una API de Hosting falsa (10 casos). Además se probó en un navegador real, con la API y el SDK de Firebase simulados: sin sesión, inicio, ruta, lección, juego completo con un único `PUT`, avance visible al volver, flechas del teclado y celular sin desborde.
@@ -241,3 +241,91 @@ Accesibilidad de Aprende: al avanzar o retroceder, el foco pasa al **título de 
 **No se recrea el contexto:** el contexto nuevo también estaba mudo, así que no se esperaba que sirviera.
 **Riesgo / no sabemos:** que reactivar la sesión con un `<audio>` despierte Web Audio es una hipótesis (no hay evidencia directa), y `play()` del `<audio>` ocurre ~400 ms después del gesto: iOS puede rechazarlo (queda en el registro como error). Los pasos se miden uno a uno con el registro.
 **Criterio de cierre:** una persona repite el escenario en un iPhone real (WhatsApp y volver varias veces, hasta llegar a `suspended`) y el sonido vuelve, o el aviso aparece. Sin eso queda pendiente.
+
+## O29 · Aprende como escuela: una portada con el instrumento, las rutas y los guías; las rutas con cuenta (2026-12-09)
+
+**Contexto:** el control decidió que Acordia Aprende reúne cursos, guías y seguimiento, y que el sitio queda para tocar (C77,
+con el prototipo aprobado en `labs/acordia-aprende/` del control). Los cursos de Acordia son guitarra, teclado y bajo, con las
+mismas rutas; guitarra y teclado los da el Equipo Acordia, que tiene perfiles privados (C79); cada guía externo se publica
+solo con todos sus datos y su autorización escrita. Una primera versión con una página por curso se reemplazó, antes de
+mezclarse, por una sola portada: el instrumento se elige una vez y los juegos se adaptan a él (O30; decisiones del usuario
+del 2026-12-09, registradas en el control bajo C77).
+**Decisión:**
+- **Una portada, sin páginas de curso:** primero «¿Con qué instrumento quieres aprender?» (Guitarra, Teclado, Bajo); con el
+  instrumento elegido, «Tu instrumento: X · cambiar», las rutas Básico e Intermedio de ese instrumento y, debajo, cómo
+  profundizar con sus guías. Los tres instrumentos están desde el inicio, aunque el bajo aún no tenga guía publicado.
+- **Direcciones:** `#/` es la portada; `#/ficha/<instrumento>`, `#/guias` y `#/guias/<id>` son nuevas. `#/basico`,
+  `#/intermedio` y sus lecciones no cambian, para que «Mi cuenta», «Aprende teoría» y «Continuar» del sitio sigan sirviendo.
+  Si se entra a una ruta sin haber elegido instrumento, se pide antes de mostrarla.
+- **El instrumento se guarda en el dispositivo** (`aprende-instrumento` en `localStorage`), no en la cuenta. **El avance es
+  uno solo** para los tres instrumentos: la API de avance (S103) no cambia.
+- **Públicas sin cuenta:** la portada, las fichas y Guías. Las rutas y las lecciones siguen pidiendo cuenta y saltan a entrar
+  (O25). **Reemplaza en parte O25:** sin la marca de sesión (`acordia-session`, S105) no se carga Firebase, así que quien no
+  tiene cuenta no hace ninguna llamada a Google más allá de las fuentes, igual que en los temas del sitio.
+- **La escuela se arma con lo publicado** (`src/school.js`, lógica pura): el Equipo Acordia es una entidad fija (guitarra y
+  teclado, `contacto@acordia.io`) y los guías externos vienen de `/guides.json` del sitio (paso 3 del carril de la escuela), leído sin sesión y validado
+  como dato no confiable (`src/guides.js`); si falla, queda el equipo. Un instrumento tiene clases si algún guía lo enseña
+  (bajo incluye contrabajo); **un instrumento sin guía publicado no muestra nada sobre clases** (hoy, el bajo). Un instrumento
+  sin rutas (saxo) es la ficha de sus guías; una ficha sin guías vuelve a la portada sin aviso.
+- **Contacto:** el equipo, por correo con el asunto y el saludo según el instrumento (E8 del control); día, hora y plataforma
+  se acuerdan caso a caso (E9). Cada guía externo, por su WhatsApp con un saludo según el instrumento. «Consulta precio por
+  interno» en todos; la clase se acuerda y se paga directo con el guía.
+- **Sin juegos libres:** los juegos se juegan solo dentro de las rutas, con cuenta; la portada no enlaza al playground
+  (O31).
+- **Cabecera:** título «Acordia Aprende», pestañas Escuela | Guías | Volver a tocar, «Entrar» sin sesión y «Mi cuenta» con
+  ella; el pie empieza con «Acordia Aprende» y nombra las muestras de guitarra, piano y bajo.
+- **Vista previa local:** `?sesion=no` la muestra sin cuenta y `?guias=prueba` suma dos guías inventados (números del rango
+  ficticio 555-01xx) para ver las clases de bajo y la ficha de saxo. No quedan en el paquete de producción.
+**Fuera de alcance:** el seguimiento 1 a 1 y el material extra de los aportes (C78), que esperan el carril de aportes.
+**Depende de:** `/guides.json` en el sitio (paso 3 del carril; su número de decisión se asigna en el sitio). Hasta que exista responde 404 y la escuela muestra solo al equipo.
+
+## O30 · El instrumento como dato de entrada de los juegos y de las lecciones (2026-12-09)
+
+**Contexto:** los juegos y las rutas eran los mismos para todos, pero tres juegos («Eco en el mástil», «Manos de acorde» y
+«Cejilla en movimiento») y sus lecciones solo tenían sentido en la guitarra. El usuario pidió mantener las mismas rutas y los
+mismos juegos y que cada juego, donde corresponda, reciba el instrumento para ajustar lo que muestra.
+**Decisión:**
+- **Contrato:** `mount(elemento, { …, instrument })` con `"guitar" | "keyboard" | "bass"`; si no llega, guitarra. Los
+  juegos que no dependen del instrumento lo ignoran. Utilidades en `lo-kit` (`instrument.js`): `instrumentId` (acepta
+  también guitarra, teclado y bajo), `forInstrument`, `gameInstrument`, `closeVoicing` y los nombres por instrumento.
+- **Metadatos por instrumento:** `variants.keyboard` y `variants.bass` en `metadata.json` reemplazan lo que traen de
+  `general`, `educational`, `pedagogy` y `relation` (`forInstrument`). Un juego que enseña lo de un solo instrumento lo
+  declara con `fixedInstrument` y se monta siempre con ese («Pulso», que enseña los golpes de la guitarra del reproductor).
+- **Los tres juegos de guitarra, en tres versiones:**
+  - «Eco en el mástil» → en teclado, **«Eco en el teclado»** (la misma nota en la otra octava; una octava por teclado, lado a
+    lado o una sobre otra en el celular) y en bajo, el mástil de cuatro cuerdas.
+  - «Manos de acorde» → en teclado, los acordes en las teclas; en bajo, los arpegios en diagramas de cuatro cuerdas.
+  - «Cejilla en movimiento» → en teclado, **«El acorde en movimiento»** (mover todas las teclas lo mismo); en bajo,
+    **«Patrones en movimiento»** (los patrones con la raíz en la 4ª y en la 3ª cuerda).
+  Cada versión tiene su portada (`cover-keyboard.svg`, `cover-bass.svg`), su ejemplo y sus textos.
+- **Lecciones por instrumento** (`apps/aprende/src/lessons`): `variants.keyboard` y `variants.bass` cambian título, resumen y
+  diapositivas (todas o solo algunas, por índice); `lessonFor` y `pathFor` las aplican. Los diagramas de acordes de guitarra
+  se convierten solos: en teclado, la posición cerrada en las teclas; en bajo, el arpegio. Una prueba exige que en teclado
+  ninguna lección ni la portada de su juego hable de cuerdas, trastes, cejilla o mástil (salvo para comparar con el piano), y
+  que en bajo no hable de la 5ª o 6ª cuerda ni de cejilla.
+- **Sonido por instrumento** (`createInstrumentSound` en `packages/audio`): guitarra de nailon; **piano** en teclado; **bajo
+  eléctrico** en bajo para notas y arpegios, y los acordes con la guitarra y la raíz en el bajo (como el reproductor del
+  sitio). Las notas escritas para guitarra o teclado se bajan por octavas al registro del bajo (`fitBass`). Cada persona baja
+  solo las muestras de su instrumento (en bajo, también las de guitarra para los acordes). Muestras FluidR3_GM (CC BY 3.0),
+  de la conversión de gleitz/midi-js-soundfonts, en `apps/playground/public/samples/` (las baja `scripts/fetch-samples.sh`).
+- **Los juegos neutros siguen siendo uno solo:** suenan con el instrumento elegido, y sus textos se dejaron neutros (por
+  ejemplo, «suena completo» en vez de «rasgueado»; «cada 3 semitonos» en vez de «cada 3 trastes»).
+- **Playground (solo local, O31):** selector Guitarra | Teclado | Bajo sobre el mapa, también por `?instrumento=`, recordado
+  en el dispositivo (`pg-instrumento`); cambia títulos, portadas y sonido.
+**Corregido de paso:** el aviso de «sonando» del bajo junta dos samplers y partía en «quieto»; un juego que se abría mientras
+algo seguía sonando dejaba los botones «Oír» bloqueados para siempre. Ahora parte del estado real.
+
+## O31 · Solo se juega en Acordia Aprende, con cuenta: el playground deja de publicarse (2026-12-10)
+
+**Decisión del usuario.** «Eliminemos los juegos libres: solo se puede jugar en Acordia Aprende, y solo con inicio de sesión».
+Elegido entre retirar el playground o solo quitar el enlace: se retira. **Reemplaza C25 del control** (el playground de
+GitHub Pages seguía abierto, como vitrina) **y en parte C16** (el repo sigue público, sin GitHub Pages).
+- **Aprende:** la portada ya no tiene «¿Solo quieres jugar?» ni enlaza al playground. Una prueba impide volver a enlazarlo.
+- **Pipeline:** sin el job de GitHub Pages; queda tests -> build -> publicar Aprende. El playground se sigue compilando como
+  comprobación (es el único que monta todos los juegos, también los que no están en una ruta).
+- **GitHub Pages:** se despublica después de mezclar este cambio, para que ningún despliegue lo vuelva a publicar.
+- **El playground queda para desarrollo local** (`npm run dev`), con el selector de instrumento de O30.
+- **Efectos aceptados:** «Pulso» (`lo-strum-rhythm`) y el archivado `lo-read-chart` no están en ninguna ruta, así que ya no se
+  pueden jugar en ningún lugar publicado. Los récords que el playground guardaba en cada navegador se pierden. El código sigue
+  público (CC BY 4.0): cualquiera podría compilarlo por su cuenta; eso no se impide.
+

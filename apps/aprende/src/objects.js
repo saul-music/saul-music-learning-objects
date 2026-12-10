@@ -14,6 +14,8 @@ import "@saul-music/lo-enharmonic-spelling/style.css";
 import * as fretboardNotes from "@saul-music/lo-fretboard-notes";
 import fretboardNotesMeta from "@saul-music/lo-fretboard-notes/metadata.json";
 import fretboardNotesCover from "@saul-music/lo-fretboard-notes/cover.svg";
+import fretboardNotesKeyboardCover from "@saul-music/lo-fretboard-notes/cover-keyboard.svg";
+import fretboardNotesBassCover from "@saul-music/lo-fretboard-notes/cover-bass.svg";
 import "@saul-music/lo-fretboard-notes/style.css";
 import * as arpeggios from "@saul-music/lo-arpeggios";
 import arpeggiosMeta from "@saul-music/lo-arpeggios/metadata.json";
@@ -26,6 +28,8 @@ import "@saul-music/lo-major-minor-ear/style.css";
 import * as chordShapes from "@saul-music/lo-chord-shapes";
 import chordShapesMeta from "@saul-music/lo-chord-shapes/metadata.json";
 import chordShapesCover from "@saul-music/lo-chord-shapes/cover.svg";
+import chordShapesKeyboardCover from "@saul-music/lo-chord-shapes/cover-keyboard.svg";
+import chordShapesBassCover from "@saul-music/lo-chord-shapes/cover-bass.svg";
 import "@saul-music/lo-chord-shapes/style.css";
 import * as powerChords from "@saul-music/lo-power-chords";
 import powerChordsMeta from "@saul-music/lo-power-chords/metadata.json";
@@ -47,6 +51,8 @@ import "@saul-music/lo-strum-rhythm/style.css";
 import * as barreChords from "@saul-music/lo-barre-chords";
 import barreChordsMeta from "@saul-music/lo-barre-chords/metadata.json";
 import barreChordsCover from "@saul-music/lo-barre-chords/cover.svg";
+import barreChordsKeyboardCover from "@saul-music/lo-barre-chords/cover-keyboard.svg";
+import barreChordsBassCover from "@saul-music/lo-barre-chords/cover-bass.svg";
 import * as sevenths from "@saul-music/lo-sevenths";
 import seventhsMeta from "@saul-music/lo-sevenths/metadata.json";
 import seventhsCover from "@saul-music/lo-sevenths/cover.svg";
@@ -75,21 +81,24 @@ import * as studySong from "@saul-music/lo-study-song";
 import studySongMeta from "@saul-music/lo-study-song/metadata.json";
 import studySongCover from "@saul-music/lo-study-song/cover.svg";
 
-const entry = (module, metadata, cover) => [metadata.id, { module, metadata, cover }];
+// `covers`: la portada de los juegos que cambian con el instrumento (O30); los demás usan la misma en los tres.
+const entry = (module, metadata, cover, covers = {}) => [metadata.id, { module, metadata, cover, covers }];
+/** La portada de un juego para el instrumento elegido. */
+export const coverOf = (oa, instrument) => oa?.covers?.[instrument] ?? oa?.cover;
 
 export const OBJECTS = Object.fromEntries([
   entry(americanNotation, americanNotationMeta, americanNotationCover),
   entry(intervals, intervalsMeta, intervalsCover),
   entry(enharmonic, enharmonicMeta, enharmonicCover),
-  entry(fretboardNotes, fretboardNotesMeta, fretboardNotesCover),
+  entry(fretboardNotes, fretboardNotesMeta, fretboardNotesCover, { keyboard: fretboardNotesKeyboardCover, bass: fretboardNotesBassCover }),
   entry(arpeggios, arpeggiosMeta, arpeggiosCover),
   entry(majorMinorEar, majorMinorEarMeta, majorMinorEarCover),
-  entry(chordShapes, chordShapesMeta, chordShapesCover),
+  entry(chordShapes, chordShapesMeta, chordShapesCover, { keyboard: chordShapesKeyboardCover, bass: chordShapesBassCover }),
   entry(powerChords, powerChordsMeta, powerChordsCover),
   entry(dimAug, dimAugMeta, dimAugCover),
   entry(readBars, readBarsMeta, readBarsCover),
   entry(strumRhythm, strumRhythmMeta, strumRhythmCover),
-  entry(barreChords, barreChordsMeta, barreChordsCover),
+  entry(barreChords, barreChordsMeta, barreChordsCover, { keyboard: barreChordsKeyboardCover, bass: barreChordsBassCover }),
   entry(sevenths, seventhsMeta, seventhsCover),
   entry(maj7Sixths, maj7SixthsMeta, maj7SixthsCover),
   entry(slashChords, slashChordsMeta, slashChordsCover),

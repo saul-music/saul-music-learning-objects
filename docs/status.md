@@ -1,9 +1,27 @@
 # Estado de saul-music-learning-objects
 
-> Registro vivo. Última actualización: 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
+> Registro vivo. Última actualización: 2026-12-10 (Aprende como escuela con una portada y el instrumento como dato de entrada de juegos y lecciones: guitarra, teclado y bajo, O29 y O30; sin juegos libres ni playground público, O31); antes, 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
 
 ## Paso actual
 
+- **Aprende como escuela y el instrumento en los juegos (O29, O30, O31; 2026-12-10, en rama `feat/escuela-cursos`, sin PR):** una sola
+  portada: primero el instrumento (Guitarra, Teclado, Bajo), después sus rutas Básico e Intermedio y cómo profundizar con sus
+  guías (el bajo, sin guía publicado, no muestra clases); fichas (saxo) y Guías, todo sin cuenta; las rutas y lecciones siguen
+  pidiendo cuenta y sin la marca de sesión no se carga Firebase. El instrumento se guarda en el dispositivo y el avance es uno
+  solo. Los tres juegos de guitarra tienen versión de teclado y de bajo («Eco en el teclado», «El acorde en movimiento»,
+  «Patrones en movimiento», …) con sus portadas; las lecciones cambian sus textos y diagramas por instrumento; suena piano en
+  teclado y bajo eléctrico en bajo, y cada persona baja solo sus muestras. El playground tiene el selector y `?instrumento=`.
+  **Sin juegos libres (O31):** solo se juega en Aprende, con cuenta; la portada ya no enlaza al playground (una prueba lo
+  impide) y el pipeline ya no lo publica en GitHub Pages; queda para desarrollo local.
+  **Verificado en local:** 220 pruebas (con controles negativos de las nuevas); Chromium a 390 y 1.280 px con los tres
+  instrumentos en Aprende (elegir, recordar al recargar, rutas, las tres lecciones con sus 6 diapositivas y «Oír», y una
+  partida entera de cada juego) y en el playground (selector, `?instrumento=`, los tres juegos y «Pulso» con guitarra aunque
+  se elija teclado): sin errores de consola, sin desplazamiento lateral, sin Firebase sin sesión, y solo las carpetas de
+  muestras del instrumento; la escuela con y sin sesión y con y sin guías de prueba; las dos aplicaciones compilan con las
+  muestras de piano y bajo. **Corregido en el camino:** los botones «Oír» quedaban bloqueados en bajo si un juego se abría con
+  algo sonando, y en celular el teclado de «Eco en el teclado» y las opciones de teclado de «Manos de acorde» eran muy chicos.
+  **Pendiente:** revisión del usuario (link local), PR, despublicar GitHub Pages después de mezclar, oído y celular real, `/guides.json` en el sitio (paso 3 del carril); el paquete
+  compilado en local no tiene la llave de Firebase, así que el salto a entrar se comprobó en la vista previa con `?sesion=no`.
 - **Vigilar el reloj y recuperar el audio (O28; 2026-12-03, en PR):** con O27 el usuario mejoró, pero el registro siguiente mostró un contexto «running»
   cuyo reloj no avanza tras `interrupted` → `suspended` (`resume()` resuelve bien), un contexto nuevo también mudo y un `<audio>` que sí suena. Ahora, tras
   reanudar, se comprueba el reloj a los 400 ms y, si no corre, se prueba (1) reactivar la sesión con `<audio>` silencioso y `resume()`, (2) `suspend()` +
@@ -62,3 +80,6 @@
 2026-12-02 · diagnóstico de audio en Aprende · plan aprobado; `packages/audio` suma registro y panel, activos solo con `?debug=audio`; sin arreglo del sonido · pendiente: iPhone real, primer registro de un fallo · O26
 2026-12-03 · resume() en cada gesto · registros de O26 muestran contexto «running» sin cambios de estado y sin sonido; comparado con el reproductor de render, que llama a resume() en cada ▶ · pendiente: prueba en iPhone real, paso 2 si no basta · O27
 2026-12-03 · vigilar el reloj y recuperar el audio · registro con reloj congelado tras interrupted→suspended, contexto nuevo mudo y <audio> sonando; plan aprobado, juegos en PR · pendiente: prueba en iPhone real · O28
+2026-12-09 · Aprende como escuela · plan aprobado (paso 1 del carril de la escuela, C77): portada de cursos, cursos, fichas y Guías públicos, rutas con cuenta, Firebase solo con la marca de sesión, lecciones de guitarra marcadas · pendiente: revisión del usuario, PR, `/guides.json` del sitio · O29
+2026-12-10 · instrumento en los juegos · a pedido del usuario, ocho decisiones de a una (una portada, los tres instrumentos desde ya, «El acorde en movimiento», sonido por instrumento, guardado en el dispositivo, un avance, sin clases de bajo sin guía, selector en el playground) y plan aprobado; O29 reescrita y O30; tres juegos en tres versiones, lecciones por instrumento, piano y bajo eléctrico; verificado en local con navegador · pendiente: revisión del usuario, PR · O29, O30
+2026-12-10 · sin juegos libres · pedido del usuario: solo se juega en Aprende con cuenta; elegido retirar el playground público: sin la tarjeta «¿Solo quieres jugar?», sin el job de GitHub Pages y una prueba que impide volver a enlazarlo; 220 pruebas · pendiente: despublicar Pages tras mezclar · O31 (control C80)

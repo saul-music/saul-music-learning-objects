@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Eco en el teclado">
+  <title>Eco en el teclado</title>
+  <!-- Portada de la galería (O30). Colores de los tokens de Acordia (noche, marfil, oro, jade). -->
+  <rect width="480" height="300" fill="#191430"/>
+  <circle cx="60" cy="52" r="3" fill="#342c5c"/><circle cx="420" cy="70" r="4" fill="#342c5c"/><circle cx="395" cy="250" r="3" fill="#342c5c"/><circle cx="88" cy="236" r="4" fill="#342c5c"/>
+  <path d="M130 300 V140 A110 110 0 0 1 350 140 V300 Z" fill="#221c40" stroke="#342c5c" stroke-width="2"/>
+  <rect x="142.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="156.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="170.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="184.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="198.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="212.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="226.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="240.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="254.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="268.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="282.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="296.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="310.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="324.0" y="170" width="14.0" height="92" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="151.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="165.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="193.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="207.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="221.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="249.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="263.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="291.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="305.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <rect x="319.8" y="170" width="8.4" height="55.2" fill="#191430"/>
+  <circle cx="219.0" cy="243.6" r="6.2" fill="#d4a64a"/>
+  <circle cx="317.0" cy="243.6" r="6.2" fill="#5fb39b"/>
+  <circle cx="219.0" cy="150" r="13" fill="#d4a64a"/><text x="219.0" y="156" text-anchor="middle" font-family="Work Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#191430">A</text>
+  <circle cx="317.0" cy="150" r="13" fill="#5fb39b"/><text x="317.0" y="156" text-anchor="middle" font-family="Work Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#191430">A</text>
+  <path d="M231.0 140 Q268.0 104 305.0 140" fill="none" stroke="#5fb39b" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+  <g fill="none" stroke="#d4a64a" stroke-width="2" opacity=".6"><path d="M240 95 q12 -14 24 0"/><path d="M230 82 q22 -26 44 0"/><path d="M220 69 q32 -38 64 0"/></g>
+</svg>

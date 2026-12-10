@@ -30,7 +30,7 @@
   "rights": {
     "cost": "no",
     "copyrightAndOtherRestrictions": "yes",
-    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra: FluidR3_GM (CC BY 3.0)."
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [
     {
@@ -54,14 +54,14 @@
       },
       {
         "title": "Escucha la 3ª",
-        "text": "Cada acorde suena rasgueado y luego en arpegio: fíjate en la segunda nota del arpegio, es la 3ª."
+        "text": "Cada acorde suena completo y luego en arpegio: fíjate en la segunda nota del arpegio, es la 3ª."
       },
       {
         "title": "Compara",
         "text": "Al responder puedes oír el mismo acorde en mayor y en menor, uno tras otro."
       }
     ],
-    "activity": "Diez acordes en guitarra, con raíces al azar: decide si cada uno es mayor o menor.",
+    "activity": "Diez acordes con raíces al azar: decide si cada uno es mayor o menor.",
     "evaluation": "Retroalimentación inmediata con el nombre del acorde, sus notas en el teclado y la comparación mayor/menor; al final, el puntaje y un repaso de los errores."
   }
 }

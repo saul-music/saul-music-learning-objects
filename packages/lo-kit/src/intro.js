@@ -5,7 +5,7 @@ import { LETTERS, noteLabel, spoken } from "./notes.js";
 import { rich, starIcon } from "./quiz.js";
 
 const LEVEL = { easy: "Fácil", medium: "Media", difficult: "Difícil" };
-const INSTRUMENT = { guitar: "Guitarra", theory: "Teoría", ear: "Oído", piano: "Piano" };
+const INSTRUMENT = { guitar: "Guitarra", keyboard: "Teclado", bass: "Bajo", theory: "Teoría", ear: "Oído", piano: "Piano" };
 
 export const minutesOf = (iso) => iso.replace("PT", "").replace("M", " min");
 export const levelOf = (difficulty) => LEVEL[difficulty] ?? difficulty;

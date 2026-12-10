@@ -1,6 +1,7 @@
 # saul-music-learning-objects
 
-Monorepo **público** de objetos de aprendizaje (OA) musicales de Acordia y su playground (GitHub Pages).
+Monorepo **público** de objetos de aprendizaje (OA) musicales de Acordia y su playground local. Los juegos se juegan solo en
+Acordia Aprende, con cuenta; el playground no se publica (O31).
 Repo hijo de `saul-music-development-control` (contexto, decisiones globales y estado del proyecto).
 
 ## Qué es un OA aquí
@@ -10,8 +11,10 @@ Un paquete en `packages/lo-*`: autocontenido, reutilizable y con propósito educ
 - `metadata.json`: estructura externa (subconjunto de IEEE LOM: `general`, `educational`, `rights`,
   `relation` con `kind: "requires"` para los prerrequisitos) y los componentes internos en `pedagogy`
   (`objective`, `content`, `activity`, `evaluation`).
-- `src/theory.js` (lógica pura, con pruebas en `test/`) y `src/index.js` (`mount(elemento, { sampler, metadata })`).
-- `cover.svg` (portada de la galería) y `README.md`.
+- `src/theory.js` (lógica pura, con pruebas en `test/`) y `src/index.js` (`mount(elemento, { sampler, metadata, instrument })`;
+  `instrument` es `guitar`, `keyboard` o `bass`, guitarra si no llega; el juego que depende de él trae `variants` en sus
+  metadatos, O30).
+- `cover.svg` (portada de la galería; `cover-keyboard.svg` y `cover-bass.svg` si cambia con el instrumento) y `README.md`.
 
 Granularidad: un objetivo por OA. Si un juego enseña varias cosas, son varios OA.
 
@@ -23,5 +26,5 @@ Granularidad: un objetivo por OA. Si un juego enseña varias cosas, son varios O
 - **Repo público:** nada de datos, comentarios de YouTube, títulos de covers, acordes ni letras de canciones (M9).
   Solo ejercicios sintéticos.
 - npm solo del registro público: `npm install --userconfig=/dev/null` y `grep -c artifactory package-lock.json` = 0.
-- Git: ramas `feat/`, `fix/`, `docs/` y PR a `main`. Pipeline único y secuencial: tests -> build -> deploy (D45).
+- Git: ramas `feat/`, `fix/`, `docs/` y PR a `main`. Pipeline único y secuencial: tests -> build -> publicar Aprende (D45; sin GitHub Pages, O31).
 - Documentación en español; identificadores en inglés. Estado: `docs/status.md`; decisiones: `docs/decisions.md`.

@@ -17,7 +17,7 @@ reservados; se puede leer, pero no copiar ni redistribuir sin permiso (ver `apps
 repositorio (los juegos de `packages/`, el kit y el tema) sigue siendo CC BY 4.0.
 
 Quedan fuera de esta licencia, con la suya propia (ver THIRD_PARTY_NOTICES.md):
-- las muestras de guitarra de apps/playground/public/samples/ (FluidR3_GM, CC BY 3.0);
+- las muestras de guitarra, piano y bajo de apps/playground/public/samples/ (FluidR3_GM, CC BY 3.0);
 - las dependencias de npm (MIT) y las fuentes Marcellus y Work Sans (SIL OFL 1.1).
 
 

@@ -25,6 +25,14 @@ Diez preguntas: se marca una nota en el mástil y se pide tocarla en otra cuerda
 
 Retroalimentación inmediata con la posición correcta, el sonido de ambas notas y su relación de octava; al final, el puntaje y un repaso de los errores.
 
+## En teclado y bajo (O30)
+
+El juego recibe el instrumento en `mount` (`instrument`):
+
+- **Teclado: «Eco en el teclado».** Una nota marcada en una octava se busca en la otra (dos octavas, una por teclado; en el
+  celular, una sobre otra). Portada `cover-keyboard.svg`.
+- **Bajo.** El mismo juego en el mástil de cuatro cuerdas (E A D G). Portada `cover-bass.svg`.
+
 ## Prerrequisitos
 
 - [Nombra bien la nota](../lo-enharmonic-spelling/README.md): medios tonos, sostenidos y por qué existen notas como E#.

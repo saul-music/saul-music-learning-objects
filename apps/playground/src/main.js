@@ -1,10 +1,12 @@
 // Playground: banco de OA. La galería lista cada objeto desde sus metadatos y lo monta en #/<id>.
+// Instrumento (O30): un selector Guitarra | Teclado | Bajo arriba del mapa; se recuerda en el dispositivo y también llega por
+// `?instrumento=` (así lo enlaza Aprende). Cada juego recibe el instrumento y su sonido, y muestra sus textos para él.
 import "@saul-music/theme/acordia.css";
 import "@saul-music/theme/base.css";
 import "@saul-music/lo-kit/kit.css";
 import "./playground.css";
-import { createSampler, currentAudioContext, createSfx, GUITAR_NYLON_NOTES, installGestureUnlock, resumeAudio } from "@saul-music/audio";
-import { instrumentOf, levelOf, loadBest, minutesOf, richText, starIcon } from "@saul-music/lo-kit";
+import { createInstrumentSound, currentAudioContext, createSfx, installGestureUnlock, resumeAudio } from "@saul-music/audio";
+import { forInstrument, gameInstrument, INSTRUMENT_IDS, INSTRUMENT_LABEL, INSTRUMENT_SLUG, instrumentId, instrumentOf, levelOf, loadBest, minutesOf, richText, starIcon } from "@saul-music/lo-kit";
 
 import * as americanNotation from "@saul-music/lo-american-notation";
 import americanNotationMeta from "@saul-music/lo-american-notation/metadata.json";
@@ -21,6 +23,8 @@ import "@saul-music/lo-enharmonic-spelling/style.css";
 import * as fretboardNotes from "@saul-music/lo-fretboard-notes";
 import fretboardNotesMeta from "@saul-music/lo-fretboard-notes/metadata.json";
 import fretboardNotesCover from "@saul-music/lo-fretboard-notes/cover.svg";
+import fretboardNotesKeyboardCover from "@saul-music/lo-fretboard-notes/cover-keyboard.svg";
+import fretboardNotesBassCover from "@saul-music/lo-fretboard-notes/cover-bass.svg";
 import "@saul-music/lo-fretboard-notes/style.css";
 import * as arpeggios from "@saul-music/lo-arpeggios";
 import arpeggiosMeta from "@saul-music/lo-arpeggios/metadata.json";
@@ -33,6 +37,8 @@ import "@saul-music/lo-major-minor-ear/style.css";
 import * as chordShapes from "@saul-music/lo-chord-shapes";
 import chordShapesMeta from "@saul-music/lo-chord-shapes/metadata.json";
 import chordShapesCover from "@saul-music/lo-chord-shapes/cover.svg";
+import chordShapesKeyboardCover from "@saul-music/lo-chord-shapes/cover-keyboard.svg";
+import chordShapesBassCover from "@saul-music/lo-chord-shapes/cover-bass.svg";
 import "@saul-music/lo-chord-shapes/style.css";
 import * as powerChords from "@saul-music/lo-power-chords";
 import powerChordsMeta from "@saul-music/lo-power-chords/metadata.json";
@@ -54,6 +60,8 @@ import "@saul-music/lo-strum-rhythm/style.css";
 import * as barreChords from "@saul-music/lo-barre-chords";
 import barreChordsMeta from "@saul-music/lo-barre-chords/metadata.json";
 import barreChordsCover from "@saul-music/lo-barre-chords/cover.svg";
+import barreChordsKeyboardCover from "@saul-music/lo-barre-chords/cover-keyboard.svg";
+import barreChordsBassCover from "@saul-music/lo-barre-chords/cover-bass.svg";
 import * as sevenths from "@saul-music/lo-sevenths";
 import seventhsMeta from "@saul-music/lo-sevenths/metadata.json";
 import seventhsCover from "@saul-music/lo-sevenths/cover.svg";
@@ -87,15 +95,15 @@ const OBJECTS = [
   { module: americanNotation, metadata: americanNotationMeta, cover: americanNotationCover },
   { module: intervals, metadata: intervalsMeta, cover: intervalsCover },
   { module: enharmonic, metadata: enharmonicMeta, cover: enharmonicCover },
-  { module: fretboardNotes, metadata: fretboardNotesMeta, cover: fretboardNotesCover },
+  { module: fretboardNotes, metadata: fretboardNotesMeta, cover: fretboardNotesCover, covers: { keyboard: fretboardNotesKeyboardCover, bass: fretboardNotesBassCover } },
   { module: arpeggios, metadata: arpeggiosMeta, cover: arpeggiosCover },
   { module: majorMinorEar, metadata: majorMinorEarMeta, cover: majorMinorEarCover },
-  { module: chordShapes, metadata: chordShapesMeta, cover: chordShapesCover },
+  { module: chordShapes, metadata: chordShapesMeta, cover: chordShapesCover, covers: { keyboard: chordShapesKeyboardCover, bass: chordShapesBassCover } },
   { module: powerChords, metadata: powerChordsMeta, cover: powerChordsCover },
   { module: dimAug, metadata: dimAugMeta, cover: dimAugCover },
   { module: readBars, metadata: readBarsMeta, cover: readBarsCover },
   { module: strumRhythm, metadata: strumRhythmMeta, cover: strumRhythmCover },
-  { module: barreChords, metadata: barreChordsMeta, cover: barreChordsCover },
+  { module: barreChords, metadata: barreChordsMeta, cover: barreChordsCover, covers: { keyboard: barreChordsKeyboardCover, bass: barreChordsBassCover } },
   { module: sevenths, metadata: seventhsMeta, cover: seventhsCover },
   { module: maj7Sixths, metadata: maj7SixthsMeta, cover: maj7SixthsCover },
   { module: slashChords, metadata: slashChordsMeta, cover: slashChordsCover },
@@ -107,10 +115,31 @@ const OBJECTS = [
   { module: studySong, metadata: studySongMeta, cover: studySongCover },
 ];
 
-const guitar = createSampler({
-  baseUrl: `${import.meta.env.BASE_URL}samples/guitar-nylon`,
-  notes: GUITAR_NYLON_NOTES,
-});
+const INSTRUMENT_KEY = "pg-instrumento";
+/** El instrumento: el de la dirección (`?instrumento=teclado`) si viene, si no el guardado, si no la guitarra. */
+function startInstrument() {
+  const param = new URLSearchParams(location.search).get("instrumento");
+  if (param) return instrumentId(param);
+  try {
+    const stored = localStorage.getItem(INSTRUMENT_KEY);
+    return INSTRUMENT_IDS.includes(stored) ? stored : "guitar";
+  } catch { return "guitar"; }
+}
+let instrument = startInstrument();
+// Un sonido por instrumento, creado al usarlo: cada persona baja solo las muestras del suyo.
+const sounds = {};
+const soundOf = (id) => (sounds[id] ??= createInstrumentSound(id, { baseUrl: `${import.meta.env.BASE_URL}samples` }));
+const metaOf = (m) => forInstrument(m, instrument);
+const coverOf = (o) => o.covers?.[instrument] ?? o.cover;
+
+function setInstrument(id) {
+  instrument = id;
+  try { localStorage.setItem(INSTRUMENT_KEY, id); } catch { /* sin almacenamiento */ }
+  const url = new URL(location.href);
+  url.searchParams.set("instrumento", INSTRUMENT_SLUG[id]);
+  history.replaceState(null, "", url);
+  route();
+}
 const sfx = createSfx();
 // iPhone: cada toque reanuda el audio y lo declara «reproducción» (si no, el interruptor de silencio lo calla).
 installGestureUnlock(document);
@@ -136,8 +165,8 @@ function audioDebugPanel() {
     return b;
   };
   box.append(h("b", "", "Diagnóstico de audio"), info,
-    btn("Pitido", () => guitar.click({ accent: true, gain: 0.5 })),
-    btn("Guitarra (A)", () => guitar.play(57)),
+    btn("Pitido", () => soundOf(instrument).click({ accent: true, gain: 0.5 })),
+    btn("Instrumento (A)", () => soundOf(instrument).play(57)),
     btn("Efecto", () => { sfx.unlock(); sfx.correct(2); }));
   document.body.append(box);
   paint();
@@ -167,7 +196,9 @@ function recommended(bests) {
   });
 }
 
-function level({ metadata: m, cover }, i, best, isNext) {
+function level(o, i, best, isNext) {
+  const m = metaOf(o.metadata);
+  const cover = coverOf(o);
   const li = h("li", `pg-level ${i % 2 ? "is-right" : "is-left"}${best.plays ? " is-played" : ""}${isNext ? " is-next" : ""}`);
   li.style.setProperty("--i", i);
   const href = `#/${m.id}`;
@@ -196,11 +227,28 @@ function level({ metadata: m, cover }, i, best, isNext) {
   card.append(h("p", "pg-level__kicker", m.general.subtitle ?? ""), h("h2", "", m.general.title), h("p", "pg-level__desc", m.general.description), meta, chips);
   for (const r of (m.relation ?? []).filter((x) => x.kind === "requires")) {
     const req = OBJECTS.find((o) => o.metadata.id === r.resource.identifier);
-    card.append(h("p", "pg-requires", `Antes: ${req ? req.metadata.general.title : r.resource.description.split(":")[0]}`));
+    card.append(h("p", "pg-requires", `Antes: ${req ? metaOf(req.metadata).general.title : r.resource.description.split(":")[0]}`));
   }
   if (isNext) card.append(h("span", "pg-level__badge", best.plays ? "" : "¡Juega aquí!"));
   li.append(card, node, h("span", "pg-level__spacer"));
   return li;
+}
+
+/** Guitarra | Teclado | Bajo: los juegos del mástil y de los acordes se adaptan al instrumento. */
+function picker() {
+  const box = h("div", "pg-instrument");
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Instrumento");
+  box.append(h("span", "", "Instrumento"));
+  for (const id of INSTRUMENT_IDS) {
+    const b = h("button", "", INSTRUMENT_LABEL[id]);
+    b.type = "button";
+    b.dataset.instrument = id;
+    b.setAttribute("aria-pressed", String(id === instrument));
+    b.addEventListener("click", () => setInstrument(id));
+    box.append(b);
+  }
+  return box;
 }
 
 function gallery() {
@@ -217,6 +265,7 @@ function gallery() {
     h("p", "pg-kicker", "Playground · Objetos de aprendizaje"),
     h("h1", "", "Mapa de niveles"),
     h("p", "pg-lead", `${OBJECTS.length} juegos cortos para aprender música, cada uno con una misión. Síguelos en orden: cada nivel prepara el siguiente.`),
+    picker(),
     score);
   const map = h("ol", "pg-map");
   map.append(...OBJECTS.map((o, i) => level(o, i, bests[i], i === next)));
@@ -236,12 +285,14 @@ function route() {
   back.href = "#/";
   const host = h("div");
   app.replaceChildren(back, host);
+  const playing = gameInstrument(found.metadata, instrument);
   unmount = found.module.mount(host, {
-    sampler: guitar,
+    sampler: soundOf(playing),
     sfx,
     metadata: found.metadata,
-    cover: found.cover,
-    next: after ? { title: after.metadata.general.title, go: () => { location.hash = `#/${after.metadata.id}`; } } : null,
+    cover: coverOf(found),
+    instrument: playing,
+    next: after ? { title: metaOf(after.metadata).general.title, go: () => { location.hash = `#/${after.metadata.id}`; } } : null,
   });
 }
 

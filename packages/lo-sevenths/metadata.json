@@ -30,7 +30,7 @@
   "rights": {
     "cost": "no",
     "copyrightAndOtherRestrictions": "yes",
-    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra: FluidR3_GM (CC BY 3.0)."
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [
     {
@@ -63,5 +63,29 @@
     ],
     "activity": "Diez preguntas: las notas de cada acorde, qué acorde forman unas notas, qué nota se suma, a cuál resuelve un 7 y de oído.",
     "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "relation": [
+        {
+          "kind": "requires",
+          "resource": {
+            "identifier": "lo-barre-chords",
+            "description": "El acorde en movimiento: los acordes que ya mueves por el teclado."
+          }
+        }
+      ]
+    },
+    "bass": {
+      "relation": [
+        {
+          "kind": "requires",
+          "resource": {
+            "identifier": "lo-barre-chords",
+            "description": "Patrones en movimiento: los arpegios que ya mueves por el mástil."
+          }
+        }
+      ]
+    }
   }
 }

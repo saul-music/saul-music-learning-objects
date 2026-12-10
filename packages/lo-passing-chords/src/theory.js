@@ -17,7 +17,7 @@ export function distanceQuestion(rng) {
   };
 }
 
-/** Cuántos trastes se repite la misma forma (dim7: 3; aug: 4). */
+/** Cada cuántos semitonos se repiten las mismas notas (dim7: 3; aug: 4); vale para cualquier instrumento (O30). */
 export function twinQuestion(rng) {
   const suffix = pick(["dim7", "aug"], rng);
   const step = suffix === "dim7" ? "3m" : "3M";
@@ -29,7 +29,7 @@ export function twinQuestion(rng) {
   return {
     type: "twin", eyebrow: "Mismas notas", big: nameOf(root, suffix), bigKind: "chord", ask: "Suena igual que otro acorde de la misma familia. ¿Cuál?", choices, correct, answer, choiceKind: "chord",
     play: { label: `▶ Oír ${nameOf(root, suffix)} y ${answer}`, chords: [midisOf(root, suffix), midisOf(twin, suffix)], gap: 1.5 }, playOnAnswer: true,
-    explain: `${nameOf(root, suffix)} y ${answer} tienen las mismas notas (${notesOf(root, suffix).join(" – ")}): ${suffix === "dim7" ? "el dim7 se repite cada 3 trastes" : "el aumentado se repite cada 4 trastes"}.`,
+    explain: `${nameOf(root, suffix)} y ${answer} tienen las mismas notas (${notesOf(root, suffix).join(" – ")}): ${suffix === "dim7" ? "el dim7 se repite cada 3 semitonos" : "el aumentado se repite cada 4 semitonos"}.`,
   };
 }
 

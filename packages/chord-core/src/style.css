@@ -6,3 +6,4 @@
 .lo-cc__shape { margin: 0; display: grid; justify-items: center; gap: .1rem; }
 .lo-cc__shape .lo-cs__box { width: 9rem; height: auto; }
 .lo-cc__shape figcaption { font-size: 1.2rem; }
+.lo-cc__shape .lo-bass-box { width: 7.5rem; height: auto; }

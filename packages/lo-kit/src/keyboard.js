@@ -18,8 +18,12 @@ const isWhite = (midi) => WHITE_PCS.includes(((midi % 12) + 12) % 12);
  * @param {{midi: number, kind: "source"|"answer"|"miss"|"hint", label?: string}[]} [o.marks]
  * @param {boolean} [o.letters] escribe la letra en cada tecla blanca
  * @param {string} [o.label]  nombre accesible
+ * @param {number[]} [o.targets]  teclas que se pueden tocar (juegos); al tocar una se llama a `onPick(midi)`
+ * @param {(midi: number) => void} [o.onPick]
+ * @param {[number, number]} [o.zone]  tramo destacado (MIDI desde y hasta, incluidos): «la octava donde buscar»
+ * @param {(midi: number) => string} [o.keyLabel]  nombre accesible de cada tecla tocable
  */
-export function drawKeyboard({ from = 48, to = 71, marks = [], letters = false, label = "Teclado de piano" } = {}) {
+export function drawKeyboard({ from = 48, to = 71, marks = [], letters = false, label = "Teclado de piano", targets = [], onPick, zone, keyLabel = (m) => `Tecla ${m}` } = {}) {
   const whites = [];
   for (let m = from; m <= to; m++) if (isWhite(m)) whites.push(m);
   const width = whites.length * W;
@@ -27,18 +31,33 @@ export function drawKeyboard({ from = 48, to = 71, marks = [], letters = false, 
   const xOf = new Map();
   whites.forEach((m, i) => xOf.set(m, 1 + i * W));
   const markOf = new Map(marks.map((k) => [k.midi, k]));
+  const inZone = (m) => zone && m >= zone[0] && m <= zone[1];
+  const touchable = new Set(onPick ? targets : []);
+  /** Clases de una tecla y, si se puede tocar, sus oyentes. */
+  const key = (attrs, m, color) => {
+    const mark = markOf.get(m);
+    const node = svg("rect", { ...attrs, class: `${color}${mark ? ` is-${mark.kind}` : ""}${inZone(m) ? " in-zone" : ""}${touchable.has(m) ? " is-target" : ""}` });
+    if (touchable.has(m)) {
+      node.setAttribute("tabindex", "0");
+      node.setAttribute("role", "button");
+      node.setAttribute("aria-label", keyLabel(m));
+      node.addEventListener("click", () => onPick(m));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(m); }
+      });
+    }
+    return node;
+  };
 
   for (const m of whites) {
-    const mark = markOf.get(m);
-    root.append(svg("rect", { x: xOf.get(m), y: 1, width: W, height: H, rx: 3, class: `white${mark ? ` is-${mark.kind}` : ""}` }));
+    root.append(key({ x: xOf.get(m), y: 1, width: W, height: H, rx: 3 }, m, "white"));
     if (letters) root.append(svg("text", { x: xOf.get(m) + W / 2, y: H - 12, class: "key-letter" }, LETTER[m % 12]));
   }
   const blacks = [];
   for (let m = from; m <= to; m++) {
     if (isWhite(m) || !xOf.has(m - 1)) continue;
     const x = xOf.get(m - 1) + W - BW / 2;
-    const mark = markOf.get(m);
-    root.append(svg("rect", { x, y: 1, width: BW, height: BH, rx: 2, class: `black${mark ? ` is-${mark.kind}` : ""}` }));
+    root.append(key({ x, y: 1, width: BW, height: BH, rx: 2 }, m, "black"));
     blacks.push([m, x]);
   }
   // Marcas con etiqueta: círculo sobre la tecla.

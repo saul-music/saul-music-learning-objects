@@ -1,8 +1,9 @@
 # saul-music-learning-objects
 
-Monorepo de **objetos de aprendizaje (OA)** musicales de Acordia y su playground.
+Monorepo de **objetos de aprendizaje (OA)** musicales de Acordia y su playground local.
 
-**Playground:** https://saul-music.github.io/saul-music-learning-objects/
+Los juegos se juegan en **Acordia Aprende**, dentro de sus rutas y con cuenta. El playground ya no se publica: es una
+herramienta de desarrollo para probar cada juego en guitarra, teclado o bajo (O31).
 
 Un OA es una pieza autocontenida y reutilizable, con propósito educativo: un objetivo, un contenido breve, una
 actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para catalogarlo y ordenarlo.
@@ -27,9 +28,10 @@ actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para ca
   fichas de respuesta, efectos de acierto y error, resultados con estrellas y récord, teclado de piano y
   tipografía musical).
 - `packages/theme`: colores y tipografía de Acordia (copiados de `acordia_render`) y botones base.
-- `packages/audio`: sampler sobre Web Audio con las muestras de guitarra de nailon (FluidR3_GM, CC BY 3.0) y
+- `packages/audio`: sampler sobre Web Audio con las muestras de guitarra de nailon, piano y bajo eléctrico (FluidR3_GM,
+  CC BY 3.0; un sonido por instrumento, O30) y
   efectos de sonido sintetizados.
-- `apps/playground`: la galería (Vite), publicada en GitHub Pages por el pipeline.
+- `apps/playground`: la galería (Vite) para desarrollo local, con el selector de instrumento; no se publica (O31).
 - `apps/aprende`: Aprende, rutas de lecciones cortas que terminan en un juego (Vite). Se publica en Firebase Hosting
   bajo `/aprende/` del sitio de Acordia por el pipeline, y exige cuenta. **Derechos reservados** (ver `apps/aprende/LICENSE`).
 
@@ -39,7 +41,7 @@ actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para ca
 npm install --userconfig=/dev/null   # solo npm público (.npmrc del repo); comprobar: grep -c artifactory package-lock.json → 0
 npm test                             # Vitest
 npm run dev                          # playground en local
-npm run build                        # apps/playground/dist (base relativa)
+npm run build                        # apps/playground/dist (base relativa; el pipeline lo compila solo como comprobación)
 ```
 
 ## Licencia
