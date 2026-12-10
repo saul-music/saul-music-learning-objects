@@ -30,7 +30,7 @@
   "rights": {
     "cost": "no",
     "copyrightAndOtherRestrictions": "yes",
-    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra: FluidR3_GM (CC BY 3.0)."
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [
     {
@@ -63,5 +63,105 @@
     ],
     "activity": "Diez preguntas: qué acorde es un diagrama con cejilla, en qué traste va la cejilla para tocar un acorde y qué cuerda cambia de mayor a menor.",
     "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "title": "El acorde en movimiento",
+        "subtitle": "Un dibujo que viaja",
+        "description": "Mueve un acorde por el teclado: si todas sus teclas suben lo mismo, el acorde conserva su tipo y cambia de nombre. Y de mayor a menor, solo baja una tecla.",
+        "keywords": [
+          "teclado",
+          "piano",
+          "transponer",
+          "semitonos",
+          "mayor y menor"
+        ]
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Reconocer qué acorde sale al mover C o A un número de semitonos, cuántos semitonos separan dos acordes y qué tecla cambia de mayor a menor.",
+        "content": [
+          {
+            "title": "Dos acordes de partida",
+            "text": "C (C – E – G) y A (A – C# – E) sirven de punto de partida: desde ellos se llega a cualquier otro."
+          },
+          {
+            "title": "El nombre",
+            "text": "Si todas las teclas suben el mismo número de semitonos, la raíz sube lo mismo y da el nombre. El tipo, mayor o menor, no cambia."
+          },
+          {
+            "title": "Mayor y menor",
+            "text": "De mayor a menor baja la 3ª medio tono: es la única tecla que se mueve."
+          },
+          {
+            "title": "Blancas y negras",
+            "text": "Al mover el acorde, algunas notas caen en teclas negras. Lo que no cambia son las distancias entre las teclas."
+          }
+        ],
+        "activity": "Diez preguntas: qué acorde sale al subir uno de partida, cuántos semitonos hay que subir para llegar a un acorde y qué tecla cambia de mayor a menor.",
+        "evaluation": "Retroalimentación inmediata con las teclas y el sonido; al final, el puntaje y un repaso de los errores."
+      },
+      "relation": [
+        {
+          "kind": "requires",
+          "resource": {
+            "identifier": "lo-chord-shapes",
+            "description": "Manos de acorde: los acordes mayores y menores en el teclado."
+          }
+        }
+      ]
+    },
+    "bass": {
+      "general": {
+        "title": "Patrones en movimiento",
+        "subtitle": "Dos patrones que viajan",
+        "description": "Mueve el arpegio por el mástil del bajo con la raíz en la 4ª o en la 3ª cuerda: qué acorde sale en cada traste, dónde va la raíz y qué cambia de mayor a menor.",
+        "keywords": [
+          "bajo",
+          "arpegios",
+          "patrones",
+          "mástil",
+          "mayor y menor"
+        ]
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Reconocer los acordes que salen del patrón de arpegio con la raíz en la 4ª y en la 3ª cuerda, y decir en qué traste va la raíz para cada uno.",
+        "content": [
+          {
+            "title": "Dos patrones",
+            "text": "El arpegio con la raíz en la 4ª cuerda y el mismo con la raíz en la 3ª sirven para casi todos los acordes: no usan cuerdas al aire, así que se mueven enteros."
+          },
+          {
+            "title": "El nombre",
+            "text": "La cuerda de la raíz (la 4ª o la 3ª) en ese traste da el nombre del acorde."
+          },
+          {
+            "title": "Mayor y menor",
+            "text": "De mayor a menor baja la 3ª: cambia la 3ª cuerda si la raíz está en la 4ª, y la 2ª si está en la 3ª."
+          },
+          {
+            "title": "Diagramas",
+            "text": "Con un número a la izquierda, el diagrama indica en qué traste empieza."
+          }
+        ],
+        "activity": "Diez preguntas: qué acorde es un patrón, en qué traste va la raíz para tocar un acorde y qué cuerda cambia de mayor a menor.",
+        "evaluation": "Retroalimentación inmediata con la figura y el sonido nota por nota; al final, el puntaje y un repaso de los errores."
+      },
+      "relation": [
+        {
+          "kind": "requires",
+          "resource": {
+            "identifier": "lo-chord-shapes",
+            "description": "Manos de acorde: los arpegios de los acordes en el bajo."
+          }
+        }
+      ]
+    }
   }
 }

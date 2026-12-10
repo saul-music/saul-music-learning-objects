@@ -35,3 +35,42 @@ describe("Manos de acorde", () => {
     });
   });
 });
+
+describe("con el instrumento (O30)", async () => {
+  const { bassPlaces, figureMidis, keyMidis, makeQuestion, chordNotes } = await import("../src/theory.js");
+  const pcsOf = (midis) => [...new Set(midis.map((m) => m % 12))].sort((a, b) => a - b);
+  const chordPcs = (q) => pcsOf(chordNotes(q.root, q.quality).map((n) => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[n[0]] + (n.match(/#/g) ?? []).length - (n.slice(1).match(/b/g) ?? []).length + 12));
+
+  it("teclado: las teclas suenan exactamente las notas del acorde, con la raíz abajo entre C3 y B3", () => {
+    expect(keyMidis("C", "major")).toEqual([48, 52, 55]);
+    expect(keyMidis("B", "7")).toEqual([59, 63, 66, 69]);
+    for (let i = 0; i < 60; i++) {
+      const q = makeQuestion(Math.random, "keyboard");
+      expect(q.instrument).toBe("keyboard");
+      expect(q.keys[0]).toBeGreaterThanOrEqual(48);
+      expect(q.keys[0]).toBeLessThanOrEqual(59);
+      expect(pcsOf(q.keys)).toEqual(chordPcs(q));
+      expect(q.choices[q.correct]?.symbol ?? q.choices[q.correct]).toBe(q.answer);
+    }
+  });
+
+  it("bajo: el arpegio suena las notas del acorde, con la raíz en la 4ª o la 3ª cuerda", () => {
+    for (const root of ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]) {
+      const places = bassPlaces(root);
+      expect(places.length).toBeGreaterThan(0);
+      for (const p of places) expect(p.fret).toBeGreaterThanOrEqual(2), expect(p.fret).toBeLessThanOrEqual(9);
+    }
+    for (let i = 0; i < 60; i++) {
+      const q = makeQuestion(Math.random, "bass");
+      expect([4, 3]).toContain(q.dots[0].string);
+      expect(pcsOf(figureMidis(q))).toEqual(chordPcs(q));
+      if (q.type === "stringNote") expect(q.dots.some((d) => d.string === q.mark.string && d.fret === q.mark.fret)).toBe(true);
+    }
+  });
+
+  it("guitarra sigue igual sin instrumento", () => {
+    const q = makeQuestion(Math.random);
+    expect(q.instrument).toBe("guitar");
+    expect(q.shape).toBeTruthy();
+  });
+});

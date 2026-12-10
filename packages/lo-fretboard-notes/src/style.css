@@ -45,3 +45,10 @@
   .lo-fn__board--demo .demo-arc { stroke-dashoffset: 0; }
   .lo-fn__board--demo .mark--answer .dot, .lo-fn__board--demo .mark--answer text { opacity: 1; }
 }
+
+/* Teclado (O30): una octava por teclado; se apilan cuando no caben lado a lado */
+.lo-fn__octaves { display: flex; flex-wrap: wrap; gap: .6rem 1rem; justify-content: center; }
+.lo-fn__octave { flex: 1 1 15rem; max-width: 26rem; margin: 0; }
+.lo-fn__octave .lo-keyboard { width: 100%; height: auto; }
+.lo-fn__octave figcaption { margin-top: .3rem; text-align: center; font-size: .85rem; font-weight: 700; color: var(--ac-fg-muted); }
+.lo-fn__octave.is-target figcaption { color: var(--ac-accent); }

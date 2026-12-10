@@ -7,7 +7,9 @@
     ".": "./src/index.js",
     "./metadata.json": "./metadata.json",
     "./style.css": "./src/style.css",
-    "./cover.svg": "./cover.svg"
+    "./cover.svg": "./cover.svg",
+    "./cover-keyboard.svg": "./cover-keyboard.svg",
+    "./cover-bass.svg": "./cover-bass.svg"
   },
   "dependencies": {
     "@saul-music/audio": "*",

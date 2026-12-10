@@ -1,6 +1,7 @@
-// OA «Manos de acorde»: formas de guitarra de acordes mayores, menores y de séptima.
-import { chordLabel, el, mountChoiceQuiz, svg } from "@saul-music/lo-kit";
-import { makeQuestion, shapeMidis, shapesOf, stringNumber, TUNING } from "./theory.js";
+// OA «Manos de acorde»: formas de guitarra de acordes mayores, menores y de séptima; con el instrumento (O30), las teclas
+// del acorde en el teclado o su arpegio en el bajo.
+import { chordLabel, drawBassBox, drawKeyboard, el, forInstrument, instrumentId, mountChoiceQuiz, svg } from "@saul-music/lo-kit";
+import { chordFigure, makeQuestion, shapeMidis, stringNumber, symbolOf, TUNING } from "./theory.js";
 
 export * from "./theory.js";
 
@@ -51,29 +52,78 @@ export function drawChordBox(shape, { mark = -1, label } = {}) {
 
 const strum = (sampler, shape, delay = 0) => sampler?.chord(shapeMidis(shape), { delay, strum: 0.045 });
 
+/** Cómo suena un acorde en cada instrumento: rasgueado (guitarra), junto (teclado) o nota por nota (bajo). */
+function sound(sampler, c, delay = 0) {
+  if (!sampler) return;
+  if (c.dots) sampler.sequence(c.dots.map((d) => d.midi), { delay, gap: 0.3 });
+  else if (c.keys) sampler.chord(c.keys, { delay });
+  else strum(sampler, c.shape, delay);
+}
+
+/** La figura de un acorde: diagrama de guitarra, teclas o arpegio del bajo. `mark` destaca una cuerda, tecla o punto. */
+function figureNode(c, { mark = null, label } = {}) {
+  if (c.keys) {
+    return drawKeyboard({
+      from: 48, to: 71, label,
+      marks: c.keys.map((m) => (mark == null ? { midi: m, kind: "source" } : { midi: m, kind: m === mark ? "source" : "hint", label: m === mark ? "?" : undefined })),
+    });
+  }
+  if (c.dots) return drawBassBox({ dots: c.dots, mark, label });
+  return drawChordBox(c.shape, { mark: mark ?? -1, label });
+}
+
+const WORDS = {
+  guitar: { look: "Mira la forma", pick: "¿Cuál es su forma?", hear: "▶ Oír el acorde", figure: "Forma" },
+  keyboard: { look: "Mira las teclas", pick: "¿Cuáles son sus teclas?", hear: "▶ Oír el acorde", figure: "Teclas" },
+  bass: { look: "Mira el arpegio", pick: "¿Cuál es su arpegio?", hear: "▶ Oír el arpegio", figure: "Arpegio" },
+};
+
 function toQuiz(t) {
-  const play = (s) => strum(s, t.shape);
-  const base = { correct: t.correct, explain: t.explain, recap: t.explain, onAnswer: play, replay: { label: "▶ Oír el acorde", play } };
+  const w = WORDS[t.instrument] ?? WORDS.guitar;
+  const play = (s) => sound(s, t);
+  const base = { correct: t.correct, explain: t.explain, recap: t.explain, onAnswer: play, replay: { label: w.hear, play } };
   if (t.type === "nameShape") {
     return {
       ...base,
       choices: t.choices,
       choiceKind: "chord",
-      eyebrow: "Mira la forma",
+      eyebrow: w.look,
       ask: "¿Qué acorde es?",
-      visual: () => el("div", { class: "lo-cs__single" }, drawChordBox(t.shape, { label: "Forma del acorde" })),
+      visual: () => el("div", { class: `lo-cs__single${t.keys ? " lo-cs__single--keys" : ""}` }, figureNode(t, { label: `${w.figure} del acorde` })),
     };
   }
   if (t.type === "pickShape") {
     return {
       ...base,
-      choices: t.choices.map((c) => ({ text: c.symbol, figure: true, node: () => el("div", { class: "lo-cs__option" }, drawChordBox(c.shape, { label: "Forma de un acorde" })) })),
-      eyebrow: "Busca la forma de",
+      choices: t.choices.map((c) => ({ text: c.symbol, figure: true, node: () => el("div", { class: `lo-cs__option${c.keys ? " lo-cs__option--keys" : ""}` }, figureNode(c, { label: `${w.figure} de un acorde` })) })),
+      eyebrow: "Busca el acorde",
       big: t.symbol,
       bigKind: "chord",
-      ask: "¿Cuál es su forma?",
+      ask: w.pick,
       visual: undefined,
-      onAnswer: (s) => strum(s, t.shape),
+    };
+  }
+  if (t.keys) {
+    return {
+      ...base,
+      choices: t.choices,
+      choiceKind: "note",
+      eyebrow: `En este acorde de ${t.symbol}`,
+      ask: "¿Qué nota es la tecla marcada?",
+      visual: () => el("div", { class: "lo-cs__single lo-cs__single--keys" }, figureNode(t, { mark: t.markMidi, label: `Teclas de ${t.symbol} con una tecla marcada` })),
+      onAnswer: (s) => { s?.play(t.markMidi); sound(s, t, 0.9); },
+    };
+  }
+  if (t.dots) {
+    const midi = t.dots.find((d) => d.string === t.mark.string && d.fret === t.mark.fret).midi;
+    return {
+      ...base,
+      choices: t.choices,
+      choiceKind: "note",
+      eyebrow: `En este arpegio de ${t.symbol}`,
+      ask: ["¿Qué nota suena en la ", el("strong", {}, `${t.string}ª cuerda`), `, traste ${t.fret}?`],
+      visual: () => el("div", { class: "lo-cs__single" }, figureNode(t, { mark: t.mark, label: `Arpegio de ${t.symbol} con la ${t.string}ª cuerda, traste ${t.fret}, destacada` })),
+      onAnswer: (s) => { s?.play(midi); sound(s, t, 0.9); },
     };
   }
   return {
@@ -87,25 +137,32 @@ function toQuiz(t) {
   };
 }
 
-export function mount(container, { sampler, sfx, metadata, cover, next }) {
+/** El ejemplo de la intro: un acorde, su menor y su séptima, en el instrumento elegido. */
+const DEMOS = {
+  guitar: { root: "E", caption: "E, Em y E7: un dedo cambia el color. En Em se levanta el dedo de la 3ª cuerda (G# baja a G); en E7 se suelta la 4ª cuerda (suena D, la 7ª). Toca cada uno." },
+  keyboard: { root: "C", caption: "C, Cm y C7: una tecla cambia el color. En Cm la 3ª baja medio tono (E a Eb); en C7 se suma la 7ª (Bb). Toca cada uno." },
+  bass: { root: "G", caption: "G, Gm y G7 con la raíz en la 4ª cuerda: en Gm la 3ª baja un traste (B a Bb); en G7 la octava baja dos trastes y se vuelve la 7ª (F). Toca cada uno." },
+};
+
+export function mount(container, { sampler, sfx, metadata, cover, next, instrument }) {
+  const inst = instrumentId(instrument);
   return mountChoiceQuiz(container, {
-    metadata,
+    metadata: forInstrument(metadata, inst),
     sampler,
     sfx,
     cover,
     next,
-    className: "lo-chord-shapes",
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng)),
+    className: `lo-chord-shapes lo-chord-shapes--${inst}`,
+    makeQuestion: (rng) => toQuiz(makeQuestion(rng, inst)),
     demo: ({ sampler: s }) => {
-      const pairs = [["E", "major"], ["E", "minor"], ["E", "7"]];
-      const node = el("div", { class: "lo-cs__demo" },
-        pairs.map(([r, q], i) => el("button", { class: "lo-cs__demo-item lo-listen", style: `--i:${i}`, onclick: () => strum(s, shapesOf(r, q)[0]) },
-          drawChordBox(shapesOf(r, q)[0], { label: `${r}${q === "major" ? "" : q === "minor" ? "m" : "7"}` }),
-          chordLabel(`${r}${q === "major" ? "" : q === "minor" ? "m" : "7"}`))));
-      return {
-        node,
-        caption: "E, Em y E7: un dedo cambia el color. En Em se levanta el dedo de la 3ª cuerda (G# baja a G); en E7 se suelta la 4ª cuerda (suena D, la 7ª). Toca cada uno.",
-      };
+      const { root, caption } = DEMOS[inst];
+      const node = el("div", { class: `lo-cs__demo${inst === "keyboard" ? " lo-cs__demo--keys" : ""}` },
+        ["major", "minor", "7"].map((q, i) => {
+          const c = { ...chordFigure(root, q, inst), symbol: symbolOf(root, q) };
+          return el("button", { class: "lo-cs__demo-item lo-listen", style: `--i:${i}`, onclick: () => sound(s, c) },
+            figureNode(c, { label: c.symbol }), chordLabel(c.symbol));
+        }));
+      return { node, caption };
     },
   });
 }

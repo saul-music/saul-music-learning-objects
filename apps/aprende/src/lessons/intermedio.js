@@ -2,8 +2,14 @@
 // Contenido original de Acordia, con derechos reservados (C22). Clave americana siempre. Los acordes se dibujan como diagramas
 // (`figure.type = "chords"`; `f` = traste por cuerda de la 6ª a la 1ª, -1 no se toca, `d` = dedos, `b` = trastes con cejilla).
 //
-// Diapositiva: { title, text: [párrafos], figure?, listen?: [{ label, notes: [midi], gap? } | { label, shapes: [forma], gap? }] }
-// Figuras: keyboard | table (como en basico.js) y { type: "chords", items: [{ name, shape, note? }] }.
+// Diapositiva: { title, text: [párrafos], figure?, listen?: [{ label, notes: [midi], gap? } | { label, shapes: [forma], gap? } |
+//   { label, chords: [[midi]], gap? }] }
+// Figuras: keyboard | table | keychords | basschords (como en basico.js) y { type: "chords", items: [{ name, shape, note?, alt? }] }.
+//
+// Instrumento (O30): los diagramas de guitarra se dibujan solos como teclas o como arpegio del bajo; `alt` es la nota del
+// diagrama en teclado y bajo cuando la de la guitarra no vale (un texto para los dos o `{ keyboard, bass }`). Lo demás va en
+// `variants`, como en basico.js.
+import { bassPattern } from "@saul-music/lo-kit";
 
 // --- formas de guitarra (afinación estándar)
 const sh = (f, d = [0, 0, 0, 0, 0, 0], b = []) => ({ f, d, b });
@@ -60,8 +66,15 @@ const SHAPES = {
   "E7#9": sh([0, 2, 0, 1, 3, 3]),
   A13: sh([-1, 0, 2, 0, 2, 2]),
 };
-const chords = (...names) => ({ type: "chords", items: names.map((n) => (Array.isArray(n) ? { name: n[0], shape: SHAPES[n[1] ?? n[0]], note: n[2] } : { name: n, shape: SHAPES[n] })) });
+const chords = (...names) => ({ type: "chords", items: names.map((n) => (Array.isArray(n) ? { name: n[0], shape: SHAPES[n[1] ?? n[0]], note: n[2], alt: n[3] } : { name: n, shape: SHAPES[n] })) });
 const shapes = (...names) => names.map((n) => SHAPES[n]);
+
+// --- teclado y bajo (O30)
+const keys = (name, midis, note) => ({ name, midis, note });
+const arp = (name, string, fret, quality, note) => ({ name, dots: bassPattern(string, fret, quality), note });
+const arpNotes = (string, fret, quality) => bassPattern(string, fret, quality).map((d) => d.midi);
+/** Los mismos cambios para teclado y bajo. */
+const both = (v) => ({ keyboard: v, bass: v });
 
 export const INTERMEDIO = {
   id: "intermedio",
@@ -69,10 +82,131 @@ export const INTERMEDIO = {
   level: 2,
   chips: ["Con juegos"],
   blurb: "Cejilla, séptimas, acordes con bajo, tensiones y tonalidad. Diez lecciones cortas; cada una termina en un juego. Al final podrás tocar los temas de nivel medio de la Biblioteca en su versión Original.",
+  variants: {
+    keyboard: { blurb: "Acordes en movimiento, séptimas, acordes con bajo, tensiones y tonalidad. Diez lecciones cortas; cada una termina en un juego. Al final podrás tocar los temas de nivel medio de la Biblioteca en su versión Original." },
+    bass: { blurb: "Patrones movibles, séptimas, acordes con bajo, tensiones y tonalidad. Diez lecciones cortas; cada una termina en un juego. Al final podrás tocar los temas de nivel medio de la Biblioteca en su versión Original." },
+  },
   lessons: [
     {
       id: "cejilla-en-movimiento",
       oa: "lo-barre-chords",
+      variants: {
+        keyboard: {
+          title: "El acorde en movimiento",
+          summary: "Un acorde que se mueve por el teclado y te da F, Bm, F#m, Bb y muchos más.",
+          slides: [
+            {
+              title: "Acordes que viajan",
+              text: [
+                "En los temas de este nivel aparecen F, Bm, F#m, Bb… En el teclado no necesitan una técnica especial: todos se arman con la misma receta.",
+                "Si conoces C y A, llegas a cualquier otro moviendo todas sus teclas lo mismo.",
+              ],
+            },
+            {
+              title: "C, en movimiento",
+              text: [
+                "Toma C (C – E – G) y sube cada tecla dos semitonos: sale D (D – F# – A). Súbela cinco y sale F (F – A – C).",
+                "Los saltos entre las teclas no cambian: por eso el acorde sigue siendo mayor.",
+              ],
+              figure: { type: "keychords", items: [keys("C", [48, 52, 55]), keys("D", [50, 54, 57], "2 semitonos más arriba"), keys("F", [53, 57, 60], "5 semitonos más arriba")] },
+              listen: [{ label: "▶ Oír C, D y F", chords: [[48, 52, 55], [50, 54, 57], [53, 57, 60]], gap: 1.3 }],
+            },
+            {
+              title: "A, en movimiento",
+              text: [
+                "Lo mismo desde A (A – C# – E): un semitono más arriba es Bb (Bb – D – F); dos, B (B – D# – F#).",
+              ],
+              figure: { type: "keychords", items: [keys("A", [57, 61, 64]), keys("Bb", [58, 62, 65], "1 semitono más arriba"), keys("B", [59, 63, 66], "2 semitonos más arriba")] },
+              listen: [{ label: "▶ Oír A, Bb y B", chords: [[57, 61, 64], [58, 62, 65], [59, 63, 66]], gap: 1.3 }],
+            },
+            {
+              title: "Mayor y menor: una tecla",
+              text: [
+                "Igual que en el básico, el menor baja la 3ª medio tono. De F a Fm, A baja a Ab; de B a Bm, D# baja a D.",
+                "Mueves el acorde entero y el cambio sigue siendo de una sola tecla.",
+              ],
+              figure: { type: "keychords", items: [keys("F", [53, 57, 60]), keys("Fm", [53, 56, 60], "La 3ª baja"), keys("B", [59, 63, 66]), keys("Bm", [59, 62, 66], "La 3ª baja")] },
+            },
+            {
+              title: "El nombre lo da la raíz",
+              text: [
+                "Si todas las teclas suben lo mismo, la raíz sube lo mismo y da el nombre. Cuenta los semitonos desde C o desde A.",
+                "Es contar teclas, como en «Eco en el teclado».",
+              ],
+              figure: {
+                type: "table",
+                head: ["Semitonos", "Desde C", "Desde A"],
+                rows: [["1", "C#", "Bb"], ["2", "D", "B"], ["3", "Eb", "C"], ["4", "E", "C#"], ["5", "F", "D"]],
+              },
+            },
+            {
+              title: "Para que suene parejo",
+              text: [
+                "Toca la 1ª, la 3ª y la 5ª con los dedos 1, 3 y 5 de la mano derecha: pulgar, medio y meñique. Al mover el acorde, la mano se mueve entera y los dedos no cambian.",
+                "Cuando una nota cae en una negra, adelanta un poco la mano hacia el fondo de las teclas. Empieza con F y Bm, despacio, y cambia de acorde sin apuro.",
+              ],
+            },
+          ],
+        },
+        bass: {
+          title: "Patrones en movimiento",
+          summary: "Dos patrones que viajan por el mástil y te dan F, Bm, F#m, Bb y muchos más.",
+          slides: [
+            {
+              title: "Acordes que viajan",
+              text: [
+                "En los temas de este nivel aparecen F, Bm, F#m, Bb… En el bajo se tocan con patrones de arpegio que se mueven por el mástil.",
+                "Con solo dos, uno con la raíz en la 4ª cuerda y otro con la raíz en la 3ª, tienes casi todos.",
+              ],
+            },
+            {
+              title: "Raíz en la 4ª cuerda",
+              text: [
+                "Toma el arpegio de G con la raíz en la 4ª cuerda, traste 3. Súbelo dos trastes: la raíz queda en el 5 y el acorde es A.",
+                "El dibujo no cambia: la raíz manda y el resto la sigue.",
+              ],
+              figure: { type: "basschords", items: [arp("G", 4, 3, "major", "Raíz en el traste 3"), arp("A", 4, 5, "major", "Raíz en el traste 5")] },
+              listen: [{ label: "▶ G", notes: arpNotes(4, 3, "major") }, { label: "▶ A", notes: arpNotes(4, 5, "major") }],
+            },
+            {
+              title: "Raíz en la 3ª cuerda",
+              text: [
+                "Lo mismo con la raíz en la 3ª cuerda: en el traste 3 es C y en el 5, D.",
+                "Es el mismo dibujo, una cuerda más arriba.",
+              ],
+              figure: { type: "basschords", items: [arp("C", 3, 3, "major", "Raíz en el traste 3"), arp("D", 3, 5, "major", "Raíz en el traste 5")] },
+              listen: [{ label: "▶ C", notes: arpNotes(3, 3, "major") }, { label: "▶ D", notes: arpNotes(3, 5, "major") }],
+            },
+            {
+              title: "Mayor y menor: un dedo",
+              text: [
+                "Igual que en el básico, el menor baja la 3ª medio tono. Con la raíz en la 4ª cuerda, la 3ª está en la 3ª cuerda; con la raíz en la 3ª, está en la 2ª.",
+                "El patrón entero se mueve y el cambio sigue siendo de un solo dedo: un traste más abajo.",
+              ],
+              figure: { type: "basschords", items: [arp("A", 4, 5, "major"), arp("Am", 4, 5, "minor", "La 3ª baja"), arp("D", 3, 5, "major"), arp("Dm", 3, 5, "minor", "La 3ª baja")] },
+            },
+            {
+              title: "El nombre lo da la cuerda de la raíz",
+              text: [
+                "El nombre del acorde es la nota de la cuerda de la raíz en ese traste: la 4ª cuerda (E al aire) o la 3ª (A al aire).",
+                "Son las mismas notas que viste en «Eco en el mástil».",
+              ],
+              figure: {
+                type: "table",
+                head: ["Traste", "Raíz en la 4ª (E)", "Raíz en la 3ª (A)"],
+                rows: [["1", "F", "Bb"], ["2", "F#", "B"], ["3", "G", "C"], ["4", "G#", "C#"], ["5", "A", "D"]],
+              },
+            },
+            {
+              title: "Para que suene limpio",
+              text: [
+                "Usa un dedo por traste: índice, medio, anular y meñique cubren cuatro trastes seguidos, y el patrón cabe sin mover la mano.",
+                "Toca cada nota pegada al traste y apaga con la otra mano las cuerdas que no suenan. Empieza con G y C, despacio; la soltura llega con los días.",
+              ],
+            },
+          ],
+        },
+      },
       title: "Cejilla en movimiento",
       summary: "Dos formas que viajan por el mástil y te dan F, Bm, F#m, Bb y muchos más.",
       readMinutes: 5,
@@ -134,6 +268,10 @@ export const INTERMEDIO = {
     {
       id: "septimas",
       oa: "lo-sevenths",
+      variants: {
+        keyboard: { slides: { 3: { text: ["Los cuatro son el acorde que ya conoces con una tecla más: la 7ª, dos semitonos por debajo de la octava de la raíz."] } } },
+        bass: { slides: { 3: { text: ["Los cuatro son el arpegio que ya conoces con la 7ª en lugar de la octava: dos trastes más abajo."] } } },
+      },
       title: "Séptimas",
       summary: "El 7 y el m7: un acorde de siempre con una nota más.",
       readMinutes: 5,
@@ -173,7 +311,7 @@ export const INTERMEDIO = {
           text: [
             "Los cuatro salen de formas que ya conoces, con un dedo menos. Mira qué cuerda cambia en cada uno.",
           ],
-          figure: chords(["A7", "A7", "A sin el dedo de la cuerda 3"], ["Am7", "Am7", "Am sin el dedo de la cuerda 3"], ["E7", "E7", "E sin el dedo de la cuerda 4"], ["Em7", "Em7", "Em con un solo dedo"]),
+          figure: chords(["A7", "A7", "A sin el dedo de la cuerda 3", "A con la 7ª (G)"], ["Am7", "Am7", "Am sin el dedo de la cuerda 3", "Am con la 7ª (G)"], ["E7", "E7", "E sin el dedo de la cuerda 4", "E con la 7ª (D)"], ["Em7", "Em7", "Em con un solo dedo", "Em con la 7ª (D)"]),
           listen: [{ label: "▶ Oír A7 y Am7", shapes: shapes("A7", "Am7") }],
         },
         {
@@ -201,6 +339,10 @@ export const INTERMEDIO = {
     {
       id: "septima-mayor-y-seis",
       oa: "lo-maj7-sixths",
+      variants: {
+        keyboard: { slides: { 2: { text: ["En el maj7, la 7ª está a solo medio tono de la octava: es la tecla justo antes de la raíz. Por eso suena suave, con un roce."] } } },
+        bass: { slides: { 2: { text: ["En el arpegio de maj7, la 7ª está un traste antes de la octava. Compáralo con el 7, donde está dos trastes antes: suena más suave."] } } },
+      },
       title: "maj7 y acordes de 6",
       summary: "La 7ª mayor, el color soñador de maj7 y los acordes de 6.",
       readMinutes: 5,
@@ -248,7 +390,7 @@ export const INTERMEDIO = {
             "C6 tiene las mismas notas que Am7: A C E G. Lo que cambia es cuál suena más grave, y el oído toma esa nota como raíz.",
             "No importa cómo lo llames para tocarlo: lo importante es reconocer su sonido y su forma.",
           ],
-          figure: chords(["C6", "C6", "Raíz en la cuerda 5"], ["Am6", "Am6", "Menor con 6ª mayor"]),
+          figure: chords(["C6", "C6", "Raíz en la cuerda 5", "C con la 6ª (A)"], ["Am6", "Am6", "Menor con 6ª mayor"]),
           listen: [{ label: "▶ Oír C6 y Am6", shapes: shapes("C6", "Am6") }],
         },
         {
@@ -267,6 +409,10 @@ export const INTERMEDIO = {
     {
       id: "acordes-con-bajo",
       oa: "lo-slash-chords",
+      variants: {
+        keyboard: { slides: { 2: { text: ["Los acordes con bajo más comunes ponen la 3ª como nota más grave. En el teclado, la mano izquierda toca esa nota y la derecha, el acorde."] } } },
+        bass: { slides: { 2: { text: ["Los acordes con bajo más comunes ponen la 3ª en el bajo. Para ti es simple: tocas esa nota en lugar de la raíz."] } } },
+      },
       title: "Acordes con bajo",
       summary: "Qué significa la barra de G/B y D/F#, y cómo se tocan.",
       readMinutes: 5,
@@ -295,7 +441,7 @@ export const INTERMEDIO = {
           text: [
             "Los acordes con bajo más comunes ponen la 3ª en la cuerda grave. Para los tres basta mover el bajo de la forma.",
           ],
-          figure: chords(["G/B", "G/B", "Bajo en la cuerda 5"], ["D/F#", "D/F#", "Bajo en la cuerda 6"], ["C/E", "C/E", "C con la cuerda 6 al aire"]),
+          figure: chords(["G/B", "G/B", "Bajo en la cuerda 5", "La 3ª (B) en el bajo"], ["D/F#", "D/F#", "Bajo en la cuerda 6", "La 3ª (F#) en el bajo"], ["C/E", "C/E", "C con la cuerda 6 al aire", "La 3ª (E) en el bajo"]),
         },
         {
           title: "Para qué sirven",
@@ -334,6 +480,14 @@ export const INTERMEDIO = {
     {
       id: "acordes-de-paso",
       oa: "lo-passing-chords",
+      variants: {
+        keyboard: {
+          slides: {
+            1: { text: ["Es un disminuido con 7ª: 1ª, 3ª menor, 5ª bemol y 7ª doble bemol. Bdim7 es B D F Ab, y entre cada nota hay 3 semitonos.", "Como todas las distancias son iguales, el dibujo se repite cada tres teclas: Bdim7, Ddim7, Fdim7 y Abdim7 tienen las mismas notas."] },
+            3: { text: ["El aumentado ya lo viste en el básico: la 5ª sube medio tono. C aug es C E G#; también se escribe C+.", "Las distancias son todas de 4 semitonos, así que el dibujo se repite cada cuatro teclas: C aug, E aug y G# aug suenan igual."] },
+          },
+        },
+      },
       title: "Acordes de paso",
       summary: "dim7, m7b5, aug y mmaj7: tensión que lleva al acorde siguiente.",
       readMinutes: 5,
@@ -351,7 +505,7 @@ export const INTERMEDIO = {
             "Es un disminuido con 7ª: 1ª, 3ª menor, 5ª bemol y 7ª doble bemol. Bdim7 es B D F Ab, y entre cada nota hay 3 semitonos.",
             "Como todas las distancias son iguales, la misma forma se repite cada tres trastes: Bdim7, Ddim7, Fdim7 y Abdim7 tienen las mismas notas.",
           ],
-          figure: chords(["Bdim7", "Bdim7", "La misma forma sube de 3 en 3 trastes"]),
+          figure: chords(["Bdim7", "Bdim7", "La misma forma sube de 3 en 3 trastes", { keyboard: "Se repite cada 3 semitonos" }]),
           listen: [{ label: "▶ Oír Bdim7", shapes: shapes("Bdim7") }],
         },
         {
@@ -460,6 +614,10 @@ export const INTERMEDIO = {
     {
       id: "novenas-y-seis-nueve",
       oa: "lo-ninths",
+      variants: {
+        keyboard: { slides: { 2: { text: ["E9 es E7 con la 9ª (F#), y Em9 es Em7 con esa misma nota. En el teclado la 9ª se suele tocar cerca, justo sobre la raíz. D9 es D7 con la 9ª (E)."] } } },
+        bass: { slides: { 2: { text: ["E9 es E7 con la 9ª (F#), y Em9 es Em7 con esa misma nota: dos trastes sobre la raíz o sobre su octava. D9 es D7 con la 9ª (E)."] } } },
+      },
       title: "Novenas y 6/9",
       summary: "9, m9, maj9 y 6/9: la 9ª sumada a las séptimas.",
       readMinutes: 5,
@@ -487,7 +645,7 @@ export const INTERMEDIO = {
           text: [
             "E9 es E7 con la 9ª (F#) en la cuerda 1, y Em9 es Em7 con esa misma nota. D9 es una forma que sube por el mástil.",
           ],
-          figure: chords(["E9", "E9", "E7 con la 9ª"], ["Em9", "Em9", "Em7 con la 9ª"], ["D9", "D9", "Cuatro cuerdas centrales"]),
+          figure: chords(["E9", "E9", "E7 con la 9ª"], ["Em9", "Em9", "Em7 con la 9ª"], ["D9", "D9", "Cuatro cuerdas centrales", "D7 con la 9ª (E)"]),
           listen: [{ label: "▶ Oír E7, E9 y Em9", shapes: shapes("E7", "E9", "Em9"), gap: 1.3 }],
         },
         {
@@ -518,6 +676,7 @@ export const INTERMEDIO = {
     {
       id: "tensiones",
       oa: "lo-tensions",
+      variants: both({ slides: { 2: { text: ["E7(b9) es E7 con la 9ª bajada medio tono: F. E7(#9) la sube medio tono: G, que roza con la 3ª (G#) y le da su sonido áspero.", "Escucha E7 y luego sus dos versiones alteradas."] } } }),
       title: "Tensiones",
       summary: "9, 11 y 13, y las alteradas b9, #9, #11 y b13.",
       readMinutes: 5,
@@ -570,7 +729,7 @@ export const INTERMEDIO = {
           text: [
             "El 13 es el 7 con la 6ª una octava arriba. A13 son A C# E G más F#; la 9ª suele omitirse. En A7(b13) la 13ª baja medio tono: A C# E G F.",
           ],
-          figure: chords(["A13", "A13", "La 13ª (F#) en la cuerda 1"]),
+          figure: chords(["A13", "A13", "La 13ª (F#) en la cuerda 1", "A7 con la 13ª (F#)"]),
           listen: [{ label: "▶ Oír A13", shapes: shapes("A13") }],
         },
         {
@@ -585,6 +744,7 @@ export const INTERMEDIO = {
     {
       id: "la-tonalidad",
       oa: "lo-tonality",
+      variants: both({ slides: { 3: { text: ["El orden de los tipos no cambia: 1, 4 y 5 son mayores y el 6 es menor. Solo se cambian las notas. Estas son tonalidades muy usadas:"] } } }),
       title: "La tonalidad",
       summary: "El campo armónico: qué acordes son «de la casa» y cómo anticiparlos.",
       readMinutes: 6,
@@ -658,6 +818,10 @@ export const INTERMEDIO = {
     {
       id: "estudia-un-tema-original",
       oa: "lo-study-song",
+      variants: {
+        keyboard: { slides: { 3: { text: ["Baja el tempo con el metrónomo y sube de a poco. Toca un compás para partir desde ahí, y repite una sección con el botón de loop hasta que salga.", "El modo estudio muestra los compases en grande, ideal para leerlos con las manos en el teclado."] } } },
+        bass: { slides: { 3: { text: ["Baja el tempo con el metrónomo y sube de a poco. Toca un compás para partir desde ahí, y repite una sección con el botón de loop hasta que salga.", "El modo estudio muestra los compases en grande, ideal para tocar con el bajo en las manos."] } } },
+      },
       title: "Estudia un tema Original",
       summary: "De la versión Simplificada a la Original: cómo organizar tu práctica.",
       readMinutes: 6,

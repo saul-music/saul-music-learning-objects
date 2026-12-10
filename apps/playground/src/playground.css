@@ -93,3 +93,10 @@ a:hover { color: var(--ac-accent-hover); }
 /* Diagnóstico de audio (?debug=audio) */
 .pg-debug { position: fixed; right: .75rem; bottom: .75rem; z-index: 50; display: grid; gap: .4rem; max-width: 18rem; padding: .8rem; border-radius: 12px; background: var(--ac-bg); border: 2px solid var(--ac-accent); font-size: .85rem; }
 .pg-debug__info { margin: 0; font-size: .8rem; white-space: pre-wrap; color: var(--ac-fg-muted); }
+
+/* Instrumento (O30): Guitarra | Teclado | Bajo */
+.pg-instrument { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .3rem 0; }
+.pg-instrument span { font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-fg-muted); margin-right: .2rem; }
+.pg-instrument button { font: inherit; font-weight: 700; padding: .3rem .95rem; border: 2px solid var(--ac-line); border-radius: 999px; background: transparent; color: var(--ac-fg); cursor: pointer; }
+.pg-instrument button:hover, .pg-instrument button:focus-visible { border-color: var(--ac-accent); outline: none; }
+.pg-instrument button[aria-pressed="true"] { background: var(--ac-fill); border-color: var(--ac-fill); color: var(--ac-on-fill); }

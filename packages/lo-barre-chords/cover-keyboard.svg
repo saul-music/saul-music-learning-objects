@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="El acorde en movimiento">
+  <title>El acorde en movimiento</title>
+  <!-- Portada de la galería (O30). Colores de los tokens de Acordia (noche, marfil, oro, jade). -->
+  <rect width="480" height="300" fill="#191430"/>
+  <circle cx="60" cy="52" r="3" fill="#342c5c"/><circle cx="420" cy="70" r="4" fill="#342c5c"/><circle cx="395" cy="250" r="3" fill="#342c5c"/><circle cx="88" cy="236" r="4" fill="#342c5c"/>
+  <rect x="125" y="40" width="230" height="220" rx="24" fill="#221c40" stroke="#342c5c" stroke-width="2"/>
+  <g transform="translate(240 150) scale(1.2) translate(-240 -150)">
+  <rect x="150.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="165.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="180.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="195.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="210.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="225.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="240.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="255.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="270.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="285.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="300.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="315.0" y="120" width="15.0" height="100" fill="#f1ece2" stroke="#191430" stroke-width="1.5"/>
+  <rect x="160.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="175.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="205.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="220.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="235.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="265.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="280.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <rect x="310.5" y="120" width="9.0" height="60.0" fill="#191430"/>
+  <circle cx="157.5" cy="200.0" r="6.6" fill="none" stroke="#bcb5cc" stroke-width="2.5"/>
+  <circle cx="187.5" cy="200.0" r="6.6" fill="none" stroke="#bcb5cc" stroke-width="2.5"/>
+  <circle cx="217.5" cy="200.0" r="6.6" fill="none" stroke="#bcb5cc" stroke-width="2.5"/>
+  <circle cx="172.5" cy="200.0" r="6.6" fill="#d4a64a"/>
+  <circle cx="210.0" cy="165.0" r="5.1" fill="#5fb39b"/>
+  <circle cx="232.5" cy="200.0" r="6.6" fill="#5fb39b"/>
+  <path d="M190 104 h52" stroke="#5fb39b" stroke-width="3" stroke-linecap="round"/><path d="M236 98 l8 6 -8 6" fill="none" stroke="#5fb39b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="276" y="88" text-anchor="middle" font-family="Marcellus, Georgia, serif" font-size="30" fill="#d4a64a">D</text>
+  </g>
+</svg>

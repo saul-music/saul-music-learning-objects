@@ -1,8 +1,9 @@
 name: pipeline
 
-# Un solo pipeline por repo (D45 de saul), secuencial: tests -> build -> deploy (GitHub Pages) -> publicar Aprende (Hosting).
-# El playground es estático y no usa GCP. Aprende (C44) se publica en Firebase Hosting con Workload Identity Federation
-# (sin llaves), solo desde main. npm instala solo del registro público (.npmrc).
+# Un solo pipeline por repo (D45 de saul), secuencial: tests -> build -> publicar Aprende (Hosting).
+# Aprende (C44) se publica en Firebase Hosting con Workload Identity Federation (sin llaves), solo desde main. El playground
+# ya no se publica (O31: solo se juega en Aprende, con cuenta); se compila igual para comprobar que todos los juegos compilan.
+# npm instala solo del registro público (.npmrc).
 on:
   pull_request:
   push:
@@ -32,7 +33,7 @@ jobs:
       - run: npm test
 
   build:
-    name: build del playground
+    name: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [test]
@@ -54,31 +55,12 @@ jobs:
           path: apps/aprende/dist
           if-no-files-found: error
           retention-days: 3
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: apps/playground/dist
-
-  deploy:
-    name: desplegar en GitHub Pages
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   aprende:
     name: publicar Aprende en Hosting
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [deploy]
+    needs: [build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read

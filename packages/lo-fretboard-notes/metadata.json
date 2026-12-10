@@ -31,7 +31,7 @@
   "rights": {
     "cost": "no",
     "copyrightAndOtherRestrictions": "yes",
-    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra: FluidR3_GM (CC BY 3.0)."
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [
     {
@@ -75,6 +75,108 @@
         "fret": 7
       },
       "caption": "La A en la 6ª cuerda, traste 5, es la misma nota que en la 4ª cuerda, traste 7: una octava más aguda."
+    }
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "title": "Eco en el teclado",
+        "subtitle": "La misma nota en otra octava",
+        "description": "La misma nota se repite en cada octava del teclado. Ves una tecla y buscas su eco en la otra octava.",
+        "keywords": [
+          "teclado",
+          "piano",
+          "notas",
+          "octavas",
+          "clave americana"
+        ]
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Ubicar en el teclado la misma nota que ves en otra octava y reconocer que suena una octava más aguda o más grave.",
+        "content": [
+          {
+            "title": "Clave americana",
+            "figure": "notes",
+            "text": "Las notas se escriben con letras, como en todo el mundo. En español puedes decirlas con su nombre latino."
+          },
+          {
+            "title": "Medio tono por tecla",
+            "text": "Cada tecla, blanca o negra, sube medio tono. Entre dos letras vecinas hay una tecla negra con sostenido (C, C#, D…), salvo entre E y F y entre B y C, que no tienen negra entre medio."
+          },
+          {
+            "title": "Grupos de dos y de tres",
+            "text": "Las teclas negras van en grupos de dos y de tres. C está justo a la izquierda del grupo de dos; F, a la izquierda del grupo de tres."
+          },
+          {
+            "title": "Doce teclas, una octava",
+            "text": "Cada doce teclas vuelve la misma nota, una octava más aguda: el dibujo de blancas y negras se repite igual."
+          }
+        ],
+        "activity": "Diez preguntas: se marca una tecla en una octava y se pide tocar la misma nota en la otra.",
+        "evaluation": "Retroalimentación inmediata con la tecla correcta, el sonido de ambas notas y su relación de octava; al final, el puntaje y un repaso de los errores.",
+        "example": {
+          "from": {
+            "midi": 57
+          },
+          "to": {
+            "midi": 69
+          },
+          "caption": "La A de la 1ª octava y la de la 2ª: doce teclas más arriba, la misma nota una octava más aguda."
+        }
+      }
+    },
+    "bass": {
+      "general": {
+        "description": "La misma nota vive en varias cuerdas del bajo. Ves una en el mástil y la buscas en otra cuerda.",
+        "keywords": [
+          "bajo",
+          "mástil",
+          "notas",
+          "octavas",
+          "unísono",
+          "clave americana"
+        ]
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Ubicar en cualquier cuerda del bajo la misma nota que ves en otra, entre los trastes 0 y 12, y reconocer si suena igual o una octava más aguda o más grave.",
+        "content": [
+          {
+            "title": "Clave americana",
+            "figure": "notes",
+            "text": "Las notas se escriben con letras, como en todo el mundo. En español puedes decirlas con su nombre latino."
+          },
+          {
+            "title": "Medio tono por traste",
+            "text": "Cada traste sube medio tono. Entre dos letras vecinas hay una nota con sostenido (C, C#, D…), salvo entre E y F y entre B y C. En el traste 12 vuelve la nota de la cuerda al aire, una octava más aguda."
+          },
+          {
+            "title": "La regla del traste 5",
+            "text": "El traste 5 de una cuerda suena igual que la cuerda vecina más aguda al aire (4ª en 5 = 3ª al aire). Las cuatro cuerdas del bajo están afinadas de cuarta en cuarta: aquí no hay excepción como en la guitarra."
+          },
+          {
+            "title": "Una nota, muchos lugares",
+            "text": "La misma nota aparece en varias cuerdas: a veces con el mismo sonido exacto (unísono), a veces una o más octavas arriba o abajo."
+          }
+        ],
+        "activity": "Diez preguntas: se marca una nota en el mástil del bajo y se pide tocarla en otra cuerda.",
+        "example": {
+          "from": {
+            "string": 4,
+            "fret": 5
+          },
+          "to": {
+            "string": 2,
+            "fret": 7
+          },
+          "caption": "La A en la 4ª cuerda, traste 5, es la misma nota que en la 2ª cuerda, traste 7: una octava más aguda."
+        }
+      }
     }
   }
 }

@@ -2,11 +2,21 @@
 // Contenido original de Acordia, con derechos reservados (C22). Clave americana siempre (C, D, E…): la forma latina solo
 // como apoyo hablado. Los números de nota son MIDI (C4 = 60) y solo sirven para el botón «Oír».
 //
-// Diapositiva: { title, text: [párrafos], figure?, listen?: [{ label, notes: [midi], gap? }] }
+// Diapositiva: { title, text: [párrafos], figure?, listen?: [{ label, notes: [midi], gap? } | { label, chords: [[midi]], gap? }] }
 // Figuras: { type: "keyboard", from, to, marks: [{ midi, kind, label }], letters? } | { type: "notes" } |
-//          { type: "table", head: [..], rows: [[..]] }
+//          { type: "table", head: [..], rows: [[..]] } | { type: "keychords", items: [{ name, midis, note? }] } (acordes en
+//          el teclado) | { type: "basschords", items: [{ name, dots, note? }] } (arpegios en el bajo).
+//
+// Instrumento (O30): cada lección se escribe para la guitarra y `variants.keyboard` / `variants.bass` cambian lo que no
+// vale en ese instrumento: el título y el resumen, y las diapositivas (la lista entera o `{ índice: cambios }`).
+import { bassPattern } from "@saul-music/lo-kit";
 
 const C_MAJOR = [60, 62, 64, 65, 67, 69, 71];
+const keys = (name, midis, note) => ({ name, midis, note });
+const arp = (name, string, fret, quality, note) => ({ name, dots: bassPattern(string, fret, quality), note });
+const arpNotes = (string, fret, quality) => bassPattern(string, fret, quality).map((d) => d.midi);
+const keyboard = (from, to, marks) => ({ type: "keyboard", from, to, marks: marks.map(([midi, kind, label]) => ({ midi, kind, label })) });
+const FIRST_CHORDS = { type: "table", head: ["Acorde", "Notas"], rows: [["C", "C E G"], ["G", "G B D"], ["Am", "A C E"], ["Em", "E G B"]] };
 
 export const BASICO = {
   id: "basico",
@@ -14,6 +24,9 @@ export const BASICO = {
   level: 1,
   chips: ["Con juegos"],
   blurb: "Las notas, los intervalos, el mástil, los acordes y la lectura de partituras. Diez lecciones cortas; cada una termina en un juego. Al final podrás leer los temas básicos de la Biblioteca.",
+  variants: {
+    keyboard: { blurb: "Las notas, los intervalos, el teclado, los acordes y la lectura de partituras. Diez lecciones cortas; cada una termina en un juego. Al final podrás leer los temas básicos de la Biblioteca." },
+  },
   lessons: [
     {
       id: "do-es-c",
@@ -78,6 +91,10 @@ export const BASICO = {
     {
       id: "misterio-de-e",
       oa: "lo-intervals",
+      variants: {
+        keyboard: { slides: { 0: { text: ["Es la distancia más corta entre dos notas: la tecla vecina en el teclado, blanca o negra.", "Dos medios tonos hacen un tono."] } } },
+        bass: { slides: { 0: { text: ["Es la distancia más corta entre dos notas: el traste vecino en el bajo, o la tecla vecina en el piano.", "Dos medios tonos hacen un tono."] } } },
+      },
       title: "El misterio de E#",
       summary: "Medios tonos, notas con dos nombres y por qué existe una nota llamada E#.",
       readMinutes: 3,
@@ -200,6 +217,90 @@ export const BASICO = {
     {
       id: "eco-en-el-mastil",
       oa: "lo-fretboard-notes",
+      variants: {
+        keyboard: {
+          title: "Eco en el teclado",
+          summary: "La misma nota en otra octava: encuéntrala en el teclado.",
+          slides: [
+            {
+              title: "Blancas y negras",
+              text: [
+                "Las teclas blancas son las siete letras: C D E F G A B. Las negras son las notas con sostenido o bemol.",
+                "Las negras van en grupos de dos y de tres: así te ubicas sin leer ningún nombre.",
+              ],
+              figure: keyboard(60, 71, [[60, "source", "C"], [62, "hint", "D"], [64, "hint", "E"], [65, "answer", "F"], [67, "hint", "G"], [69, "hint", "A"], [71, "hint", "B"]]),
+              listen: [{ label: "▶ Oír las teclas blancas", notes: [...C_MAJOR, 72], gap: 0.4 }],
+            },
+            {
+              title: "Dónde está C",
+              text: [
+                "C está justo a la izquierda del grupo de dos negras, y F justo a la izquierda del grupo de tres.",
+                "Con esas dos te ubicas en cualquier parte del teclado.",
+              ],
+              figure: keyboard(48, 71, [[48, "source", "C"], [53, "answer", "F"], [60, "source", "C"], [65, "answer", "F"]]),
+            },
+            {
+              title: "Medio tono por tecla",
+              text: [
+                "Cada tecla, blanca o negra, sube medio tono. Entre dos letras vecinas hay una negra con sostenido (C, C#, D…), salvo entre E y F y entre B y C, que no tienen negra entre medio.",
+              ],
+              listen: [{ label: "▶ Oír de C a F, tecla por tecla", notes: [60, 61, 62, 63, 64, 65], gap: 0.4 }],
+            },
+            {
+              title: "Doce teclas, una octava",
+              text: [
+                "Cuenta doce teclas desde C, contando las negras, y llegas a otra C: la misma nota, una octava más aguda.",
+                "El dibujo de blancas y negras se repite igual en cada octava.",
+              ],
+              figure: keyboard(48, 71, [[48, "source", "C"], [60, "answer", "C"]]),
+              listen: [{ label: "▶ Oír C y su octava", notes: [48, 60], gap: 0.7 }],
+            },
+            {
+              title: "Una nota, muchos lugares",
+              text: [
+                "Cada nota se repite a lo largo del teclado: todas se llaman igual y suenan más agudas hacia la derecha.",
+                "En el juego verás dos octavas: la 1ª, más grave, a la izquierda, y la 2ª a la derecha.",
+              ],
+            },
+            {
+              title: "Cómo practicar",
+              text: [
+                "Elige una nota, por ejemplo A. Encuéntrala en la 1ª octava y de nuevo en la 2ª, doce teclas más arriba.",
+                "Tócalas una tras otra: es la misma nota, una octava más aguda. Eso es el eco que da nombre al juego.",
+              ],
+              listen: [{ label: "▶ Oír A en las dos octavas", notes: [57, 69], gap: 0.7 }],
+            },
+          ],
+        },
+        bass: {
+          summary: "La misma nota en otra cuerda: encuéntrala en el bajo.",
+          slides: {
+            0: {
+              text: [
+                "El bajo tiene cuatro cuerdas. De la más grave (4ª) a la más aguda (1ª) suenan: E A D G.",
+                "Son las mismas notas que las cuatro cuerdas graves de la guitarra, una octava más abajo.",
+              ],
+              figure: { type: "table", head: ["Cuerda", "Nota al aire"], rows: [["4ª", "E"], ["3ª", "A"], ["2ª", "D"], ["1ª", "G"]] },
+              listen: [{ label: "▶ Oír las cuerdas al aire", notes: [28, 33, 38, 43], gap: 0.6 }],
+            },
+            1: { text: ["En el bajo, cada traste sube medio tono. Entre dos letras vecinas hay una nota con sostenido (C, C#, D…), salvo entre E y F y entre B y C."] },
+            3: {
+              text: [
+                "El traste 5 de una cuerda suena igual que la cuerda vecina más aguda al aire: la 4ª cuerda en el traste 5 es la 3ª al aire.",
+                "En el bajo no hay excepción: las cuatro cuerdas están afinadas de cuarta en cuarta.",
+              ],
+              figure: { type: "table", head: ["Cuerda", "Traste", "Suena como"], rows: [["4ª", "5", "3ª al aire"], ["3ª", "5", "2ª al aire"], ["2ª", "5", "1ª al aire"]] },
+            },
+            5: {
+              text: [
+                "Elige una nota, por ejemplo A. Encuéntrala en la 3ª cuerda al aire y de nuevo en la 4ª cuerda, traste 5.",
+                "Tócalas una tras otra: suenan igual. Eso es el eco que da nombre al juego.",
+              ],
+              listen: [{ label: "▶ Oír A en las dos cuerdas", notes: [33, 33], gap: 0.7 }],
+            },
+          },
+        },
+      },
       title: "Eco en el mástil",
       summary: "La misma nota en otra cuerda: encuéntrala en la guitarra.",
       readMinutes: 3,
@@ -306,6 +407,10 @@ export const BASICO = {
     {
       id: "luz-y-sombra",
       oa: "lo-major-minor-ear",
+      variants: Object.fromEntries(["keyboard", "bass"].map((i) => [i, { slides: { 5: { text: [
+        "En el juego, cada acorde suena completo y luego en arpegio. Fíjate en la segunda nota del arpegio: es la 3ª, y ahí está la respuesta.",
+        "Al responder puedes oír el mismo acorde en mayor y en menor, uno tras otro, para comparar.",
+      ] } } }])),
       title: "Luz y sombra",
       summary: "Distingue de oído un acorde mayor de uno menor.",
       readMinutes: 2,
@@ -364,6 +469,108 @@ export const BASICO = {
     {
       id: "manos-de-acorde",
       oa: "lo-chord-shapes",
+      variants: {
+        keyboard: {
+          summary: "Cómo se ven los acordes en el teclado.",
+          slides: [
+            {
+              title: "Los primeros acordes",
+              text: ["Estos cuatro acordes son la base de muchísimas canciones. Cada uno son solo tres notas:"],
+              figure: FIRST_CHORDS,
+            },
+            {
+              title: "Cómo se ve un acorde",
+              text: [
+                "En el teclado, un acorde son teclas que suenan juntas. La más grave, a la izquierda, es la raíz: le da el nombre.",
+                "Entre una tecla y la otra hay saltos fijos: en el mayor, 4 medios tonos de la 1ª a la 3ª y 3 de la 3ª a la 5ª; en el menor, al revés.",
+              ],
+              figure: { type: "keychords", items: [keys("C", [60, 64, 67], "4 + 3"), keys("Cm", [60, 63, 67], "3 + 4")] },
+              listen: [{ label: "▶ Oír C y Cm", chords: [[60, 64, 67], [60, 63, 67]] }],
+            },
+            {
+              title: "Una forma, tres notas",
+              text: ["Todo acorde mayor o menor tiene la 1ª, la 3ª y la 5ª; los de séptima suman la 7ª. Así se ven C, G, Am y Em:"],
+              figure: { type: "keychords", items: [keys("C", [48, 52, 55]), keys("G", [55, 59, 62]), keys("Am", [57, 60, 64]), keys("Em", [52, 55, 59])] },
+              listen: [{ label: "▶ Oír los cuatro", chords: [[48, 52, 55], [55, 59, 62], [57, 60, 64], [52, 55, 59]], gap: 1.2 }],
+            },
+            {
+              title: "Una tecla cambia el color",
+              text: ["De C a Cm solo cambia la 3ª: E baja a Eb. De C a C7 se suma la 7ª: aparece Bb."],
+              figure: { type: "keychords", items: [keys("C", [48, 52, 55]), keys("Cm", [48, 51, 55], "La 3ª baja"), keys("C7", [48, 52, 55, 58], "Se suma la 7ª")] },
+              listen: [{ label: "▶ Oír C, Cm y C7", chords: [[48, 52, 55], [48, 51, 55], [48, 52, 55, 58]], gap: 1.3 }],
+            },
+            {
+              title: "El mismo dibujo en otra raíz",
+              text: [
+                "Si mueves un acorde entero, tecla por tecla, conserva su tipo y cambia de nombre.",
+                "C, F y G se tocan solo con blancas; D, E y A llevan una negra al medio. Lo que no cambia son los saltos entre las teclas.",
+              ],
+              figure: { type: "keychords", items: [keys("D", [50, 54, 57]), keys("E", [52, 56, 59]), keys("A", [57, 61, 64])] },
+            },
+            {
+              title: "Cambiar de acorde",
+              text: [
+                "Para cambiar rápido, busca las teclas que comparten los dos acordes y mueve solo las demás. De C a Am, C y E se quedan: solo G sube a A.",
+                "Practica despacio: primero que suene parejo, después que suene rápido.",
+              ],
+              figure: { type: "keychords", items: [keys("C", [48, 52, 55]), keys("Am", [48, 52, 57], "C y E se quedan")] },
+              listen: [{ label: "▶ Oír C y Am", chords: [[48, 52, 55], [48, 52, 57]] }],
+            },
+          ],
+        },
+        bass: {
+          summary: "Cómo se leen los arpegios de los acordes en el bajo.",
+          slides: [
+            {
+              title: "Los primeros acordes",
+              text: ["Estos cuatro acordes son la base de muchísimas canciones. Cada uno son solo tres notas:"],
+              figure: FIRST_CHORDS,
+            },
+            {
+              title: "Cómo se lee un diagrama",
+              text: [
+                "Las líneas verticales son las cuerdas (la 4ª, la más grave, a la izquierda) y las horizontales, los trastes.",
+                "Cada punto es una nota y el de otro color es la raíz. En el bajo, las notas del acorde se tocan una por una, de la raíz hacia arriba: es un arpegio.",
+              ],
+              figure: { type: "basschords", items: [arp("G", 4, 3, "major")] },
+              listen: [{ label: "▶ Oír el arpegio de G", notes: arpNotes(4, 3, "major") }],
+            },
+            {
+              title: "Una forma, tres notas",
+              text: ["El arpegio toca solo las notas del acorde: la 1ª, la 3ª y la 5ª, y vuelve a la 1ª una octava arriba. Así se ven C, G, Am y Em:"],
+              figure: { type: "basschords", items: [arp("C", 3, 3, "major"), arp("G", 4, 3, "major"), arp("Am", 4, 5, "minor"), arp("Em", 3, 7, "minor")] },
+            },
+            {
+              title: "Un dedo cambia el color",
+              text: [
+                "De mayor a menor solo cambia la 3ª: baja un traste en la misma cuerda.",
+                "En el arpegio de séptima, la octava baja dos trastes y se vuelve la 7ª.",
+              ],
+              figure: { type: "basschords", items: [arp("G", 4, 3, "major"), arp("Gm", 4, 3, "minor", "La 3ª baja"), arp("G7", 4, 3, "7", "La octava baja a la 7ª")] },
+              listen: [
+                { label: "▶ G", notes: arpNotes(4, 3, "major") },
+                { label: "▶ Gm", notes: arpNotes(4, 3, "minor") },
+                { label: "▶ G7", notes: arpNotes(4, 3, "7") },
+              ],
+            },
+            {
+              title: "Una forma que se mueve",
+              text: [
+                "El arpegio no usa cuerdas al aire, así que el mismo dibujo sirve para cualquier acorde: lo mueves por el mástil y cambia el nombre.",
+                "Con la raíz en la 4ª cuerda, traste 3, es G; en el traste 5, A.",
+              ],
+              figure: { type: "basschords", items: [arp("G", 4, 3, "major"), arp("A", 4, 5, "major")] },
+            },
+            {
+              title: "Cambiar de acorde",
+              text: [
+                "Para cambiar rápido, busca la raíz del acorde que viene: suele estar cerca, en la cuerda de al lado. De G (4ª cuerda, traste 3) a C, la raíz está en la cuerda de al lado y en el mismo traste: 3ª cuerda, traste 3.",
+                "Practica despacio: primero que suene parejo, después que suene rápido.",
+              ],
+            },
+          ],
+        },
+      },
       title: "Manos de acorde",
       summary: "Cómo se leen las formas de los acordes en la guitarra.",
       readMinutes: 3,

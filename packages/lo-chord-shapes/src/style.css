@@ -30,3 +30,15 @@
 .lo-tile.is-lose .lo-cs__box .finger { fill: var(--ac-lose); }
 .lo-tile.is-lose .lo-cs__box .string, .lo-tile.is-lose .lo-cs__box .nut { stroke: var(--ac-on-lose); }
 .lo-cs__box .base { font-family: var(--ac-font-game); font-weight: 800; }
+/* Teclado (O30): el acorde en las teclas, más ancho que un diagrama; en el ejemplo, uno bajo el otro. */
+.lo-cs__single--keys { max-width: 520px; }
+.lo-cs__option--keys { max-width: 220px; }
+.lo-cs__demo--keys { grid-template-columns: 1fr; max-width: 380px; }
+.lo-chord-shapes--bass .lo-cs__single { max-width: 190px; }
+.lo-chord-shapes--bass .lo-cs__option { max-width: 120px; }
+/* En el celular, las opciones de teclado van una por fila: en dos columnas las teclas marcadas no se distinguían. */
+@media (max-width: 640px) {
+  .lo-chord-shapes--keyboard .lo-tiles--figures { grid-template-columns: 1fr; }
+  .lo-chord-shapes--keyboard .lo-tiles--figures .lo-tile svg,
+  .lo-cs__option--keys { max-width: 320px; }
+}

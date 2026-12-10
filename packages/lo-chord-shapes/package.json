@@ -7,7 +7,9 @@
     ".": "./src/index.js",
     "./metadata.json": "./metadata.json",
     "./cover.svg": "./cover.svg",
-    "./style.css": "./src/style.css"
+    "./style.css": "./src/style.css",
+    "./cover-keyboard.svg": "./cover-keyboard.svg",
+    "./cover-bass.svg": "./cover-bass.svg"
   },
   "dependencies": {
     "@saul-music/lo-kit": "*",

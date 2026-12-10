@@ -30,7 +30,7 @@
   "rights": {
     "cost": "no",
     "copyrightAndOtherRestrictions": "yes",
-    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra: FluidR3_GM (CC BY 3.0)."
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [
     {
@@ -46,7 +46,7 @@
     "content": [
       {
         "title": "dim7",
-        "text": "Apila terceras menores: cada 3 semitonos. Se repite cada 3 trastes."
+        "text": "Apila terceras menores (3 semitonos): si lo subes 3 semitonos, tiene las mismas notas."
       },
       {
         "title": "m7b5",
@@ -54,7 +54,7 @@
       },
       {
         "title": "aug",
-        "text": "Apila terceras mayores: cada 4 semitonos. Se repite cada 4 trastes."
+        "text": "Apila terceras mayores (4 semitonos): si lo subes 4 semitonos, tiene las mismas notas."
       },
       {
         "title": "mmaj7",

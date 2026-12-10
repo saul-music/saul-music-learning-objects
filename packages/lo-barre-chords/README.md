@@ -21,6 +21,15 @@ Reconocer los acordes de cejilla que salen de la forma de E y de la de A, y deci
 
 Diez preguntas: qué acorde es un diagrama con cejilla, en qué traste va la cejilla para tocar un acorde y qué cuerda cambia de mayor a menor.
 
+## En teclado y bajo (O30)
+
+El juego recibe el instrumento en `mount` (`instrument`):
+
+- **Teclado: «El acorde en movimiento».** Mover todas las teclas de C o de A lo mismo: qué acorde sale, cuántos semitonos
+  subes y qué tecla cambia de mayor a menor. Portada `cover-keyboard.svg`.
+- **Bajo: «Patrones en movimiento».** Los patrones de arpegio con la raíz en la 4ª y en la 3ª cuerda: qué acorde es, en qué
+  traste va la raíz y qué cuerda cambia de mayor a menor. Portada `cover-bass.svg`.
+
 ## Licencia
 
 CC BY 4.0, con crédito a Acordia (SAÚL música).

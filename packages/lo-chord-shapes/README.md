@@ -25,6 +25,14 @@ Diez preguntas: qué acorde es una forma, cuál es la forma de un acorde y qué 
 
 Retroalimentación inmediata con las notas del acorde y su sonido rasgueado; al final, el puntaje y un repaso de los errores.
 
+## En teclado y bajo (O30)
+
+El juego recibe el instrumento en `mount` (`instrument`):
+
+- **Teclado.** Los acordes en las teclas: qué acorde es, cuáles son sus teclas y qué nota es la tecla marcada. Portada
+  `cover-keyboard.svg`.
+- **Bajo.** Los arpegios en diagramas de cuatro cuerdas, con la raíz en la 4ª o en la 3ª cuerda. Portada `cover-bass.svg`.
+
 ## Prerrequisitos
 
 - [Escalera del acorde](../lo-arpeggios/README.md): la 1ª, la 3ª y la 5ª de los acordes mayores y menores.
