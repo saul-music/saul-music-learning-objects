@@ -329,3 +329,18 @@ GitHub Pages seguía abierto, como vitrina) **y en parte C16** (el repo sigue p�
   pueden jugar en ningún lugar publicado. Los récords que el playground guardaba en cada navegador se pierden. El código sigue
   público (CC BY 4.0): cualquiera podría compilarlo por su cuenta; eso no se impide.
 
+
+## O32 · La librería de juegos sigue pública y Acordia Aprende pasa al site (2026-12-11)
+
+**Decisión del usuario.** Los juegos (`packages/*`) son una librería pública, y cada quien elige qué hacer con ellos; la app
+**Acordia Aprende** (lecciones de derechos reservados, cuenta y avance) es de Acordia y va **privada, dentro de `acordia.io`**:
+el site pasa a **consumir** la librería y a servir `/aprende/` él mismo. **Reemplaza en parte C20, C21 y C44 del control** (Aprende
+como archivos estáticos de este repo en Firebase Hosting).
+- **Registro (de a una):** los paquetes `@saul-music/*` se publican en **GitHub Packages** (gratis para paquetes públicos; el
+  registro pide token de lectura: en el CI del site basta el `GITHUB_TOKEN`). Se descartaron el npm público y clonar el repo.
+- **Versiones:** todos los paquetes pasan de `0.0.0` privados a `0.1.0` públicos y sus dependencias internas a `^0.1.0`. El
+  pipeline publica solo las versiones que faltan (`scripts/publish-packages.mjs`); una versión publicada no se sobrescribe.
+- **Este repo:** sin `apps/aprende`, sin `deploy-hosting.mjs`, sin job de Hosting, sin WIF (`GCP_SA_APRENDE`,
+  `GCP_WIF_PROVIDER`) ni `FIREBASE_SITE_API_KEY`. Pipeline: tests -> build -> publicar paquetes. El playground sigue local (O31).
+- **URL:** sigue `acordia.io/aprende/`. El corte no cuida la continuidad (el sitio es solo family).
+- **Historial:** no se reescribe; las lecciones de derechos reservados ya estuvieron en el árbol público y quedan en el historial.

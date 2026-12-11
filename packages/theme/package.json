@@ -1,12 +1,20 @@
 {
   "name": "@saul-music/theme",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     "./acordia.css": "./acordia.css",
     "./base.css": "./base.css",
     "./fonts/*": "./fonts/*"
   },
-  "license": "CC-BY-4.0"
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saul-music/saul-music-learning-objects.git",
+    "directory": "packages/theme"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
 }

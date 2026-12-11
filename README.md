@@ -2,8 +2,10 @@
 
 Monorepo de **objetos de aprendizaje (OA)** musicales de Acordia y su playground local.
 
-Los juegos se juegan en **Acordia Aprende**, dentro de sus rutas y con cuenta. El playground ya no se publica: es una
-herramienta de desarrollo para probar cada juego en guitarra, teclado o bajo (O31).
+Esta es la **librería pública** de juegos: sus paquetes `@saul-music/*` se publican en GitHub Packages y cada quien elige
+qué hacer con ellos. Acordia los consume en **Acordia Aprende**, una app privada que sirve `acordia.io/aprende/` desde el repo
+del sitio (O32). El playground no se publica: es una herramienta de desarrollo para probar cada juego en guitarra, teclado
+o bajo (O31).
 
 Un OA es una pieza autocontenida y reutilizable, con propósito educativo: un objetivo, un contenido breve, una
 actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para catalogarlo y ordenarlo.
@@ -32,8 +34,20 @@ actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para ca
   CC BY 3.0; un sonido por instrumento, O30) y
   efectos de sonido sintetizados.
 - `apps/playground`: la galería (Vite) para desarrollo local, con el selector de instrumento; no se publica (O31).
-- `apps/aprende`: Aprende, rutas de lecciones cortas que terminan en un juego (Vite). Se publica en Firebase Hosting
-  bajo `/aprende/` del sitio de Acordia por el pipeline, y exige cuenta. **Derechos reservados** (ver `apps/aprende/LICENSE`).
+
+## Usar los paquetes
+
+Se publican en GitHub Packages (gratis para paquetes públicos; el registro de GitHub pide un token con `read:packages` aunque
+sean públicos). En el proyecto que los consume:
+
+```ini
+# .npmrc
+@saul-music:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Cada versión publicada es inmutable: para cambiar un paquete se sube su `version` y el pipeline publica solo las que faltan
+(`scripts/publish-packages.mjs`).
 
 ## Desarrollo
 
@@ -46,8 +60,7 @@ npm run build                        # apps/playground/dist (base relativa; el p
 
 ## Licencia
 
-**CC BY 4.0**, © 2026 Acordia (SAÚL música), **excepto `apps/aprende/`** (la aplicación Aprende y sus lecciones: todos los
-derechos reservados, ver `apps/aprende/LICENSE`). Puedes copiar, adaptar y usar estos juegos con cualquier fin,
+**CC BY 4.0**, © 2026 Acordia (SAÚL música). La app Aprende y sus lecciones ya no están en este repo (O32). Puedes copiar, adaptar y usar estos juegos con cualquier fin,
 **siempre que des crédito**. Crédito sugerido: «Nombre del juego», de Acordia (SAÚL música),
 https://github.com/saul-music/saul-music-learning-objects, CC BY 4.0. Las muestras de guitarra (CC BY 3.0), las
 dependencias y las fuentes conservan sus licencias: ver `NOTICE.md`, `LICENSE` y `THIRD_PARTY_NOTICES.md`.

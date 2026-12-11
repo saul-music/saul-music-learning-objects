@@ -1,7 +1,6 @@
 {
   "name": "@saul-music/lo-major-minor-ear",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -10,8 +9,17 @@
     "./style.css": "./src/style.css"
   },
   "dependencies": {
-    "@saul-music/lo-kit": "*",
+    "@saul-music/lo-kit": "^0.1.0",
     "tonal": "^6.7.1"
   },
-  "license": "CC-BY-4.0"
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saul-music/saul-music-learning-objects.git",
+    "directory": "packages/lo-major-minor-ear"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
 }

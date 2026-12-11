@@ -1,7 +1,6 @@
 {
   "name": "@saul-music/chord-core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "description": "Teoría y pieza de juego compartidas por los OA de la ruta Intermedio (acordes con extensiones, bajo, tonalidad).",
   "exports": {
@@ -10,9 +9,18 @@
     "./testing": "./src/testing.js"
   },
   "dependencies": {
-    "@saul-music/lo-chord-shapes": "*",
-    "@saul-music/lo-kit": "*",
+    "@saul-music/lo-chord-shapes": "^0.1.0",
+    "@saul-music/lo-kit": "^0.1.0",
     "tonal": "^6.7.1"
   },
-  "license": "CC-BY-4.0"
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saul-music/saul-music-learning-objects.git",
+    "directory": "packages/chord-core"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
 }
