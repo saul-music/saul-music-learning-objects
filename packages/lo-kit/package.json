@@ -1,14 +1,22 @@
 {
   "name": "@saul-music/lo-kit",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
     "./kit.css": "./src/kit.css"
   },
   "dependencies": {
-    "@saul-music/theme": "*"
+    "@saul-music/theme": "^0.1.0"
   },
-  "license": "CC-BY-4.0"
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saul-music/saul-music-learning-objects.git",
+    "directory": "packages/lo-kit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
 }

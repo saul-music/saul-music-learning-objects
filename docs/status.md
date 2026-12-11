@@ -1,8 +1,13 @@
 # Estado de saul-music-learning-objects
 
-> Registro vivo. Última actualización: 2026-12-10 (Aprende como escuela con una portada y el instrumento como dato de entrada de juegos y lecciones: guitarra, teclado y bajo, O29 y O30; sin juegos libres ni playground público, O31); antes, 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
+> Registro vivo. Última actualización: 2026-12-11 (la librería pública publica sus paquetes en GitHub Packages y Aprende se va al site, O32, en rama); antes, 2026-12-10 (Aprende como escuela con una portada y el instrumento como dato de entrada de juegos y lecciones: guitarra, teclado y bajo, O29 y O30; sin juegos libres ni playground público, O31); antes, 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
 
 ## Paso actual
+
+- **Librería pública y Aprende fuera (O32; en rama `feat/lib-publica`, sin mezclar):** `apps/aprende` y el despliegue en Hosting salen
+  de este repo; los 26 paquetes pasan a `0.1.0` y el pipeline los publica en GitHub Packages (solo desde `main`). Aprende se
+  reconstruye en el repo del site (PR aparte). **Verificado en local:** 150 pruebas, build y simulacro de publicación (26
+  paquetes). **Pendiente (no comprobado):** la primera publicación real, su visibilidad pública y que el site los instale.
 
 - **Aprende como escuela y el instrumento en los juegos (O29, O30, O31; en producción desde 2026-12-10, PR #26):** una sola
   portada: primero el instrumento (Guitarra, Teclado, Bajo), después sus rutas Básico e Intermedio y cómo profundizar con sus

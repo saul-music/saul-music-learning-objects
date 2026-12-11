@@ -1,7 +1,6 @@
 {
   "name": "@saul-music/lo-chord-shapes",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -12,8 +11,17 @@
     "./cover-bass.svg": "./cover-bass.svg"
   },
   "dependencies": {
-    "@saul-music/lo-kit": "*",
+    "@saul-music/lo-kit": "^0.1.0",
     "tonal": "^6.7.1"
   },
-  "license": "CC-BY-4.0"
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saul-music/saul-music-learning-objects.git",
+    "directory": "packages/lo-chord-shapes"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
 }

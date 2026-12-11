@@ -1,7 +1,8 @@
 # saul-music-learning-objects
 
-Monorepo **público** de objetos de aprendizaje (OA) musicales de Acordia y su playground local. Los juegos se juegan solo en
-Acordia Aprende, con cuenta; el playground no se publica (O31).
+Monorepo **público** de objetos de aprendizaje (OA) musicales de Acordia: la **librería** de juegos (`@saul-music/*`, publicada en
+GitHub Packages) y su playground local. La app Acordia Aprende (con cuenta, privada) vive en el repo del site y consume estos
+paquetes (O32); el playground no se publica (O31). Cada versión publicada es inmutable: subir `version` para cambiar un paquete.
 Repo hijo de `saul-music-development-control` (contexto, decisiones globales y estado del proyecto).
 
 ## Qué es un OA aquí
@@ -26,5 +27,5 @@ Granularidad: un objetivo por OA. Si un juego enseña varias cosas, son varios O
 - **Repo público:** nada de datos, comentarios de YouTube, títulos de covers, acordes ni letras de canciones (M9).
   Solo ejercicios sintéticos.
 - npm solo del registro público: `npm install --userconfig=/dev/null` y `grep -c artifactory package-lock.json` = 0.
-- Git: ramas `feat/`, `fix/`, `docs/` y PR a `main`. Pipeline único y secuencial: tests -> build -> publicar Aprende (D45; sin GitHub Pages, O31).
+- Git: ramas `feat/`, `fix/`, `docs/` y PR a `main`. Pipeline único y secuencial: tests -> build -> publicar paquetes en GitHub Packages (D45; sin GitHub Pages, O31; sin Hosting, O32).
 - Documentación en español; identificadores en inglés. Estado: `docs/status.md`; decisiones: `docs/decisions.md`.
