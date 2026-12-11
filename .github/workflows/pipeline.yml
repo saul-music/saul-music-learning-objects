@@ -37,16 +37,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [test]
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@saul-music"
       - run: npm ci
       - run: npm run build
+      # GitHub Packages pide token para leer, también paquetes públicos (sin él, 401): se consulta qué versiones existen.
       - name: el simulacro de publicación lista los paquetes
         run: node scripts/publish-packages.mjs --dry-run
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish:
     name: publicar paquetes
