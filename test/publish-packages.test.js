@@ -37,3 +37,26 @@ describe("paquetes publicables (O32)", () => {
     expect(steps).not.toMatch(/hosting|workload_identity|id-token|GCP_/i);
   });
 });
+
+import { settingsUrl, visibilities } from "../scripts/check-visibility.mjs";
+
+describe("revisar la visibilidad de los paquetes (O32)", () => {
+  const reply = (ok, body) => async () => ({ ok, json: async () => body });
+
+  it("lee la visibilidad de cada paquete y llama a la API de la organización", async () => {
+    const urls = [];
+    const fetchImpl = async (url) => (urls.push(url), { ok: true, json: async () => ({ visibility: url.endsWith("audio") ? "public" : "private" }) });
+    const found = await visibilities("saul-music", ["@saul-music/audio", "@saul-music/lo-kit"], { token: "t", fetchImpl });
+    expect(found).toEqual({ "@saul-music/audio": "public", "@saul-music/lo-kit": "private" });
+    expect(urls[0]).toBe("https://api.github.com/orgs/saul-music/packages/npm/audio");
+  });
+
+  it("si la API no deja leer, es `unknown` y no cuenta como privado", async () => {
+    const found = await visibilities("saul-music", ["@saul-music/audio"], { token: "t", fetchImpl: reply(false, {}) });
+    expect(found["@saul-music/audio"]).toBe("unknown");
+  });
+
+  it("el enlace lleva a los ajustes del paquete, sin el scope", () => {
+    expect(settingsUrl("saul-music", "@saul-music/lo-kit")).toBe("https://github.com/orgs/saul-music/packages/npm/lo-kit/settings");
+  });
+});

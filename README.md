@@ -49,6 +49,10 @@ sean públicos). En el proyecto que los consume:
 Cada versión publicada es inmutable: para cambiar un paquete se sube su `version` y el pipeline publica solo las que faltan
 (`scripts/publish-packages.mjs`).
 
+Un paquete **nuevo nace privado** y GitHub no permite cambiarlo por API: se pasa a público en la web (*Package settings → Danger Zone →
+Change visibility*), una vez por paquete. Tras publicar, `scripts/check-visibility.mjs` hace fallar el pipeline con el enlace directo
+si alguno sigue privado, porque el site no podría instalarlo.
+
 ## Desarrollo
 
 ```sh
