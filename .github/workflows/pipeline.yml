@@ -76,3 +76,8 @@ jobs:
         run: node scripts/publish-packages.mjs
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Un paquete nuevo nace privado y solo se cambia en la web: si alguno quedó así, falla con el enlace (el site no podría instalarlo).
+      - name: todos los paquetes son públicos
+        run: node scripts/check-visibility.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

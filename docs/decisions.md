@@ -344,3 +344,6 @@ como archivos estáticos de este repo en Firebase Hosting).
   `GCP_WIF_PROVIDER`) ni `FIREBASE_SITE_API_KEY`. Pipeline: tests -> build -> publicar paquetes. El playground sigue local (O31).
 - **URL:** sigue `acordia.io/aprende/`. El corte no cuida la continuidad (el sitio es solo family).
 - **Historial:** no se reescribe; las lecciones de derechos reservados ya estuvieron en el árbol público y quedan en el historial.
+- **Paquetes nuevos (2026-12-12):** nacen privados y no hay forma de evitarlo (ni `publishConfig.access`, ni la API, ni un ajuste de la
+  organización; la casilla «Public» de Packages solo permite hacerlos públicos). Tras publicar, el pipeline revisa la visibilidad
+  (`scripts/check-visibility.mjs`) y **falla** con el enlace de ajustes de cada paquete privado. Si la API no deja leerla, solo avisa.

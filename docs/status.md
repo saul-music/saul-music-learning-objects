@@ -4,6 +4,10 @@
 
 ## Paso actual
 
+- **Revisión de visibilidad (O32; en rama `feat/revisar-visibilidad`):** tras publicar, el pipeline falla con el enlace directo si un paquete
+  nuevo sigue privado. **Verificado:** 157 pruebas y el script contra los 26 reales (todos públicos). **Pendiente (no comprobado):** que el
+  `GITHUB_TOKEN` del workflow pueda leer la visibilidad (si no, solo avisa); se ve en el primer run de `main`.
+
 - **Librería pública y Aprende fuera (O32; en producción desde 2026-12-11, PR #28):** `apps/aprende` y el despliegue en Hosting salen
   de este repo; los 26 paquetes pasan a `0.1.0` y el pipeline los publica en GitHub Packages (solo desde `main`). Aprende se
   reconstruye en el repo del site (PR aparte). **Verificado:** 154 pruebas y CI en verde; el pipeline de `main` publicó los 26
