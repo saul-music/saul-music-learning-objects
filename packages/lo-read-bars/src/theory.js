@@ -130,7 +130,7 @@ export function symbolQuestion(rng) {
   const answer = MEANINGS[kind];
   const { choices, correct } = buildChoices(answer, Object.values(MEANINGS), rng);
   const why = {
-    tie: `El arco marca un ligado: ${a} sigue sonando, se ve atenuado y no se vuelve a tocar.`,
+    tie: `El arco marca un ligado: ${a} sigue sonando y no se vuelve a tocar.`,
     repeat: `Un acorde en gris es la casilla que repite el compás anterior: vuelve a sonar ${a}.`,
     rest: "El ícono de silencio dice que ese tiempo no suena nada.",
     change: `Es un acorde nuevo, ${b}, que se toca al empezar el compás.`,
