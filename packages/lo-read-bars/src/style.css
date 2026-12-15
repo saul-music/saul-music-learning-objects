@@ -15,7 +15,7 @@
 .lo-rb__part { flex-basis: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding-inline: .15rem; }
 .lo-rb__rest { display: inline-flex; color: var(--ac-fg-muted); opacity: .8; }
 .lo-rb__tie { display: inline-flex; align-items: center; gap: .1rem; color: var(--ac-fg-muted); opacity: .8; }
-.lo-rb__arc { flex: none; transform: translateY(-.35em); }
+.lo-rb__arc { flex: none; width: 1.35rem; height: .6rem; }
 .lo-rb__hint { margin: 0; font-size: .95rem; color: var(--ac-fg-muted); }
 /* Alternativas de oído: cada casilla es una figura; sin clave, en un tamaño que deja ver las partes. */
 .lo-tiles--figures .lo-rb { gap: 0; margin-top: 1rem; }

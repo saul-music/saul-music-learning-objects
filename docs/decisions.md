@@ -347,3 +347,9 @@ como archivos estáticos de este repo en Firebase Hosting).
 - **Paquetes nuevos (2026-12-12):** nacen privados y no hay forma de evitarlo (ni `publishConfig.access`, ni la API, ni un ajuste de la
   organización; la casilla «Public» de Packages solo permite hacerlos públicos). Tras publicar, el pipeline revisa la visibilidad
   (`scripts/check-visibility.mjs`) y **falla** con el enlace de ajustes de cada paquete privado. Si la API no deja leerla, solo avisa.
+
+## O33 · Un ligado es solo su arco, como en el sitio (2026-12-14)
+
+El sitio dejó de repetir el acorde en los ligados (RD83 de la librería de render). «Lee los compases» (`lo-read-bars` 0.1.1) dibuja
+igual: solo el arco, y la explicación ya no dice que el acorde «se ve atenuado».
+

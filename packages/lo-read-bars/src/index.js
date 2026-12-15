@@ -12,18 +12,16 @@ const restIcon = () => {
   return el("span", { class: "lo-rb__rest", role: "img", "aria-label": "silencio" }, s);
 };
 const tieArc = () => {
-  const s = svg("svg", { class: "lo-rb__arc", viewBox: "0 0 20 8", width: 16, height: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "aria-hidden": "true" });
-  s.append(svg("path", { d: "M2 2c4 5 12 5 16 0" }));
+  const s = svg("svg", { class: "lo-rb__arc", viewBox: "0 0 24 10", width: 22, height: 10, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "aria-hidden": "true" });
+  s.append(svg("path", { d: "M2 2c4 8 16 8 20 0" }));
   return s;
 };
 
-/** Un compás como lo dibuja el sitio: acordes por partes, ligado con arco, silencio con ícono, repetición en gris. */
-function barNode(bar, { marked = false, clef = false, held = null } = {}) {
+/** Un compás como lo dibuja el sitio: acordes por partes, ligado solo con su arco, silencio con ícono, repetición en gris. */
+function barNode(bar, { marked = false, clef = false } = {}) {
   const split = bar.slots.length > 1;
-  let sounding = held;
   const parts = bar.slots.map((s) => {
-    if (s.kind === "chord") sounding = s.chord;
-    const body = s.kind === "chord" ? chordLabel(s.chord) : s.kind === "rest" ? restIcon() : el("span", { class: "lo-rb__tie" }, tieArc(), sounding ? chordLabel(sounding) : "");
+    const body = s.kind === "chord" ? chordLabel(s.chord) : s.kind === "rest" ? restIcon() : el("span", { class: "lo-rb__tie", role: "img", "aria-label": "ligado" }, tieArc());
     return el("span", { class: `lo-rb__part${s.kind === "tie" ? " is-tie" : ""}`, style: `flex:${s.beats}` }, body);
   });
   return el("div", { class: `lo-rb__bar${split ? " is-split" : ""}${bar.repeat ? " is-repeat" : ""}${marked ? " is-marked" : ""}${clef ? " has-clef" : ""}`, ...(marked ? { "data-marked": "1" } : {}) },
@@ -64,9 +62,8 @@ function toQuiz(t) {
       visual: () => grid(t.bars, { marked: t.marked, title: "Estrofa" }) };
   }
   if (t.type === "symbol") {
-    const held = t.bars[0].slots[0].chord;
     return { ...base, eyebrow: "Símbolos de la grilla", big: "?", ask: "¿Qué pasa en la casilla marcada?", choiceKind: "text",
-      visual: () => el("div", { class: "lo-rb" }, el("div", { class: "lo-rb__grid lo-rb__grid--two" }, barNode(t.bars[0]), barNode(t.bars[1], { marked: true, held }))) };
+      visual: () => el("div", { class: "lo-rb" }, el("div", { class: "lo-rb__grid lo-rb__grid--two" }, barNode(t.bars[0]), barNode(t.bars[1], { marked: true }))) };
   }
   if (t.type === "section") {
     return { ...base, eyebrow: "Sección repetida", big: `× ${t.times}`, ask: `«${t.title} × ${t.times}»: ¿cuántos compases suenan en total?`, choiceKind: "number",
