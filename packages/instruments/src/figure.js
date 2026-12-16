@@ -35,9 +35,10 @@ const keyPlace = (keys) => (m) => `Tecla ${m - keys[0] + 1} de ${keys[1] - keys[
  * @param {[number, number]} [o.zone]  el tramo destacado del teclado (MIDI; «en la 2ª octava», O39)
  * @param {string} [o.label]  nombre accesible del instrumento
  * @param {() => number} [o.width]  ancho de la ventana (un tramo largo va vertical en celular)
+ * @param {{fret: number, from: number, to: number}[]} [o.barres]  cejillas en el mástil (O43)
  * @returns {SVGElement}
  */
-export function drawInstrument({ instrument = "guitar", frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, marks = [], onPick, focus, keyLabel, label, highlight, zone, width = () => globalThis.innerWidth ?? 1024 } = {}) {
+export function drawInstrument({ instrument = "guitar", frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, marks = [], onPick, focus, keyLabel, label, highlight, zone, width = () => globalThis.innerWidth ?? 1024, barres = [] } = {}) {
   if (instrument === "keyboard") {
     return drawKeyboard({
       from: keys[0], to: keys[1], marks, zone, targets: onPick ? keysIn(keys) : [], onPick: onPick && ((midi) => onPick({ midi })),
@@ -47,7 +48,7 @@ export function drawInstrument({ instrument = "guitar", frets = DEFAULT_FRETS, k
   const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
   const v = frets[1] - frets[0] > WIDE_UNTIL && width() < NARROW;
   return drawFretboard({
-    orientation: v ? "vertical" : "horizontal", tuning, frets, marks, highlight,
+    orientation: v ? "vertical" : "horizontal", tuning, frets, marks, highlight, barres,
     targets: onPick ? positionsIn(tuning, frets) : [], onPick, roving: true, focus: focus?.string ? focus : undefined,
     targetLabel: where,
     label: label ?? `Mástil ${instrument === "bass" ? "del bajo" : "de la guitarra"}, trastes ${frets[0]} a ${frets[1]}`,

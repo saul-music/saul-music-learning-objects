@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@saul-music/instruments": "^0.1.1",
-    "@saul-music/lo-chord-shapes": "^0.1.0",
+    "@saul-music/lo-chord-shapes": "^0.2.0",
     "@saul-music/lo-kit": "^0.1.2",
     "tonal": "^6.7.1"
   },

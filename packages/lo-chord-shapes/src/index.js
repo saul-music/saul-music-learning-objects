@@ -1,7 +1,10 @@
-// OA «Manos de acorde»: formas de guitarra de acordes mayores, menores y de séptima; con el instrumento (O30), las teclas
-// del acorde en el teclado o su arpegio en el bajo.
-import { chordLabel, drawBassBox, drawKeyboard, el, forInstrument, instrumentId, mountChoiceQuiz, svg } from "@saul-music/lo-kit";
-import { chordFigure, makeQuestion, shapeMidis, stringNumber, symbolOf, TUNING } from "./theory.js";
+// OA «Manos de acorde» (O43): las formas de los acordes que más usan los temas, en tu instrumento (guitarra, teclado o bajo).
+// Tres preguntas mezcladas: armar el acorde tocando, decir qué acorde es una forma y qué nota suena en un lugar marcado.
+import { drawInstrument, focusPlace, IN_YOUR, placeSuffix } from "@saul-music/instruments";
+import { chordLabel, el, forInstrument, instrumentId, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
+import {
+  degreeOf, FRETS, formOf, judgeBuild, KEYS, makeQuestion, missingOf, parseChord, shapeMidis, shapeOf, spellerOf, stringNumber,
+} from "./theory.js";
 
 export * from "./theory.js";
 
@@ -50,98 +53,199 @@ export function drawChordBox(shape, { mark = -1, label } = {}) {
   return root;
 }
 
-const strum = (sampler, shape, delay = 0) => sampler?.chord(shapeMidis(shape), { delay, strum: 0.045 });
+// ── Sonido ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Cómo suena un acorde en cada instrumento: rasgueado (guitarra), junto (teclado) o nota por nota (bajo). */
-function sound(sampler, c, delay = 0) {
-  if (!sampler) return;
-  if (c.dots) sampler.sequence(c.dots.map((d) => d.midi), { delay, gap: 0.3 });
-  else if (c.keys) sampler.chord(c.keys, { delay });
-  else strum(sampler, c.shape, delay);
+/** El acorde junto: en guitarra, la forma; en el teclado, sus teclas; en el bajo, la forma de guitarra con su raíz en el bajo. */
+function playChord(s, t, delay = 0) {
+  if (!s) return;
+  if (t.instrument === "keyboard") s.chord(t.keys, { delay });
+  else s.chord(shapeMidis(shapeOf(t.name)), { delay, strum: 0.045 });
 }
 
-/** La figura de un acorde: diagrama de guitarra, teclas o arpegio del bajo. `mark` destaca una cuerda, tecla o punto. */
-function figureNode(c, { mark = null, label } = {}) {
-  if (c.keys) {
-    return drawKeyboard({
-      from: 48, to: 71, label,
-      marks: c.keys.map((m) => (mark == null ? { midi: m, kind: "source" } : { midi: m, kind: m === mark ? "source" : "hint", label: m === mark ? "?" : undefined })),
-    });
-  }
-  if (c.dots) return drawBassBox({ dots: c.dots, mark, label });
-  return drawChordBox(c.shape, { mark: mark ?? -1, label });
+/** Nota por nota (cuerda por cuerda, tecla por tecla o el arpegio) y después junto. */
+function playForm(s, t, delay = 0) {
+  if (!s) return;
+  const gap = t.instrument === "guitar" ? 0.22 : 0.32;
+  s.sequence(t.midis, { delay, gap });
+  playChord(s, t, delay + t.midis.length * gap + 0.35);
 }
 
-const WORDS = {
-  guitar: { look: "Mira la forma", pick: "¿Cuál es su forma?", hear: "▶ Oír el acorde", figure: "Forma" },
-  keyboard: { look: "Mira las teclas", pick: "¿Cuáles son sus teclas?", hear: "▶ Oír el acorde", figure: "Teclas" },
-  bass: { look: "Mira el arpegio", pick: "¿Cuál es su arpegio?", hear: "▶ Oír el arpegio", figure: "Arpegio" },
+// ── Dibujo ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const isKeys = (t) => t.instrument === "keyboard";
+// En el mástil la marca lleva ♯ y ♭ reales; el teclado ya los pone solo.
+const named = (t, name) => (isKeys(t) ? name : pretty(name));
+const at = (place, kind, label) => ({ ...place, kind, label });
+const wrap = (t, node) => (isKeys(t) ? node : el("div", { class: "lo-ins-tap" }, node));
+
+/** El instrumento de la pregunta con unas marcas (y la cejilla, si se pide). */
+function board(t, marks, { onPick, label, barre = false } = {}) {
+  return drawInstrument({
+    instrument: t.instrument, frets: FRETS[t.instrument], keys: KEYS, marks, onPick, label,
+    barres: barre && t.barre ? [t.barre] : [],
+  });
+}
+
+/** Las notas de la forma con su nombre: en el bajo, la 1ª como origen. */
+function namedMarks(t, kind = "answer") {
+  const spell = spellerOf(t);
+  return t.places.map((p) => at(p, t.instrument === "bass" && p === t.places[0] ? "source" : kind, named(t, spell(p.midi))));
+}
+
+const ASK = {
+  guitar: "Toca cada cuerda que suena, en su traste",
+  keyboard: "Toca sus tres teclas",
+  bass: "Toca su 3ª, su 5ª y su 8ª",
 };
 
-function toQuiz(t) {
-  const w = WORDS[t.instrument] ?? WORDS.guitar;
-  const play = (s) => sound(s, t);
-  const base = { correct: t.correct, explain: t.explain, recap: t.explain, onAnswer: play, replay: { label: w.hear, play } };
-  if (t.type === "nameShape") {
-    return {
-      ...base,
-      choices: t.choices,
-      choiceKind: "chord",
-      eyebrow: w.look,
-      ask: "¿Qué acorde es?",
-      visual: () => el("div", { class: `lo-cs__single${t.keys ? " lo-cs__single--keys" : ""}` }, figureNode(t, { label: `${w.figure} del acorde` })),
-    };
-  }
-  if (t.type === "pickShape") {
-    return {
-      ...base,
-      choices: t.choices.map((c) => ({ text: c.symbol, figure: true, node: () => el("div", { class: `lo-cs__option${c.keys ? " lo-cs__option--keys" : ""}` }, figureNode(c, { label: `${w.figure} de un acorde` })) })),
-      eyebrow: "Busca el acorde",
-      big: t.symbol,
-      bigKind: "chord",
-      ask: w.pick,
-      visual: undefined,
-    };
-  }
-  if (t.keys) {
-    return {
-      ...base,
-      choices: t.choices,
-      choiceKind: "note",
-      eyebrow: `En este acorde de ${t.symbol}`,
-      ask: "¿Qué nota es la tecla marcada?",
-      visual: () => el("div", { class: "lo-cs__single lo-cs__single--keys" }, figureNode(t, { mark: t.markMidi, label: `Teclas de ${t.symbol} con una tecla marcada` })),
-      onAnswer: (s) => { s?.play(t.markMidi); sound(s, t, 0.9); },
-    };
-  }
-  if (t.dots) {
-    const midi = t.dots.find((d) => d.string === t.mark.string && d.fret === t.mark.fret).midi;
-    return {
-      ...base,
-      choices: t.choices,
-      choiceKind: "note",
-      eyebrow: `En este arpegio de ${t.symbol}`,
-      ask: ["¿Qué nota suena en la ", el("strong", {}, `${t.string}ª cuerda`), `, traste ${t.fret}?`],
-      visual: () => el("div", { class: "lo-cs__single" }, figureNode(t, { mark: t.mark, label: `Arpegio de ${t.symbol} con la ${t.string}ª cuerda, traste ${t.fret}, destacada` })),
-      onAnswer: (s) => { s?.play(midi); sound(s, t, 0.9); },
-    };
-  }
+/** La primera línea de ayuda al armar: en F y Bm, la cejilla. */
+function firstSay(t) {
+  if (t.instrument === "keyboard") return `Busca ${t.notes.join(", ")}: en cualquier orden.`;
+  if (t.instrument === "bass") return `La 1ª, ${t.root}, ya está. Sube por el mástil.`;
+  if (t.barre) return `${t.name} lleva cejilla en el traste ${t.barre.fret}: toca también las cuerdas que aprieta el índice.`;
+  const muted = t.muted.length ? ` No toques la ${t.muted.map((s) => `${s}ª`).join(" ni la ")}.` : "";
+  return `Una cuerda al aire es el traste 0.${muted}`;
+}
+
+/** «Arma el acorde»: cada toque suena y queda marcado; el primer error cierra la pregunta y muestra la forma. */
+function buildQuiz(t, sampler) {
+  const spell = spellerOf(t);
+  const taps = [];
+  let miss = null;
+  let say = firstSay(t);
   return {
-    ...base,
-    choices: t.choices,
-    choiceKind: "note",
-    eyebrow: `En esta forma de ${t.symbol}`,
-    ask: ["¿Qué nota suena en la ", el("strong", {}, `${t.string}ª cuerda`), "?"],
-    visual: () => el("div", { class: "lo-cs__single" }, drawChordBox(t.shape, { mark: t.stringIdx, label: `Forma de ${t.symbol} con la ${t.string}ª cuerda destacada` })),
-    onAnswer: (s) => { s?.play(TUNING[t.stringIdx] + t.fret); strum(s, t.shape, 0.9); },
+    eyebrow: "Arma el acorde",
+    big: t.name,
+    bigKind: "chord",
+    ask: ASK[t.instrument],
+    explain: t.explain,
+    recap: `Arma ${t.name}. ${t.explain}`,
+    replay: { label: "▶ Oír el acorde", play: (s) => playChord(s, t) },
+    // Completo, la última nota acaba de sonar: la forma entera espera un poco.
+    onAnswer: (s, ok) => playForm(s, t, ok ? 0.6 : 0.3),
+    answerOn: ({ answer, answered }) => {
+      const box = el("div", { class: "lo-cs__build" });
+      let viaKeys = false;
+      box.addEventListener("keydown", () => { viaKeys = true; }, true);
+      box.addEventListener("pointerdown", () => { viaKeys = false; }, true);
+      const draw = (focus) => {
+        const marks = taps.map((p) => at(p, "answer", named(t, spell(p.midi))));
+        if (t.start) marks.unshift(at(t.start, "source", named(t, t.root)));
+        if (answered) {
+          missingOf(t, taps).forEach((p) => marks.push(at(p, "answer", named(t, spell(p.midi)))));
+          if (miss) marks.push(at(miss, "miss", miss.muted ? "×" : named(t, spell(miss.midi))));
+        }
+        const node = board(t, marks, {
+          barre: answered,
+          label: `${IN_YOUR[t.instrument]}: arma ${t.name}`,
+          onPick: answered ? undefined : (place) => pickAt(place),
+        });
+        // En la etapa 1 de la guitarra, el diagrama al lado: del diagrama al mástil.
+        const hint = t.hint && t.instrument === "guitar" && !answered
+          ? el("div", { class: "lo-cs__hint" }, drawChordBox(t.shape, { label: `Diagrama de ${t.name}` }))
+          : "";
+        box.replaceChildren(
+          el("div", { class: `lo-cs__work${hint ? " has-hint" : ""}` }, hint, wrap(t, node)),
+          answered ? "" : el("p", { class: "lo-cs__say", "aria-live": "polite" }, say),
+        );
+        if (focus && viaKeys) focusPlace(box, focus, { keys: KEYS });
+      };
+      const pickAt = (place) => {
+        const verdict = judgeBuild(t, taps, place);
+        if (verdict !== "muted") sampler?.play(place.midi);
+        if (verdict === "again") return;
+        if (verdict === "octave") {
+          say = `Esa es ${pretty(spell(place.midi))}, pero en otra octava: el arpegio sube desde la 1ª hasta su 8ª.`;
+          return draw(place);
+        }
+        if (verdict === "muted") {
+          miss = { ...place, muted: true };
+          return answer(false, { text: `En ${t.name}, la ${place.string}ª cuerda no se toca: en el diagrama lleva ×. ${t.full}.` });
+        }
+        if (verdict === "wrong") {
+          miss = place;
+          const which = t.instrument === "guitar"
+            ? `En ${t.name}, la ${place.string}ª cuerda va ${(() => { const p = t.places.find((q) => q.string === place.string); return p.fret === 0 ? "al aire" : `en el traste ${p.fret}`; })()}.`
+            : `${t.name} tiene ${t.notes.join(", ")}.`;
+          return answer(false, { text: `Esa es ${spell(place.midi)}${placeSuffix(place)}. ${which} ${t.explain}` });
+        }
+        taps.push(place);
+        if (!missingOf(t, taps).length) return answer(true, { text: `¡${t.name} armado! ${t.explain}` });
+        const left = missingOf(t, taps).length;
+        const degree = degreeOf(place.midi, t.root, t.quality);
+        say = `${pretty(spell(place.midi))}, la ${degree === "1ª" && t.instrument === "bass" ? "8ª" : degree}. ${left === 1 ? "Falta una." : `Faltan ${left}.`}`;
+        return draw(place);
+      };
+      draw();
+      return box;
+    },
   };
 }
 
-/** El ejemplo de la intro: un acorde, su menor y su séptima, en el instrumento elegido. */
-const DEMOS = {
-  guitar: { root: "E", caption: "E, Em y E7: un dedo cambia el color. En Em se levanta el dedo de la 3ª cuerda (G# baja a G); en E7 se suelta la 4ª cuerda (suena D, la 7ª). Toca cada uno." },
-  keyboard: { root: "C", caption: "C, Cm y C7: una tecla cambia el color. En Cm la 3ª baja medio tono (E a Eb); en C7 se suma la 7ª (Bb). Toca cada uno." },
-  bass: { root: "G", caption: "G, Gm y G7 con la raíz en la 4ª cuerda: en Gm la 3ª baja un traste (B a Bb); en G7 la octava baja dos trastes y se vuelve la 7ª (F). Toca cada uno." },
+/** «¿Qué acorde es?»: la forma sin nombres. En guitarra, el diagrama; en el teclado, las teclas; en el bajo, el arpegio. */
+function nameQuiz(t) {
+  const visual = (answered) => {
+    if (t.instrument === "guitar") {
+      return el("div", { class: "lo-cs__single" }, drawChordBox(t.shape, { label: answered ? `Diagrama de ${t.name}` : "Diagrama de un acorde" }));
+    }
+    // Sin nombres: en el teclado, las teclas en dorado; en el bajo, cada punto con su grado (la 1ª, de otro color).
+    const marks = answered
+      ? namedMarks(t, isKeys(t) ? "source" : "answer")
+      : t.places.map((p, i) => at(p, isKeys(t) || (t.instrument === "bass" && i === 0) ? "source" : "note", isKeys(t) ? undefined : ["1", "3", "5", "8"][i]));
+    return wrap(t, board(t, marks, { label: answered ? `${IN_YOUR[t.instrument]}: ${t.name}` : `${IN_YOUR[t.instrument]}: un acorde` }));
+  };
+  return {
+    eyebrow: { guitar: "Mira el diagrama", keyboard: "Mira las teclas", bass: "Mira el arpegio" }[t.instrument],
+    ask: "¿Qué acorde es?",
+    choices: t.choices,
+    choiceKind: "chord",
+    correct: t.correct,
+    explain: t.explain,
+    recap: `¿Qué acorde es? Era ${t.name}. ${t.explain}`,
+    visual,
+    replay: { label: "▶ Oír el acorde", play: (s) => playChord(s, t) },
+    onAnswer: (s) => playForm(s, t),
+  };
+}
+
+/** «¿Qué nota suena aquí?»: la forma en tu instrumento y un lugar marcado con «?». */
+function noteQuiz(t) {
+  const spell = spellerOf(t);
+  const where = isKeys(t)
+    ? "¿Qué nota es la tecla marcada?"
+    : ["¿Qué nota suena en la ", el("strong", {}, `${t.mark.string}ª cuerda`), t.mark.fret === 0 ? " al aire?" : `, traste ${t.mark.fret}?`];
+  const visual = (answered) => {
+    const marks = answered
+      ? t.places.map((p) => at(p, p === t.mark ? "answer" : isKeys(t) ? "source" : "note", named(t, spell(p.midi))))
+      : t.places.map((p) => (p === t.mark ? at(p, isKeys(t) ? "source" : "touch", "?") : at(p, isKeys(t) ? "source" : "note", "")));
+    return wrap(t, board(t, marks, { barre: true, label: `${IN_YOUR[t.instrument]}: ${t.name} con una nota marcada` }));
+  };
+  return {
+    eyebrow: { guitar: `En esta forma de ${t.name}`, keyboard: `En estas teclas de ${t.name}`, bass: `En este arpegio de ${t.name}` }[t.instrument],
+    big: undefined,
+    ask: where,
+    choices: t.choices,
+    choiceKind: "note",
+    correct: t.correct,
+    explain: t.explain,
+    recap: `La nota marcada en ${t.name}. ${t.explain}`,
+    visual,
+    replay: { label: "▶ Oír el acorde", play: (s) => playChord(s, t) },
+    onAnswer: (s) => { s?.play(t.mark.midi); playChord(s, t, 0.9); },
+  };
+}
+
+function toQuiz(t, sampler) {
+  if (t.type === "build") return buildQuiz(t, sampler);
+  if (t.type === "name") return nameQuiz(t);
+  return noteQuiz(t);
+}
+
+/** El ejemplo de la intro: tres acordes de la primera etapa en tu instrumento. */
+const DEMO = {
+  guitar: "G, C y Em: cada uno con su forma en el mástil. Toca cada uno.",
+  keyboard: "G, C y Em: tres teclas cada uno. Toca cada uno.",
+  bass: "G, C y Em: el arpegio de cada uno, desde su raíz. Toca cada uno.",
 };
 
 export function mount(container, { sampler, sfx, metadata, cover, next, instrument }) {
@@ -153,16 +257,17 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     cover,
     next,
     className: `lo-chord-shapes lo-chord-shapes--${inst}`,
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng, inst)),
+    makeQuestion: (rng, at) => toQuiz(makeQuestion(rng, inst, at), sampler),
     demo: ({ sampler: s }) => {
-      const { root, caption } = DEMOS[inst];
-      const node = el("div", { class: `lo-cs__demo${inst === "keyboard" ? " lo-cs__demo--keys" : ""}` },
-        ["major", "minor", "7"].map((q, i) => {
-          const c = { ...chordFigure(root, q, inst), symbol: symbolOf(root, q) };
-          return el("button", { class: "lo-cs__demo-item lo-listen", style: `--i:${i}`, onclick: () => sound(s, c) },
-            figureNode(c, { label: c.symbol }), chordLabel(c.symbol));
+      const node = el("div", { class: `lo-cs__demo${inst === "guitar" ? "" : " lo-cs__demo--keys"}` },
+        ["G", "C", "Em"].map((name, i) => {
+          const t = { instrument: inst, name, ...parseChord(name), ...formOf(inst, name) };
+          const figure = inst === "guitar"
+            ? drawChordBox(t.shape, { label: name })
+            : board(t, namedMarks(t, inst === "keyboard" ? "source" : "note"), { label: `${IN_YOUR[inst]}: ${name}` });
+          return el("button", { class: "lo-cs__demo-item lo-listen", style: `--i:${i}`, onclick: () => playForm(s, t) }, figure, chordLabel(name));
         }));
-      return { node, caption };
+      return { node, caption: DEMO[inst] };
     },
   });
 }

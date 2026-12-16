@@ -60,8 +60,10 @@ export function geometry(orientation, n = 6, frets = [0, MAX_FRET]) {
  * @param {boolean} [o.roving]  un solo lugar en el orden de tabulación; las flechas se mueven por el mástil
  * @param {{string: number, fret: number}} [o.focus]  con `roving`, el lugar que queda en el orden de tabulación
  * @param {string} [o.label]  nombre accesible del mástil
+ * @param {{fret: number, from: number, to: number}[]} [o.barres]  cejillas: el índice aprieta las cuerdas `from` a `to` en un
+ *   traste (O43); se dibujan debajo de las marcas
  */
-export function drawFretboard({ orientation, tuning = GUITAR_TUNING, frets = [0, MAX_FRET], highlight, marks = [], targets = [], onPick, targetLabel, roving = false, focus, label } = {}) {
+export function drawFretboard({ orientation, tuning = GUITAR_TUNING, frets = [0, MAX_FRET], highlight, marks = [], targets = [], onPick, targetLabel, roving = false, focus, label, barres = [] } = {}) {
   const n = stringCount(tuning);
   const g = geometry(orientation, n, frets);
   const { L, v, fretW, across, along, pt, from, to, base } = g;
@@ -135,6 +137,17 @@ export function drawFretboard({ orientation, tuning = GUITAR_TUNING, frets = [0,
     if (!next) return;
     for (const h of hits) h.setAttribute("tabindex", h === next ? 0 : -1);
     next.focus();
+  }
+
+  // Cejilla: una barra a lo ancho del mástil, de la primera a la última cuerda que aprieta (O43).
+  for (const b of barres) {
+    if (!shown(b.fret)) continue;
+    const a = along(b.fret);
+    const lo = Math.min(across(b.from), across(b.to)) - 17;
+    const hi = Math.max(across(b.from), across(b.to)) + 17;
+    root.append(svg("rect", v
+      ? { x: lo, y: a - 17, width: hi - lo, height: 34, rx: 17, class: "barre" }
+      : { x: a - 17, y: lo, width: 34, height: hi - lo, rx: 17, class: "barre" }));
   }
 
   for (const m of marks) {

@@ -14,7 +14,7 @@
     "@saul-music/lo-american-notation": "^0.1.0",
     "@saul-music/lo-arpeggios": "^0.2.0",
     "@saul-music/lo-barre-chords": "^0.1.0",
-    "@saul-music/lo-chord-shapes": "^0.1.0",
+    "@saul-music/lo-chord-shapes": "^0.2.0",
     "@saul-music/lo-dim-aug": "^0.1.0",
     "@saul-music/lo-enharmonic-spelling": "^0.2.0",
     "@saul-music/lo-fretboard-notes": "^0.2.0",

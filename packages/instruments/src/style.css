@@ -25,6 +25,8 @@
 .lo-board .mark--miss .dot { fill: var(--ac-lose); stroke: var(--ac-lose-deep); stroke-width: 2; }
 .lo-board .mark--miss text { fill: var(--ac-on-lose); }
 .lo-board .mark--answer .dot, .lo-board .mark--miss .dot, .lo-board .mark--touch .dot { animation: lo-pop .45s cubic-bezier(.2, .8, .2, 1.3) both; }
+/* Cejilla (O43): una barra clara debajo de las notas, como el índice que aprieta varias cuerdas. */
+.lo-board .barre { fill: color-mix(in srgb, var(--ac-fg) 22%, transparent); stroke: var(--ac-fg); stroke-width: 2; pointer-events: none; }
 .lo-board .pulse { fill: none; stroke: var(--ac-fill); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: lo-ins-ripple 1.6s ease-out infinite; }
 .lo-board--vertical { max-width: 330px; margin: 0 auto; }
 

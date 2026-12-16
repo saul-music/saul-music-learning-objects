@@ -2,36 +2,50 @@
 
 ![Portada de «Manos de acorde»](cover.svg)
 
-**Formas de acordes en la guitarra** · paso 7 del recorrido · guitarra · 6 min · dificultad media
+**Formas de acordes en la guitarra** · paso 7 del recorrido · guitarra, teclado o bajo · 6 min · dificultad media
 
-Cada acorde tiene su forma en el mástil. Reconoce las formas de los acordes mayores, menores y de séptima, y qué nota suena en cada cuerda.
+Cada acorde tiene su forma en el mástil. Arma los acordes que más se usan, reconócelos por su forma y di qué nota suena en cada cuerda; al final, F y Bm con cejilla.
 
 ## Objetivo
 
-Reconocer las formas de guitarra de los acordes mayores, menores y de séptima, y decir qué nota del acorde suena en cada cuerda.
+Tocar en el mástil y reconocer las formas de los acordes mayores y menores que más se usan (G, C, D, Em, Am, A, E, Dm, y F y
+Bm con cejilla), y decir qué nota del acorde suena en cada cuerda.
 
 ## Contenido
 
-1. **Cómo se lee un diagrama.** Las líneas verticales son las cuerdas (la 6ª a la izquierda) y las horizontales, los trastes. Los puntos son los dedos; ○ es cuerda al aire y × no se toca.
-2. **Una forma, tres notas.** Toda forma de acorde repite, en distintas cuerdas, solo las notas del acorde: la 1ª, la 3ª y la 5ª (y la 7ª en los de séptima).
-3. **Un dedo cambia el color.** De E a Em solo cambia la 3ª: G# baja a G. De E a E7 se suma la 7ª: aparece D.
-4. **Cejilla.** Una barra sobre varias cuerdas es una cejilla: el índice las aprieta todas en el mismo traste. Así una misma forma sirve para varios acordes.
+1. **Cómo se lee un diagrama.** Las líneas verticales son las cuerdas (la 6ª, la más grave, a la izquierda) y las horizontales, los trastes. Los puntos son los dedos; ○ es cuerda al aire (traste 0) y × no se toca.
+2. **Del diagrama al mástil.** Cada punto del diagrama es un lugar del mástil: la misma cuerda y el mismo traste. Se toca cuerda por cuerda para oír que todas suenan.
+3. **Una forma, tres notas.** Toda forma repite, en distintas cuerdas, solo las notas del acorde: la 1ª, la 3ª y la 5ª.
+4. **La cejilla.** En F y Bm el índice aprieta todas las cuerdas en un mismo traste: es la cejilla. Los otros dedos arman la forma encima.
 
-## Actividad
+## Actividad (O43)
 
-Diez preguntas: qué acorde es una forma, cuál es la forma de un acorde y qué nota suena en una cuerda marcada.
+Diez preguntas por etapas, de tres tipos mezclados:
+
+- **Arma el acorde (4 de cada 10).** El nombre y el mástil vacío, del traste 0 al 4: se toca cada cuerda que suena en su
+  traste, en cualquier orden. Cada toque suena y queda marcado; tocar una cuerda que no va (la × del diagrama) o otro traste
+  cierra la pregunta y muestra la forma, con la cejilla en F y Bm. En la etapa 1, el diagrama queda al lado del mástil.
+- **¿Qué acorde es? (3 de 10).** El diagrama, con cuatro alternativas de la etapa y, si existe, el mismo acorde en la otra
+  calidad (E y Em).
+- **¿Qué nota suena en esta cuerda? (3 de 10).** La forma en el mástil con un lugar marcado: al responder se ven todas las
+  notas.
+
+Las etapas: rondas 1 a 4, G, C, D, Em y Am; 5 a 7, también A, E y Dm; 8 a 10, también F y Bm (la mitad de las veces sale uno
+de los nuevos). Las formas son las de chords-db que muestra el sitio. Sin séptimas: se ven en el Intermedio.
 
 ## Evaluación
 
-Retroalimentación inmediata con las notas del acorde y su sonido rasgueado; al final, el puntaje y un repaso de los errores.
+Retroalimentación inmediata: cada toque suena y el acorde suena cuerda por cuerda y junto; un error muestra la forma completa.
+Al final, el puntaje y un repaso de los errores.
 
-## En teclado y bajo (O30)
+## En teclado y bajo (O30, O43)
 
-El juego recibe el instrumento en `mount` (`instrument`):
+El juego recibe el instrumento en `mount` (`instrument`), con los mismos acordes y etapas:
 
-- **Teclado.** Los acordes en las teclas: qué acorde es, cuáles son sus teclas y qué nota es la tecla marcada. Portada
+- **Teclado.** Armar es tocar sus tres teclas, en cualquier orden y octava; las otras preguntas muestran las teclas. Portada
   `cover-keyboard.svg`.
-- **Bajo.** Los arpegios en diagramas de cuatro cuerdas, con la raíz en la 4ª o en la 3ª cuerda. Portada `cover-bass.svg`.
+- **Bajo.** Armar es tocar el arpegio (la 3ª, la 5ª y la 8ª) desde la raíz marcada, la más grave que se pueda; una nota del
+  acorde en otra octava no cuenta como error. Portada `cover-bass.svg`.
 
 ## Prerrequisitos
 
@@ -47,11 +61,11 @@ import metadata from "@saul-music/lo-chord-shapes/metadata.json";
 import "@saul-music/lo-kit/kit.css";
 import "@saul-music/lo-chord-shapes/style.css";
 
-const unmount = mount(document.getElementById("juego"), { sampler, sfx, metadata, cover, next });
+const unmount = mount(document.getElementById("juego"), { sampler, sfx, metadata, cover, next, instrument: "guitar" });
 ```
 
 Todo es opcional salvo `metadata`: `sampler` es la música (sin él, el juego funciona en silencio; el
-playground usa `createSampler` de `@saul-music/audio` con las muestras de guitarra de nailon), `sfx` los efectos
+playground usa `createSampler` de `@saul-music/audio` con las muestras del instrumento), `sfx` los efectos
 de juego (`createSfx`), `cover` la portada de la pantalla de título y `next` (`{ title, go }`) el botón «Siguiente»
 de la pantalla de resultados. El récord y las estrellas se guardan en el navegador (`localStorage`).
 

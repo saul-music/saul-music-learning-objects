@@ -583,3 +583,30 @@ progresión y tocando la 3ª en tu instrumento) y por etapas, como la lección 5
   - Un solo botón para volver a oír (C88): la comparación suena sola al responder.
 - **Metadatos y README** nuevos, con variantes de teclado y bajo (O30). Dependencias nuevas: `instruments`, `lo-chord-shapes`.
 - **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+## O43 · Lección 7 del Básico: «Manos de acorde» se arma en tu instrumento y con cejilla (2026-12-16)
+
+Séptimo arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta mezclados y, por etapas, los
+abiertos y al final F y Bm con cejilla (en la publicación `20261216-030649-f8ec`, F aparece en 41 temas y Bm en 40; el repo
+público solo guarda nombres de acordes y conteos, nunca un tema).
+
+- **`lo-chord-shapes` 0.2.0:** diez preguntas, sin séptimas ni las 12 raíces de antes. Las formas de guitarra son la primera de
+  chords-db, la misma que muestra el sitio.
+  - **Arma el acorde (4 de 10):** el nombre y el mástil vacío (trastes 0 a 4): se toca cada cuerda que suena en su traste, en
+    cualquier orden; cada toque suena. Una cuerda que lleva × cierra la pregunta («La 6ª cuerda no se toca»), otro traste en una
+    cuerda también; repetir un toque solo suena. Al revelar, se marcan las cuerdas que faltaban, con la cejilla en F y Bm. En la
+    etapa 1 de la guitarra, el diagrama queda al lado del mástil. Teclado: sus tres teclas en cualquier orden y octava. Bajo: la
+    raíz va marcada (la más grave que deje lugar a la 8ª) y se toca la 3ª, la 5ª y la 8ª; una nota del acorde en otra octava
+    no cuenta como error y lo dice.
+  - **¿Qué acorde es? (3 de 10):** el diagrama (en el teclado, las teclas; en el bajo, el arpegio con sus grados) y cuatro
+    alternativas que siempre traen el mismo acorde en la otra calidad (E y Em) si es de la ruta. El mensaje de error dice
+    «Era X» una sola vez y da sus notas.
+  - **¿Qué nota suena aquí? (3 de 10):** la forma con un lugar marcado «?»; al responder se ven todas sus notas. Sin dos
+    alternativas que suenen igual.
+  - **Etapas:** rondas 1 a 4, G, C, D, Em y Am; 5 a 7, también A, E y Dm; 8 a 10, también F y Bm (la mitad de las veces uno de los
+    nuevos).
+- **`instruments` (sin cambio de versión):** `drawFretboard` y `drawInstrument` aceptan `barres` (una barra a lo ancho del
+  mástil, con su estilo); `chord-core` pasa a 0.1.1 solo por la dependencia nueva.
+- **Sin «rasgueado»** en el código, los metadatos ni el README.
+- **Metadatos y README** nuevos, con variantes de teclado y bajo. Dependencias nuevas: `instruments`; `lo-kit` ^0.1.2.
+- **Sin publicar:** la rama acumula los arreglos de Básico antes de un solo PR (C87).
