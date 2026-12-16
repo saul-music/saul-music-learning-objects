@@ -649,7 +649,8 @@ solo contaba notas en un teclado.
   - **¿Qué acorde es? (3 de 10):** la forma en el instrumento y los cuatro tipos de la misma raíz.
   - **¿Cuál suena? (3 de 10):** de oído; mayor, menor, disminuido o aumentado; al responder se ve en el instrumento.
 - **Formas:** chords-db no trae dim ni aug, así que la guitarra usa una tríada móvil de tres cuerdas seguidas, calculada (la más cerca de
-  la cejuela, abierta a cuatro trastes como mucho): el dim y el aug mueven un traste la 5ª de la forma del menor y del mayor. Teclado:
+  la cejuela, abierta a cuatro trastes como mucho): el dim y el aug mueven un traste la 5ª de la forma del menor y del mayor. Pedido del
+  usuario (los ejemplos graves no se distinguían bien): la mitad de las formas va en las tres cuerdas más agudas (si una raíz no cabe, usa las graves). Teclado:
   raíz entre C3 y B3. Bajo: arpegio raíz, 3ª y 5ª.
 - **Verificado:** 261 pruebas de la librería (9 del juego, las doce raíces en los tres instrumentos) y build del playground; partidas completas
   en Chromium (390 y 1.280 px; playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 medido

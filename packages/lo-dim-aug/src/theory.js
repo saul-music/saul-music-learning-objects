@@ -65,6 +65,7 @@ export const KEYS = [48, 71];
 const rootMidi = (root) => 48 + chroma(root); // teclado: la raíz entre C3 y B3
 
 const STRING_SETS = [[4, 3, 2], [3, 2, 1], [5, 4, 3], [6, 5, 4]];
+const HIGH_SETS = [[3, 2, 1]]; // las tres cuerdas más agudas
 const PERMUTATIONS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
 const guitarCache = new Map();
 
@@ -72,13 +73,13 @@ const guitarCache = new Map();
  * La tríada de guitarra del acorde base (mayor o menor), en tres cuerdas seguidas, abierta a cuatro trastes como mucho y lo más cerca de la cejuela que se pueda. La 5ª queda a un traste
  * de más y de menos dentro del tramo: así el mismo dibujo vale para pasar al dim o al aug moviendo un dedo.
  */
-function guitarBase(root, quality) {
-  const key = `${root}${quality}`;
+function guitarBase(root, quality, high = false) {
+  const key = `${root}${quality}${high ? "-high" : ""}`;
   if (guitarCache.has(key)) return guitarCache.get(key);
   const [r, t, f] = notesOf(root, quality).map(chroma);
   const wanted = [r, t, f];
   let best = null;
-  STRING_SETS.forEach((set, si) => PERMUTATIONS.forEach((perm, pi) => {
+  (high ? HIGH_SETS : STRING_SETS).forEach((set, si) => PERMUTATIONS.forEach((perm, pi) => {
     // perm[i] = qué nota (0 raíz, 1 3ª, 2 5ª) toca la cuerda i del juego
     const frets = set.map((s, i) => (wanted[perm[i]] - (GUITAR_TUNING[s] % 12) + 12) % 12);
     if (frets.some((x) => x > FRETS.guitar[1])) return;
@@ -115,7 +116,7 @@ function bassAbove(start, semis) {
  * Cómo es un acorde en un instrumento: `base` (raíz, 3ª y 5ª del mayor o el menor del que parte), `places` (el acorde mismo) y
  * `fifthFrom`/`fifthTo`, la 5ª antes y después de moverla (el mismo lugar si no hay cambio). `midis` suena de grave a agudo.
  */
-export function formOf(instrument, root, kind) {
+export function formOf(instrument, root, kind, high = false) {
   const quality = BASE_OF[kind];
   const shift = SHIFT[kind];
   let base;
@@ -131,7 +132,7 @@ export function formOf(instrument, root, kind) {
     const fifth = bassAbove(start, 7 + shift);
     return pack(base, [base[0], base[1], fifth]);
   }
-  base = guitarBase(root, quality).map(withoutNote);
+  base = (guitarBase(root, quality, high) ?? guitarBase(root, quality)).map(withoutNote);
   const f = base[2];
   const moved = { string: f.string, fret: f.fret + shift, midi: f.midi + shift };
   return pack(base, [base[0], base[1], moved]);
@@ -154,7 +155,7 @@ export function moveQuestion(rng, instrument, stage = 3) {
   const baseNotes = notesOf(root, from);
   return {
     type: "move", instrument, root, kind, from, name: chordName(root, kind), fromName: chordName(root, from),
-    notes, baseNotes, oldFifth: baseNotes[2], newFifth: notes[2], ...formOf(instrument, root, kind),
+    notes, baseNotes, oldFifth: baseNotes[2], newFifth: notes[2], ...formOf(instrument, root, kind, rng() < 0.5),
     explain: `${chordName(root, kind)} es ${chordName(root, from)} con la 5ª medio tono más ${kind === "dim" ? "abajo" : "arriba"}: ${baseNotes[2]} pasa a ${notes[2]}. Sus notas: ${joinNotes(notes)}.`,
   };
 }
@@ -174,7 +175,7 @@ export function identifyQuestion(rng, instrument, stage = 3) {
   const root = pick(ROOTS, rng);
   const names = KINDS.map((k) => chordName(root, k));
   const { choices, correct } = buildChoices(chordName(root, kind), names, rng, 4);
-  return { type: "identify", instrument, root, kind, notes: notesOf(root, kind), ...formOf(instrument, root, kind), choices, correct, answer: chordName(root, kind), explain: describe(root, kind) };
+  return { type: "identify", instrument, root, kind, notes: notesOf(root, kind), ...formOf(instrument, root, kind, rng() < 0.5), choices, correct, answer: chordName(root, kind), explain: describe(root, kind) };
 }
 
 /** «¿Cuál suena?»: se oye; mayor, menor, disminuido o aumentado. */
@@ -182,7 +183,7 @@ export function earQuestion(rng, instrument, stage = 3) {
   const kind = pick(kindsFor(stage), rng);
   const root = pick(ROOTS, rng);
   const { choices, correct } = buildChoices(WORD[kind], KINDS.map((k) => WORD[k]), rng, 4);
-  return { type: "ear", instrument, root, kind, notes: notesOf(root, kind), ...formOf(instrument, root, kind), choices, correct, answer: WORD[kind], explain: describe(root, kind) };
+  return { type: "ear", instrument, root, kind, notes: notesOf(root, kind), ...formOf(instrument, root, kind, rng() < 0.5), choices, correct, answer: WORD[kind], explain: describe(root, kind) };
 }
 
 /** Una pregunta al azar: mover la 5ª 40 %, nombrar 30 %, oído 30 %. En la etapa 3 salen los cuatro tipos. */

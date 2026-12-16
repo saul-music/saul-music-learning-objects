@@ -118,3 +118,19 @@ describe("Disminuidos y aumentados: nombrar y oír", () => {
     });
   });
 });
+
+describe("Disminuidos y aumentados: cuerdas agudas", () => {
+  it("la guitarra a veces usa las tres cuerdas más agudas, con las mismas notas", () => {
+    let high = 0;
+    for (const r of ROOTS) for (const kind of KINDS) {
+      const f = formOf("guitar", r, kind, true);
+      expect(pcs(f.midis), `${r}${kind}`).toEqual(chromas(r, kind));
+      if (f.base.every((p) => p.string <= 3)) high++;
+      for (const p of [...f.places, ...f.base]) { expect(p.fret).toBeGreaterThanOrEqual(0); expect(p.fret).toBeLessThanOrEqual(9); }
+    }
+    expect(high).toBeGreaterThan(20);
+    const seen = new Set();
+    repeat(200, 5, (rng) => { const q = moveQuestion(rng, "guitar", 3); seen.add(q.base.every((p) => p.string <= 3)); });
+    expect(seen.size).toBe(2);
+  });
+});
