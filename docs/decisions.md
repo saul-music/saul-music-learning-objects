@@ -412,3 +412,34 @@ demás letras como notas.
   versión actual (en 0.x, el mismo número del medio): `^0.1.0` acepta `lo-kit` 0.1.1. Un cambio que rompa la compatibilidad sigue
   subiendo el número del medio y obliga a mover los rangos.
 
+## O37 · «Do es C» se juega en tu instrumento (2026-12-16)
+
+Segundo arreglo del recorrido Básico de C87, con el plan aprobado por el usuario: el juego de «Do es C» dibujaba siempre un
+teclado, aunque se aprendiera en guitarra o en bajo, y no usaba el instrumento elegido.
+
+- **Pregunta nueva, «Encuentra la nota» (4 de cada 10):** «Toca C» en tu instrumento. En guitarra y bajo, todas las cuerdas del
+  traste 0 al 3, donde están las siete notas naturales; en el teclado, una octava sin letras. Solo se piden naturales. Cuenta el
+  primer toque y suena lo que se toca. Al acertar se marcan todos los lugares de la nota; al fallar, el mensaje dice qué se tocó
+  y dónde («Esa es E (1ª cuerda, al aire). D está en los lugares marcados.»).
+- **Las preguntas de letra y de nombre (2 de cada 10 cada una)** muestran la nota marcada en tu instrumento, del traste 0 al 4 en
+  el mástil (ahí están las doce); antes de responder, la marca dice «?» si delataría la respuesta. **Antes y después (2 de 10)**
+  conserva su anillo de letras. La portada del juego muestra las siete notas en tu instrumento. Los metadatos traen variantes
+  por instrumento (O30): la etiqueta pasa de «Teoría» a «Guitarra», «Teclado» o «Bajo», y el objetivo, la actividad, la
+  evaluación y un quinto contenido («En tu guitarra…») hablan del instrumento.
+- **Responder tocando una figura (`lo-kit` 0.1.2):** el cuestionario de alternativas acepta `answerOn` en lugar de `choices`: una
+  figura que se toca y llama a `answer(ok, { text })` una vez. Un Enter que ya atendió la figura (sobre un traste) no pasa a la
+  pregunta siguiente. Los otros 11 juegos de alternativas no cambian (mismo dibujo, comparado antes y después).
+- **El instrumento para los juegos (`instruments` 0.1.1):** `drawInstrument` dibuja el instrumento elegido con su tramo, marcas y
+  lugares tocables (lo usan la figura de las diapositivas y este juego), más `placeName` («5ª cuerda, traste 3») y `focusPlace`.
+  Las figuras de la lección piloto salen idénticas. El playground carga `instruments/style.css`, como Aprende.
+- **Arreglos del kit vistos al probarlo (`lo-kit` 0.1.2):**
+  - La «C» de «¿Cómo…?» salía como nota (ya anotado en el site): la regla no sabía que una letra con tilde es parte de la
+    palabra. Ahora sí; en los 1.316 textos de lecciones y metadatos cambian 21, todos arreglos («Cómo», «Básico», «Dónde»,
+    «Fíjate», «Fórmula»).
+  - «A se dice La», «A está…» y «A (La)» salían como texto: la regla ya listaba «está», pero `\b` no ve el final de una palabra
+    que termina en tilde. Ninguno de los 1.316 textos cambia; «A sentir», «A estas alturas» y «A esa nota» siguen como texto.
+  - En el teclado, la marca de error se pintaba roja con la letra también roja (no se leía): pasaba en «Eco en el teclado» (su
+    «✕») y en «Escúchala» de la lección. Ahora la tecla y el círculo van en rojo y la letra oscura encima, como en el mástil.
+- **Versiones:** `lo-kit` 0.1.2, `instruments` 0.1.1 y `lo-american-notation` 0.1.1, sin publicar: la rama acumula los arreglos
+  de los diez juegos de Básico antes de un solo PR (C87).
+

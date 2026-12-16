@@ -1,6 +1,14 @@
-// Lógica de «Do es C»: pasar de la clave americana a la latina y al revés. Sin DOM ni audio.
+// Lógica de «Do es C»: pasar de la clave americana a la latina y al revés, y encontrar la nota en el instrumento (O37). Sin DOM
+// ni audio.
+import { keysOf, positionsOf, TUNINGS } from "@saul-music/instruments";
 import { buildChoices, LETTERS, pick, spoken } from "@saul-music/lo-kit";
 import { Note } from "tonal";
+
+/** Donde se busca la nota: las cuerdas del traste 0 al 3 (ahí están las siete naturales) o una octava del teclado. */
+export const FIND_FRETS = [0, 3];
+/** Donde se muestra una nota con alteración: del traste 0 al 4 están las doce, en guitarra y en bajo. */
+export const SHOW_FRETS = [0, 4];
+export const KEYS = [60, 71];
 
 const NATURALS = LETTERS;
 const SHARPS = ["C#", "D#", "F#", "G#", "A#"];
@@ -47,10 +55,27 @@ export function nextLetterQuestion(rng) {
   return { type: "nextLetter", name, forward, answer, choices, correct, explain };
 }
 
-/** Una pregunta al azar: la mitad son de nombre a letra o al revés; el resto, el orden de las letras. */
-export function makeQuestion(rng = Math.random) {
+/** Los lugares de una nota en el tramo del instrumento: `{ string, fret, midi }` en el mástil, `{ midi }` en el teclado. */
+export function placesOf(name, instrument = "guitar", frets = FIND_FRETS) {
+  if (instrument === "keyboard") return keysOf([name], KEYS).map((midi) => ({ midi }));
+  return positionsOf([name], TUNINGS[instrument] ?? TUNINGS.guitar, frets);
+}
+
+/** «Toca C en tu guitarra»: solo notas naturales, que están todas en el tramo. */
+export function findQuestion(rng, instrument = "guitar") {
+  const name = pick(LETTERS, rng);
+  const places = placesOf(name, instrument);
+  return { type: "find", name, instrument, places, explain: `${name} se dice ${spoken(name)}.` };
+}
+
+/**
+ * Una pregunta al azar: 4 de cada 10 piden encontrar la nota en el instrumento; el resto, de letra a nombre, de nombre a letra
+ * y el orden de las letras, en partes iguales.
+ */
+export function makeQuestion(rng = Math.random, instrument = "guitar") {
   const r = rng();
-  if (r < 0.4) return toSpokenQuestion(rng);
+  if (r < 0.4) return findQuestion(rng, instrument);
+  if (r < 0.6) return toSpokenQuestion(rng);
   if (r < 0.8) return toLetterQuestion(rng);
   return nextLetterQuestion(rng);
 }

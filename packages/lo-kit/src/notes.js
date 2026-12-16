@@ -41,7 +41,8 @@ export function noteLabel(name, { cls = "" } = {}) {
 export const chordLabel = (symbol) => noteLabel(symbol, { cls: "lo-note--chord" });
 
 // Notas dentro de un texto: una letra A–G sola, con alteración o cifrado (C♯, B♭, Am, G7, F♯m7).
-const TOKEN = /(^|[^A-Za-z0-9])([A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?)(?![A-Za-z0-9])/g;
+// Una letra con tilde también es parte de una palabra: la «C» de «¿Cómo…?» no es nota (O37).
+const TOKEN = /(^|[^A-Za-z0-9áéíóúüñÁÉÍÓÚÜÑ])([A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?)(?![A-Za-z0-9áéíóúüñÁÉÍÓÚÜÑ])/g;
 const LIST_MARK = /[–→(·]/;
 
 /**
@@ -63,10 +64,11 @@ function isNoteToken(text, start, token) {
   if (/^\s*([.,;:)!?»"]|$)/.test(rest)) return true;
   // En una lista: «A – C – E», «A C E», «E, Em y E7».
   if (/^\s*(?:[–→·,]\s*|\s+)[A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?(?![A-Za-z0-9áéíóúñ])/.test(rest)) return true;
-  // «E menor», «A mayor lleva…»: la «E» conjunción solo va ante «i»/«hi», y la «A» preposición ante otras palabras.
+  // «E menor», «A mayor lleva…», «A se dice La», «A (La)»: la «E» conjunción solo va ante «i»/«hi», y la «A» preposición
+  // ante otras palabras. Sin `\b`, que no ve el final de «está» (la «á» no cuenta como letra para él).
   return token === "E"
     ? !/^\s+[iíIÍhH]/.test(rest)
-    : /^\s+(mayor|menor|sostenido|bemol|lleva|suena|es|está|vale)\b/.test(rest);
+    : /^\s*\(|^\s+(mayor|menor|sostenido|bemol|lleva|suena|es|está|vale|se dice)(?![A-Za-z0-9áéíóúñ])/.test(rest);
 }
 
 /** Notas que hay en un texto, con su posición (lógica pura). */

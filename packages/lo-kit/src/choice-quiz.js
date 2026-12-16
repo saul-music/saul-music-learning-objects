@@ -1,4 +1,5 @@
-// Juego de alternativas: el OA solo aporta las preguntas (y, si quiere, un ejemplo para la intro).
+// Juego de alternativas: el OA solo aporta las preguntas (y, si quiere, un ejemplo para la intro). Una pregunta también puede
+// responderse tocando una figura (un mástil, un teclado) en vez de elegir una alternativa (O37).
 // El kit pone el juego: título, cuenta regresiva, marcador, cronómetro, efectos y resultados.
 import { el } from "./dom.js";
 import { renderIntro } from "./intro.js";
@@ -12,6 +13,9 @@ import { loadBest, saveResult } from "./score.js";
  *   eyebrow?, big?, spoken?, sub?, ask,       // tarjeta (texto o nodos)
  *   bigKind?: "note" | "chord" | "text",      // cómo se escribe `big` si es texto (notas en tipografía musical)
  *   choices: (string | {text: string, node: () => Element, figure?: boolean})[], correct: number,
+ *   answerOn?: ({ answer, answered }) => Element,  // en vez de alternativas: la figura que se toca para responder;
+ *                                                  // llama a answer(ok, { text?, anchor? }) una vez (cuenta el primer toque)
+ *                                                  // y se dibuja de nuevo con answered = true
  *   choiceKind?: "note" | "chord" | "number" | "text",  // cómo se escriben las alternativas de texto
  *   explain: string,                          // se muestra al responder (acierto o error)
  *   recap?: string,                           // línea del repaso si se falla
@@ -75,6 +79,15 @@ export function mountChoiceQuiz(container, { metadata, sampler, sfx, cover, next
     render({ ...result, chosen: i });
   }
 
+  /** Respuesta de una pregunta que se responde tocando su figura (`answerOn`). */
+  function answerWith(ok, { text, anchor } = {}) {
+    if (!playing || q.picked != null) return;
+    q.picked = ok ? "ok" : "miss";
+    const result = run.record(Boolean(ok), q.recap ?? q.ask);
+    q.onAnswer?.(sampler, result.ok);
+    render({ ...result, text, anchor });
+  }
+
   function label(c) {
     if (typeof c !== "string") return c.node();
     if (q.choiceKind === "note") return noteLabel(c);
@@ -92,8 +105,11 @@ export function mountChoiceQuiz(container, { metadata, sampler, sfx, cover, next
   function render(result) {
     const entering = fresh;
     fresh = false;
-    const figures = q.choices.some((c) => typeof c !== "string" && c.figure);
-    const tiles = el("div", { class: `lo-tiles${figures ? " lo-tiles--figures" : ""} n${q.choices.length}`, role: "group", "aria-label": "Alternativas" },
+    const touch = typeof q.answerOn === "function"
+      ? el("div", { class: `lo-panel lo-panel--answer${entering ? " is-entering" : ""}` }, q.answerOn({ answer: answerWith, answered: Boolean(result) }))
+      : null;
+    const figures = !touch && q.choices.some((c) => typeof c !== "string" && c.figure);
+    const tiles = touch ?? el("div", { class: `lo-tiles${figures ? " lo-tiles--figures" : ""} n${q.choices.length}`, role: "group", "aria-label": "Alternativas" },
       q.choices.map((c, i) => {
         let cls = "lo-tile";
         if (result) {
@@ -110,7 +126,7 @@ export function mountChoiceQuiz(container, { metadata, sampler, sfx, cover, next
       q.visual ? el("div", { class: `lo-panel${entering ? " is-entering" : ""}` }, q.visual(Boolean(result))) : "",
       tiles);
     let text = "";
-    if (result) text = result.ok ? q.explain : `Era ${textOf(q.choices[q.correct])}. ${q.explain}`;
+    if (result) text = result.text ?? (result.ok ? q.explain : `Era ${textOf(q.choices[q.correct])}. ${q.explain}`);
     screen.replaceChildren(
       hud(run, { sfx, answered: Boolean(result), gained: result?.gained ?? 0 }),
       questionCard({ ...q, big: bigOf(), bigClass: q.bigKind && q.bigKind !== "text" ? "is-music" : "", entering }),
@@ -122,8 +138,8 @@ export function mountChoiceQuiz(container, { metadata, sampler, sfx, cover, next
         result ? el("button", { class: "lo-btn lo-btn--game lo-btn--next", onclick: advance }, run.last ? "Ver resultado" : "Siguiente", el("kbd", {}, "Enter")) : ""),
     );
     if (result) {
-      const buttons = tiles.querySelectorAll(".lo-tile");
-      celebrate({ host: root, stage, result, anchor: buttons[result.chosen], shake: tiles, sfx });
+      const anchor = touch ? (result.anchor?.isConnected ? result.anchor : touch) : tiles.querySelectorAll(".lo-tile")[result.chosen];
+      celebrate({ host: root, stage, result, anchor, shake: tiles, sfx });
     }
   }
 
@@ -138,10 +154,11 @@ export function mountChoiceQuiz(container, { metadata, sampler, sfx, cover, next
     renderResults(screen, run, { sfx, next, save: (r) => saveResult(metadata.id, r), onRestart: start, onBack: intro });
   }
 
-  // Atajos de teclado: 1 a 4 eligen; Enter pasa a la siguiente.
+  // Atajos de teclado: 1 a 4 eligen; Enter pasa a la siguiente. Una tecla que ya atendió la figura (Enter sobre un traste) no
+  // cuenta: si no, el mismo Enter que responde pasaría a la pregunta siguiente.
   function onKey(e) {
-    if (!playing || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (/^[1-9]$/.test(e.key) && q && q.picked == null) {
+    if (!playing || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (/^[1-9]$/.test(e.key) && q && q.picked == null && q.choices) {
       const i = Number(e.key) - 1;
       if (i < q.choices.length) {
         e.preventDefault();

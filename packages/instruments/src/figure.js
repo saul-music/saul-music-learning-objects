@@ -12,8 +12,53 @@ const WIDE_UNTIL = 6; // trastes: hasta este tramo el mástil va horizontal tamb
 const NARROW = 600; // px: bajo este ancho de ventana, un tramo largo va vertical
 
 const said = (name) => `${pretty(name)} · se dice ${spoken(name)}`;
-const where = (p) => `${ordinal(p.string)} cuerda, ${p.fret === 0 ? "al aire" : `traste ${p.fret}`}`;
+/** Dónde está un lugar del mástil: «5ª cuerda, traste 3», «6ª cuerda, al aire». */
+export const placeName = (p) => `${ordinal(p.string)} cuerda, ${p.fret === 0 ? "al aire" : `traste ${p.fret}`}`;
+const where = placeName;
 const same = (a, b) => a && b && a.string === b.string && a.fret === b.fret;
+
+const keyPlace = (keys) => (m) => `Tecla ${m - keys[0] + 1} de ${keys[1] - keys[0] + 1}`;
+
+/**
+ * El instrumento elegido, dibujado y listo para tocar (lo usan la figura de las diapositivas y los juegos, O37): el mástil de
+ * guitarra o bajo con su tramo de trastes, o el teclado. Con `onPick`, todos sus lugares se tocan; sin él, es solo un dibujo.
+ * @param {object} o
+ * @param {"guitar"|"keyboard"|"bass"} [o.instrument]
+ * @param {[number, number]} [o.frets]  tramo de trastes en guitarra y bajo
+ * @param {[number, number]} [o.keys]  tramo del teclado (MIDI)
+ * @param {object[]} [o.marks]  en el mástil { kind, string, fret, label }; en el teclado { kind, midi, label }
+ * @param {(place: { midi: number, string?: number, fret?: number }) => void} [o.onPick]
+ * @param {{ string?: number, fret?: number }} [o.focus]  el lugar que entra primero en el orden de tabulación (mástil)
+ * @param {(midi: number) => string} [o.keyLabel]  nombre accesible de cada tecla (por omisión, su lugar: «Tecla 3 de 12»)
+ * @param {string} [o.label]  nombre accesible del instrumento
+ * @param {() => number} [o.width]  ancho de la ventana (un tramo largo va vertical en celular)
+ * @returns {SVGElement}
+ */
+export function drawInstrument({ instrument = "guitar", frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, marks = [], onPick, focus, keyLabel, label, width = () => globalThis.innerWidth ?? 1024 } = {}) {
+  if (instrument === "keyboard") {
+    return drawKeyboard({
+      from: keys[0], to: keys[1], marks, targets: onPick ? keysIn(keys) : [], onPick: onPick && ((midi) => onPick({ midi })),
+      keyLabel: keyLabel ?? keyPlace(keys), label: label ?? "Teclado: toca una tecla",
+    });
+  }
+  const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
+  const v = frets[1] - frets[0] > WIDE_UNTIL && width() < NARROW;
+  return drawFretboard({
+    orientation: v ? "vertical" : "horizontal", tuning, frets, marks,
+    targets: onPick ? positionsIn(tuning, frets) : [], onPick, roving: true, focus: focus?.string ? focus : undefined,
+    targetLabel: where,
+    label: label ?? `Mástil ${instrument === "bass" ? "del bajo" : "de la guitarra"}, trastes ${frets[0]} a ${frets[1]}`,
+  });
+}
+
+/** Devuelve el foco al lugar tocado después de redibujar (en el teclado, por el nombre accesible de la tecla). */
+export function focusPlace(node, place, { keys = DEFAULT_KEYS, keyLabel } = {}) {
+  const name = (keyLabel ?? keyPlace(keys))(place.midi);
+  const target = place.string
+    ? node.querySelector(`[data-string="${place.string}"][data-fret="${place.fret}"]`)
+    : [...node.querySelectorAll("[role=button]")].find((k) => k.getAttribute("aria-label") === name);
+  target?.focus();
+}
 
 /**
  * @param {object} o
@@ -66,27 +111,18 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
     return out;
   }
 
+  // En «try» la tecla no dice su nombre (sería la respuesta): dice su lugar.
+  const keyLabel = trying ? keyPlace(keys) : (m) => `Tecla ${spoken(noteName(m))}, ${m - keys[0] + 1} de ${keys[1] - keys[0] + 1}`;
+
   function draw(focusAfter = false) {
-    if (isKeys) {
-      // En «try» la tecla no dice su nombre (sería la respuesta): dice su lugar.
-      const keyLabel = (m) => (trying ? `Tecla ${m - keys[0] + 1} de ${keys[1] - keys[0] + 1}` : `Tecla ${spoken(noteName(m))}, ${m - keys[0] + 1} de ${keys[1] - keys[0] + 1}`);
-      const node = drawKeyboard({
-        from: keys[0], to: keys[1], marks: marks(), targets: keysIn(keys), onPick: (midi) => tap({ midi }), keyLabel,
-        label: trying ? "Teclado: toca la nota que se pide" : "Teclado: toca una tecla para oírla",
-      });
-      stage.replaceChildren(node);
-      if (focusAfter && touched) [...node.querySelectorAll("[role=button]")].find((k) => k.getAttribute("aria-label") === keyLabel(touched.midi))?.focus();
-      return;
-    }
-    const v = frets[1] - frets[0] > WIDE_UNTIL && width() < NARROW;
-    const node = drawFretboard({
-      orientation: v ? "vertical" : "horizontal", tuning, frets, marks: marks(),
-      targets: positionsIn(tuning, frets), onPick: tap, roving: true, focus: touched ?? undefined,
-      targetLabel: where,
-      label: `Mástil ${instrument === "bass" ? "del bajo" : "de la guitarra"}, trastes ${frets[0]} a ${frets[1]}: ${trying ? "toca la nota que se pide" : "toca un traste para oírlo"}`,
+    const node = drawInstrument({
+      instrument, frets, keys, marks: marks(), onPick: tap, focus: touched, width, keyLabel,
+      label: isKeys
+        ? (trying ? "Teclado: toca la nota que se pide" : "Teclado: toca una tecla para oírla")
+        : `Mástil ${instrument === "bass" ? "del bajo" : "de la guitarra"}, trastes ${frets[0]} a ${frets[1]}: ${trying ? "toca la nota que se pide" : "toca un traste para oírlo"}`,
     });
     stage.replaceChildren(node);
-    if (focusAfter && touched) node.querySelector(`[data-string="${touched.string}"][data-fret="${touched.fret}"]`)?.focus();
+    if (focusAfter && touched) focusPlace(node, touched, { keys, keyLabel });
   }
 
   function tap(pos) {

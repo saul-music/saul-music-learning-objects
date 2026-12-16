@@ -50,6 +50,13 @@ describe("tipografía de notas", () => {
     expect(notes("A, en movimiento")).toEqual(["A"]);
     expect(notes("Las mismas notas que Am7: A C E G.")).toEqual(["Am7", "A", "C", "E", "G"]);
     expect(notes("A 4 medios tonos de la raíz es mayor. Aísla el cambio.")).toEqual([]);
+    // «A se dice La», «A está…» y «A (La)» son la nota; «A sentir», «A estas alturas» y «A esa nota», la preposición (O37).
+    expect(notes("A se dice La.")).toEqual(["A"]);
+    expect(notes("Esa es A#. A está en el lugar marcado.")).toEqual(["A#", "A"]);
+    expect(notes("A (La): 5ª cuerda, al aire.")).toEqual(["A"]);
+    expect(notes("A sentir el pulso. A estas alturas ya sabes. A esa nota se le dice raíz.")).toEqual([]);
+    // Una mayúscula con tilde detrás es parte de la palabra: «¿Cómo…?», «Básico», «Dónde», «Fíjate», «Fórmula».
+    expect(notes("¿Cómo se dice en español? Básico. Dónde está C. Fíjate en Cmaj7. Fórmula.")).toEqual(["C", "Cmaj7"]);
     expect(prettyText("con # y b")).toBe("con ♯ y ♭");
     expect(prettyText("# se dice sostenido y b se dice bemol")).toBe("♯ se dice sostenido y ♭ se dice bemol");
     expect(prettyText("Do# no es Bb ni b")).toBe("Do# no es B♭ ni b");

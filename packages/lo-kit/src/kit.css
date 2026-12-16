@@ -20,6 +20,8 @@
 .lo-label, .lo-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ac-second); margin: 0; }
 .lo-subhead { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ac-fg-muted); margin: .5rem 0 0; }
 .lo-panel { background: var(--ac-bg); border: 2px solid var(--ac-line); border-radius: 18px; padding: .9rem; overflow-x: auto; }
+/* La figura que se toca para responder (O37): sin barra de desplazamiento por los anillos de los lugares tocados. */
+.lo-panel--answer { overflow: visible; }
 .lo-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 .lo-actions--center { justify-content: center; }
 .lo-game .lo-btn { font-size: 1.05rem; padding: .65rem 1.2rem; border-radius: 12px; }
@@ -263,7 +265,10 @@
 .lo-keyboard .is-target { cursor: pointer; }
 .lo-keyboard .white.is-target:hover, .lo-keyboard .white.is-target:focus-visible { fill: var(--ac-oro-claro); outline: none; }
 .lo-keyboard .black.is-target:hover, .lo-keyboard .black.is-target:focus-visible { fill: var(--ac-oro); outline: none; }
-.lo-keyboard .is-miss { fill: var(--ac-lose); }
+/* La tecla y el círculo en rojo, y la letra clara encima, como en el mástil (antes la letra salía roja sobre rojo, O37). */
+.lo-keyboard rect.is-miss { fill: var(--ac-lose); }
+.lo-keyboard circle.key-mark.is-miss { fill: var(--ac-lose); stroke: var(--ac-lose-deep); }
+.lo-keyboard .key-mark-text.is-miss { fill: var(--ac-on-lose); }
 
 /* Animaciones ----------------------------------------------------------- */
 @keyframes lo-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

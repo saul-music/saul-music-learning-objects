@@ -9,6 +9,9 @@ lección y para los juegos. No es un juego: no trae `metadata.json` ni `mount`.
     del tramo; si no, dice qué se tocó y deja intentarlo de nuevo. «Ver la respuesta» la muestra.
   - Se escribe con notas, no con posiciones: la misma figura sirve en guitarra, bajo y teclado. `frets` es el tramo de
     trastes (por defecto 0 a 4) y `keys` el del teclado (por defecto C4 a B4).
+- `drawInstrument({ instrument, frets, keys, marks, onPick, focus, keyLabel, label })` (O37): el instrumento elegido para un
+  juego: el mástil con su tramo de trastes o el teclado. Con `onPick`, cada lugar se toca y entrega `{ midi, string?, fret? }`;
+  sin él, es solo un dibujo. `placeName(lugar)` lo nombra («5ª cuerda, traste 3») y `focusPlace` devuelve el foco tras redibujar.
 - `drawFretboard({ orientation, tuning, frets, highlight, marks, targets, onPick, roving })`: el mástil en SVG, con un tramo
   de trastes. Con `roving`, un solo lugar entra en el orden de tabulación y las flechas recorren el mástil.
 - `theory.js`: qué nota hay en cada lugar (`positionsOf`, `keysOf`, `reachable`), sin DOM ni audio.
