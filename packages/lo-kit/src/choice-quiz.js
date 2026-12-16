@@ -33,7 +33,8 @@ import { loadBest, saveResult } from "./score.js";
  * @param {object} [o.sfx]      efectos de sonido del juego
  * @param {string} [o.cover]    portada (URL)
  * @param {{title: string, go: () => void}} [o.next]  siguiente juego del recorrido
- * @param {(rng: () => number) => object} o.makeQuestion
+ * @param {(rng: () => number, at: { round: number, rounds: number }) => object} o.makeQuestion  `at` dice en qué ronda va la
+ *   partida (desde 1), para un juego que sube de dificultad por etapas (O39)
  * @param {(ctx: {sampler: object}) => object} [o.demo]
  * @param {number} [o.rounds]
  * @param {string} [o.className]
@@ -63,7 +64,7 @@ export function mountChoiceQuiz(container, { metadata, sampler, sfx, cover, next
 
   function nextQuestion() {
     run.round += 1;
-    q = makeQuestion(Math.random);
+    q = makeQuestion(Math.random, { round: run.round, rounds });
     fresh = true;
     render(null);
     centerOnPhone(screen);

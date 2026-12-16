@@ -467,3 +467,29 @@ solo como curiosidad y reconocer los dos nombres de cada tecla negra con una sol
   `lo-fretboard-notes` (0.1.2, ya sin publicar) solo cambian el nombre de su prerrequisito.
 - **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
 
+
+## O39 · Lección 4 del Básico: «Eco en el mástil» por todo el mástil y en tres preguntas (2026-12-16)
+
+Cuarto arreglo del recorrido Básico de C87. El usuario decidió de a una: todo el mástil por etapas (no solo las cuerdas 6 y 5) y
+tres tipos de pregunta mezclados.
+
+- **`lo-fretboard-notes` 0.2.0, «Eco en el mástil»** (en teclado «Eco en el teclado»; el id del paquete no cambia): diez preguntas
+  en tres etapas.
+  - **Etapas:** rondas 1 a 4 con notas naturales hasta el traste 5; 5 a 7, naturales hasta el 12; 8 a 10, con sostenidos y
+    bemoles (la mitad de las veces). En el teclado: blancas de una octava, después dos octavas y al final las negras.
+  - **Toca la nota (4 de 10):** «Toca G en la 4ª cuerda», con la cuerda destacada. La misma nota en otra cuerda es un error que lo
+    dice («Esa es G, pero en la 6ª cuerda»). En el teclado, «en la 2ª octava» desde la etapa 2.
+  - **¿Qué nota es? (3 de 10):** un traste o una tecla marcada y cuatro alternativas, cercanas a la respuesta y escritas con el
+    mismo signo que la pregunta: nunca aparecen los dos nombres de una tecla negra.
+  - **El eco (3 de 10):** una nota marcada sin nombre, para tocarla en la cuerda destacada o en la otra octava; al responder se ve
+    su nombre y su relación de octava. Tocar la marcada solo la hace sonar. En el teclado no hay eco en la etapa 1 (una octava).
+  - **La explicación** recorre la cuerda desde el aire («En la 4ª cuerda, desde D al aire: E en el 2, F en el 3 y G en el 5») o,
+    en el teclado, ubica la tecla por los grupos de negras («F# es la 1ª negra del grupo de tres»).
+  - Sale `tonal`: la teoría usa la de `instruments`.
+- **`lo-kit` 0.1.2:** el motor de preguntas le pasa a cada una su ronda (`makeQuestion(rng, { round, rounds })`), para las etapas.
+- **`instruments` 0.1.1:** el dibujo destaca una cuerda (`highlight`) o un tramo del teclado (`zone`); `tapAnswer` los recibe,
+  acepta las marcas de partida como función del estado (el «?» que se vuelve nombre) y lugares que solo suenan (`listenOnly`). La
+  figura de las diapositivas acota sus marcas a unas cuerdas (`onStrings`) o unos trastes (`atFrets`), y destaca la cuerda si es
+  una sola.
+- **Metadatos y README** del juego nuevos, con variantes de teclado y bajo (O30); el ejemplo de la intro no cambia.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).

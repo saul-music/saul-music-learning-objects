@@ -1,4 +1,7 @@
-/* OA «Eco en el mástil»: solo el mástil y su ejemplo. Lo común (intro, pregunta, efectos) está en lo-kit. */
+/* OA «Eco en el mástil»: el mástil de las preguntas, su ejemplo y las dos octavas del teclado. Lo común (intro, pregunta,
+   efectos) está en lo-kit y en instruments. */
+/* El mástil hasta el traste 12 necesita más ancho que el de las otras preguntas que se tocan (O39). */
+.lo-ins-tap.lo-fn__tap svg.lo-board--horizontal { max-width: 58rem; }
 .lo-fn__board { display: block; width: 100%; height: auto; }
 .lo-fn__board--vertical { max-width: 330px; margin: 0 auto; }
 .lo-fn__board .string { stroke: var(--ac-fg-muted); }

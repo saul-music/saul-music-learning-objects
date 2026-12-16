@@ -31,21 +31,23 @@ const keyPlace = (keys) => (m) => `Tecla ${m - keys[0] + 1} de ${keys[1] - keys[
  * @param {(place: { midi: number, string?: number, fret?: number }) => void} [o.onPick]
  * @param {{ string?: number, fret?: number }} [o.focus]  el lugar que entra primero en el orden de tabulación (mástil)
  * @param {(midi: number) => string} [o.keyLabel]  nombre accesible de cada tecla (por omisión, su lugar: «Tecla 3 de 12»)
+ * @param {number} [o.highlight]  la cuerda destacada en el mástil («toca G en la 4ª cuerda», O39)
+ * @param {[number, number]} [o.zone]  el tramo destacado del teclado (MIDI; «en la 2ª octava», O39)
  * @param {string} [o.label]  nombre accesible del instrumento
  * @param {() => number} [o.width]  ancho de la ventana (un tramo largo va vertical en celular)
  * @returns {SVGElement}
  */
-export function drawInstrument({ instrument = "guitar", frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, marks = [], onPick, focus, keyLabel, label, width = () => globalThis.innerWidth ?? 1024 } = {}) {
+export function drawInstrument({ instrument = "guitar", frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, marks = [], onPick, focus, keyLabel, label, highlight, zone, width = () => globalThis.innerWidth ?? 1024 } = {}) {
   if (instrument === "keyboard") {
     return drawKeyboard({
-      from: keys[0], to: keys[1], marks, targets: onPick ? keysIn(keys) : [], onPick: onPick && ((midi) => onPick({ midi })),
+      from: keys[0], to: keys[1], marks, zone, targets: onPick ? keysIn(keys) : [], onPick: onPick && ((midi) => onPick({ midi })),
       keyLabel: keyLabel ?? keyPlace(keys), label: label ?? "Teclado: toca una tecla",
     });
   }
   const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
   const v = frets[1] - frets[0] > WIDE_UNTIL && width() < NARROW;
   return drawFretboard({
-    orientation: v ? "vertical" : "horizontal", tuning, frets, marks,
+    orientation: v ? "vertical" : "horizontal", tuning, frets, marks, highlight,
     targets: onPick ? positionsIn(tuning, frets) : [], onPick, roving: true, focus: focus?.string ? focus : undefined,
     targetLabel: where,
     label: label ?? `Mástil ${instrument === "bass" ? "del bajo" : "de la guitarra"}, trastes ${frets[0]} a ${frets[1]}`,
@@ -70,14 +72,19 @@ export function focusPlace(node, place, { keys = DEFAULT_KEYS, keyLabel } = {}) 
  * @param {string[]} [o.given]  notas de partida, marcadas desde el principio (try)
  * @param {string} [o.prompt]  la consigna (try); por omisión, «Busca C (se dice Do).»
  * @param {[number, number]} [o.frets]  tramo de trastes en guitarra y bajo
+ * @param {number[]} [o.onStrings]  en guitarra y bajo, las marcas (`notes`, `given`) solo en estas cuerdas: «la 6ª cuerda» (O39);
+ *   si es una sola, además se destaca
+ * @param {number[]} [o.atFrets]  en guitarra y bajo, las marcas solo en estos trastes: «las cuerdas al aire» es `[0]` (O39)
  * @param {[number, number]} [o.keys]  tramo del teclado (MIDI; tecla blanca en los extremos)
  * @param {(midi: number) => void} [o.play]  hace sonar una nota con el instrumento
  * @param {() => number} [o.width]  ancho de la ventana (para elegir la orientación del mástil)
  * @returns {HTMLElement}
  */
-export function instrumentFigure({ instrument = "guitar", mode = "explore", notes = [], ask, given = [], prompt, frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, play = () => {}, width = () => globalThis.innerWidth ?? 1024 } = {}) {
+export function instrumentFigure({ instrument = "guitar", mode = "explore", notes = [], ask, given = [], prompt, frets = DEFAULT_FRETS, onStrings, atFrets, keys = DEFAULT_KEYS, play = () => {}, width = () => globalThis.innerWidth ?? 1024 } = {}) {
   const isKeys = instrument === "keyboard";
   const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
+  // Las marcas pedidas, acotadas a unas cuerdas o unos trastes (la respuesta de «try» sigue marcándose en todo el tramo).
+  const kept = (p) => (!onStrings || onStrings.includes(p.string)) && (!atFrets || atFrets.includes(p.fret));
   const trying = mode === "try";
   const noteName = spellingOf(trying ? [ask, ...given] : notes);
   // Con consigna propia, el error la repite en vez de nombrar la nota pedida.
@@ -109,8 +116,8 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
       return [...out.values()];
     }
     const out = [];
-    if (!trying) for (const p of positionsOf(notes, tuning, frets)) out.push({ kind: same(p, touched) ? "touch" : "note", string: p.string, fret: p.fret, label: pretty(noteName(p.midi)) });
-    if (trying) for (const p of positionsOf(given, tuning, frets)) out.push({ kind: "source", string: p.string, fret: p.fret, label: pretty(noteName(p.midi)) });
+    if (!trying) for (const p of positionsOf(notes, tuning, frets).filter(kept)) out.push({ kind: same(p, touched) ? "touch" : "note", string: p.string, fret: p.fret, label: pretty(noteName(p.midi)) });
+    if (trying) for (const p of positionsOf(given, tuning, frets).filter(kept)) out.push({ kind: "source", string: p.string, fret: p.fret, label: pretty(noteName(p.midi)) });
     if (trying && solved) for (const p of positionsOf([ask], tuning, frets)) out.push({ kind: "answer", string: p.string, fret: p.fret, label: pretty(ask) });
     if (touched && !out.some((m) => same(m, touched))) {
       out.push({ kind: trying && !solved && missed ? "miss" : "touch", string: touched.string, fret: touched.fret, label: pretty(noteName(touched.midi)) });
@@ -124,6 +131,8 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
   function draw(focusAfter = false) {
     const node = drawInstrument({
       instrument, frets, keys, marks: marks(), onPick: tap, focus: touched, width, keyLabel,
+      // Una sola cuerda pedida («la 6ª cuerda») se destaca como en el juego.
+      highlight: onStrings?.length === 1 ? onStrings[0] : undefined,
       label: isKeys
         ? (trying ? "Teclado: toca la nota que se pide" : "Teclado: toca una tecla para oírla")
         : `Mástil ${instrument === "bass" ? "del bajo" : "de la guitarra"}, trastes ${frets[0]} a ${frets[1]}: ${trying ? "toca la nota que se pide" : "toca un traste para oírlo"}`,

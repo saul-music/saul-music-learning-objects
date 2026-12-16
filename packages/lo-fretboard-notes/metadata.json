@@ -1,10 +1,10 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-fretboard-notes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Eco en el mástil",
-    "description": "La misma nota vive en varias cuerdas. Ves una en el mástil y la buscas en otra cuerda.",
+    "description": "Las notas de todo el mástil, por etapas: tocas una nota por su nombre, dices qué nota hay en un traste y buscas el eco de una nota en otra cuerda.",
     "language": "es",
     "keywords": [
       "guitarra",
@@ -14,7 +14,7 @@
       "unísono",
       "clave americana"
     ],
-    "subtitle": "La misma nota en otra cuerda"
+    "subtitle": "Las notas de todo el mástil"
   },
   "educational": {
     "learningResourceType": [
@@ -43,16 +43,15 @@
     }
   ],
   "pedagogy": {
-    "objective": "Ubicar en cualquier cuerda la misma nota que ves en otra, entre los trastes 0 y 12, y reconocer si suena igual o una octava más aguda o más grave.",
+    "objective": "Saber qué nota hay en cada traste de la guitarra, del 0 al 12: tocar una nota por su nombre en una cuerda, nombrar la nota de un traste y encontrar la misma nota en otra cuerda.",
     "content": [
       {
-        "title": "Clave americana",
-        "figure": "notes",
-        "text": "Las notas se escriben con letras, como en todo el mundo. En español puedes decirlas con su nombre latino."
+        "title": "Las cuerdas al aire",
+        "text": "De la más grave (6ª) a la más aguda (1ª), las cuerdas de la guitarra suenan E A D G B E. Desde ahí se cuenta cada nota."
       },
       {
         "title": "Medio tono por traste",
-        "text": "Cada traste sube medio tono. Entre dos letras vecinas hay una nota con sostenido (C, C#, D…), salvo entre E y F y entre B y C. En el traste 12 vuelve la nota de la cuerda al aire, una octava más aguda."
+        "text": "Cada traste sube medio tono. Entre dos letras vecinas hay un traste con sostenido o bemol (C, C#, D…), salvo entre E y F y entre B y C. En el traste 12 vuelve la nota de la cuerda al aire, una octava más aguda."
       },
       {
         "title": "La regla del traste 5",
@@ -60,11 +59,15 @@
       },
       {
         "title": "Una nota, muchos lugares",
-        "text": "La misma nota aparece en varias cuerdas: a veces con el mismo sonido exacto (unísono), a veces una o más octavas arriba o abajo."
+        "text": "La misma nota aparece en varias cuerdas: a veces con el mismo sonido exacto (unísono), a veces una o más octavas arriba o abajo. Dos cuerdas más arriba y dos trastes más allá está su octava."
+      },
+      {
+        "title": "Por etapas",
+        "text": "El juego parte con las notas naturales hasta el traste 5, sigue hasta el traste 12 y termina con sostenidos y bemoles."
       }
     ],
-    "activity": "Diez preguntas: se marca una nota en el mástil y se pide tocarla en otra cuerda.",
-    "evaluation": "Retroalimentación inmediata con la posición correcta, el sonido de ambas notas y su relación de octava; al final, el puntaje y un repaso de los errores.",
+    "activity": "Diez preguntas en tres etapas, mezclando tres tipos: tocar una nota por su nombre en una cuerda, decir qué nota hay en un traste marcado (cuatro alternativas) y tocar en otra cuerda la nota marcada sin nombre (el eco).",
+    "evaluation": "Retroalimentación inmediata con el camino por la cuerda desde el aire, el sonido de la nota y, en el eco, su relación de octava; al final, el puntaje y un repaso de los errores.",
     "example": {
       "from": {
         "string": 6,
@@ -81,8 +84,8 @@
     "keyboard": {
       "general": {
         "title": "Eco en el teclado",
-        "subtitle": "La misma nota en otra octava",
-        "description": "La misma nota se repite en cada octava del teclado. Ves una tecla y buscas su eco en la otra octava.",
+        "subtitle": "Las notas de todo el teclado",
+        "description": "Las notas del teclado, por etapas: tocas una nota por su nombre, dices qué nota es una tecla marcada y buscas su eco en la otra octava.",
         "keywords": [
           "teclado",
           "piano",
@@ -95,28 +98,27 @@
         "instrument": "keyboard"
       },
       "pedagogy": {
-        "objective": "Ubicar en el teclado la misma nota que ves en otra octava y reconocer que suena una octava más aguda o más grave.",
+        "objective": "Saber qué nota es cada tecla, blanca o negra, por los grupos de teclas negras: tocar una nota por su nombre, nombrar una tecla marcada y encontrar la misma nota en la otra octava.",
         "content": [
-          {
-            "title": "Clave americana",
-            "figure": "notes",
-            "text": "Las notas se escriben con letras, como en todo el mundo. En español puedes decirlas con su nombre latino."
-          },
-          {
-            "title": "Medio tono por tecla",
-            "text": "Cada tecla, blanca o negra, sube medio tono. Entre dos letras vecinas hay una tecla negra con sostenido (C, C#, D…), salvo entre E y F y entre B y C, que no tienen negra entre medio."
-          },
           {
             "title": "Grupos de dos y de tres",
             "text": "Las teclas negras van en grupos de dos y de tres. C está justo a la izquierda del grupo de dos; F, a la izquierda del grupo de tres."
           },
           {
+            "title": "Medio tono por tecla",
+            "text": "Cada tecla, blanca o negra, sube medio tono. Cada negra tiene dos nombres: C# o Db, D# o Eb, F# o Gb, G# o Ab, A# o Bb."
+          },
+          {
             "title": "Doce teclas, una octava",
             "text": "Cada doce teclas vuelve la misma nota, una octava más aguda: el dibujo de blancas y negras se repite igual."
+          },
+          {
+            "title": "Por etapas",
+            "text": "El juego parte con las teclas blancas de una octava, sigue con dos octavas y termina con las teclas negras."
           }
         ],
-        "activity": "Diez preguntas: se marca una tecla en una octava y se pide tocar la misma nota en la otra.",
-        "evaluation": "Retroalimentación inmediata con la tecla correcta, el sonido de ambas notas y su relación de octava; al final, el puntaje y un repaso de los errores.",
+        "activity": "Diez preguntas en tres etapas, mezclando tres tipos: tocar una nota por su nombre, decir qué nota es una tecla marcada (cuatro alternativas) y tocar en la otra octava la tecla marcada sin nombre (el eco).",
+        "evaluation": "Retroalimentación inmediata con dónde está la nota según los grupos de teclas negras y su sonido; al final, el puntaje y un repaso de los errores.",
         "example": {
           "from": {
             "midi": 57
@@ -130,7 +132,7 @@
     },
     "bass": {
       "general": {
-        "description": "La misma nota vive en varias cuerdas del bajo. Ves una en el mástil y la buscas en otra cuerda.",
+        "description": "Las notas de todo el mástil del bajo, por etapas: tocas una nota por su nombre, dices qué nota hay en un traste y buscas el eco de una nota en otra cuerda.",
         "keywords": [
           "bajo",
           "mástil",
@@ -138,22 +140,22 @@
           "octavas",
           "unísono",
           "clave americana"
-        ]
+        ],
+        "subtitle": "Las notas de todo el mástil"
       },
       "educational": {
         "instrument": "bass"
       },
       "pedagogy": {
-        "objective": "Ubicar en cualquier cuerda del bajo la misma nota que ves en otra, entre los trastes 0 y 12, y reconocer si suena igual o una octava más aguda o más grave.",
+        "objective": "Saber qué nota hay en cada traste del bajo, del 0 al 12: tocar una nota por su nombre en una cuerda, nombrar la nota de un traste y encontrar la misma nota en otra cuerda.",
         "content": [
           {
-            "title": "Clave americana",
-            "figure": "notes",
-            "text": "Las notas se escriben con letras, como en todo el mundo. En español puedes decirlas con su nombre latino."
+            "title": "Las cuerdas al aire",
+            "text": "De la más grave (4ª) a la más aguda (1ª), las cuerdas del bajo suenan E A D G. Desde ahí se cuenta cada nota."
           },
           {
             "title": "Medio tono por traste",
-            "text": "Cada traste sube medio tono. Entre dos letras vecinas hay una nota con sostenido (C, C#, D…), salvo entre E y F y entre B y C. En el traste 12 vuelve la nota de la cuerda al aire, una octava más aguda."
+            "text": "Cada traste sube medio tono. Entre dos letras vecinas hay un traste con sostenido o bemol (C, C#, D…), salvo entre E y F y entre B y C. En el traste 12 vuelve la nota de la cuerda al aire, una octava más aguda."
           },
           {
             "title": "La regla del traste 5",
@@ -161,10 +163,14 @@
           },
           {
             "title": "Una nota, muchos lugares",
-            "text": "La misma nota aparece en varias cuerdas: a veces con el mismo sonido exacto (unísono), a veces una o más octavas arriba o abajo."
+            "text": "La misma nota aparece en varias cuerdas: a veces con el mismo sonido exacto (unísono), a veces una o más octavas arriba o abajo. Dos cuerdas más arriba y dos trastes más allá está su octava."
+          },
+          {
+            "title": "Por etapas",
+            "text": "El juego parte con las notas naturales hasta el traste 5, sigue hasta el traste 12 y termina con sostenidos y bemoles."
           }
         ],
-        "activity": "Diez preguntas: se marca una nota en el mástil del bajo y se pide tocarla en otra cuerda.",
+        "activity": "Diez preguntas en tres etapas, mezclando tres tipos: tocar una nota por su nombre en una cuerda, decir qué nota hay en un traste marcado (cuatro alternativas) y tocar en otra cuerda la nota marcada sin nombre (el eco).",
         "example": {
           "from": {
             "string": 4,

@@ -1,20 +1,17 @@
-// OA «La misma nota en otra cuerda»: contenido, actividad y evaluación.
+// OA «Eco en el mástil» (O39): las notas de todo el mástil (o del teclado), por etapas, en tres preguntas: «toca G en la 4ª
+// cuerda», «¿qué nota es?» y el eco (la nota marcada, sin nombre, en otra cuerda u otra octava).
 // Uso: mount(elemento, { sampler, sfx, metadata, cover, next, instrument }) → devuelve una función para desmontar.
-// Con el instrumento (O30): guitarra (6 cuerdas, por defecto), bajo (4 cuerdas) o teclado (la misma nota en la otra octava).
-import {
-  BASS_TUNING, celebrate, countdown, createRun, createShell, drawKeyboard, el, feedback, forInstrument, hud, instrumentId,
-  loadBest, noteLabel, pretty, questionCard, renderIntro, renderResults, saveResult, svg,
-} from "@saul-music/lo-kit";
-import { drawFretboard, geometry, MAX_FRET, ordinal, stringCount } from "@saul-music/instruments";
-import { isCorrect, KEYS, makeQuestion, midiAt, noteName, octaveRelation, octaveZone, OPEN_STRINGS, spokenName } from "./theory.js";
+import { drawFretboard, drawInstrument, geometry, IN_YOUR, isNote, noteName, ordinal, placeName, placeSuffix, stringCount, tapAnswer } from "@saul-music/instruments";
+import { drawKeyboard, el, forInstrument, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
+import { KEYS, makeQuestion, octaveRelation, octaveZone, OPEN_STRINGS, TUNINGS } from "./theory.js";
 
 export * from "./theory.js";
 
-const ROUNDS = 10;
+const midiAt = (string, fret, tuning = OPEN_STRINGS) => tuning[string] + fret;
+const exampleName = (midi) => noteName(midi);
 
-// El mástil lo dibuja la librería de instrumentos (O35); este juego le pone sus clases, así su estilo no cambia.
-// Pantallas angostas: el mástil va vertical para que quepan los 12 trastes sin desplazar.
-const VERTICAL_BELOW = 600; // px de ancho del contenedor
+// El ejemplo de la intro dibuja el mástil completo con sus clases (O35); en pantallas angostas va vertical.
+const VERTICAL_BELOW = 600; // px de ancho
 
 /** El mástil completo (trastes 0 a 12); `targets` son los trastes que se pueden tocar en la cuerda destacada. */
 function drawBoard({ orientation, tuning = OPEN_STRINGS, highlight, marks = [], targets = [], onPick }) {
@@ -32,9 +29,9 @@ function drawBoard({ orientation, tuning = OPEN_STRINGS, highlight, marks = [], 
 function buildKeyDemo(example, play) {
   const [a, b] = [example.from.midi, example.to.midi];
   const node = drawKeyboard({
-    from: KEYS.from, to: KEYS.to, zone: [b - (b % 12), b - (b % 12) + 11],
-    marks: [{ midi: a, kind: "source", label: noteName(a) }, { midi: b, kind: "answer", label: noteName(b) }],
-    label: `Teclado con ${noteName(a)} en las dos octavas`,
+    from: KEYS[2][0], to: KEYS[2][1], zone: [b - (b % 12), b - (b % 12) + 11],
+    marks: [{ midi: a, kind: "source", label: exampleName(a) }, { midi: b, kind: "answer", label: exampleName(b) }],
+    label: `Teclado con ${exampleName(a)} en las dos octavas`,
   });
   node.classList.add("lo-fn__keys");
   return { node, caption: example.caption, onReplay: () => { play(a); play(b, 0.9); } };
@@ -48,8 +45,8 @@ function buildDemo(example, orientation, play, tuning = OPEN_STRINGS) {
     tuning,
     highlight: example.to.string,
     marks: [
-      { kind: "source", string: example.from.string, fret: example.from.fret, label: noteName(exMidi) },
-      { kind: "answer", string: example.to.string, fret: example.to.fret, label: noteName(exMidi) },
+      { kind: "source", string: example.from.string, fret: example.from.fret, label: exampleName(exMidi) },
+      { kind: "answer", string: example.to.string, fret: example.to.fret, label: exampleName(exMidi) },
     ],
   });
   // Recorte a los trastes 0 a 8: el ejemplo no necesita más y así se lee en celular.
@@ -80,209 +77,156 @@ function buildDemo(example, orientation, play, tuning = OPEN_STRINGS) {
   return { node, caption: example.caption, onReplay };
 }
 
-export function mount(container, { sampler, sfx, metadata: meta, cover, next, instrument }) {
-  const inst = instrumentId(instrument);
+// En el mástil la marca lleva ♯ y ♭ reales; el teclado ya los pone solo.
+const named = (instrument, name) => (instrument === "keyboard" ? name : pretty(name));
+const range = ([from, to]) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
+/**
+ * El teclado de dos octavas, una sobre la otra cuando no caben lado a lado (así cada tecla se toca con el dedo). `target` es
+ * la octava destacada; con `onPick`, las teclas se tocan.
+ */
+function octaves({ keys, marks, target, onPick, label }) {
+  return el("div", { class: "lo-fn__octaves", role: "group", "aria-label": label }, [1, 2].map((n) => {
+    const zone = octaveZone(n, keys);
+    const node = drawKeyboard({
+      from: zone[0], to: zone[1], zone: n === target ? zone : undefined,
+      marks: marks.filter((m) => m.midi >= zone[0] && m.midi <= zone[1]),
+      targets: onPick ? range(zone) : [], onPick: onPick && ((midi) => onPick({ midi })),
+      keyLabel: (m) => `Tecla ${m - zone[0] + 1} de 12, ${ordinal(n)} octava`, label: `${ordinal(n)} octava`,
+    });
+    return el("figure", { class: `lo-fn__octave${n === target ? " is-target" : ""}` }, node, el("figcaption", {}, `${ordinal(n)} octava`));
+  }));
+}
+
+/** El instrumento de la etapa, sin tocar (para «¿qué nota es?»). */
+function board(t, marks, label) {
+  if (t.instrument === "keyboard") return t.stage > 1 ? octaves({ keys: t.keys, marks, label }) : drawInstrument({ instrument: "keyboard", keys: t.keys, marks, label });
+  return el("div", { class: "lo-ins-tap lo-fn__tap" }, drawInstrument({ instrument: t.instrument, frets: t.frets, marks, label }));
+}
+
+/** Las dos octavas listas para responder: lo mismo que `tapAnswer`, con una octava sobre la otra. */
+function octavesAnswer({ keys, target, isRight, answers, answerLabel, given, play, say, label, listenOnly }) {
+  let touched = null;
+  return ({ answer, answered }) => {
+    const marks = new Map(given(answered).map((m) => [m.midi, m]));
+    if (answered) {
+      for (const p of answers) marks.set(p.midi, { ...p, kind: "answer", label: answerLabel });
+      if (touched && !isRight(touched)) marks.set(touched.midi, { ...touched, kind: "miss", label: noteName(touched.midi) });
+    }
+    return octaves({
+      keys, target, label, marks: [...marks.values()],
+      onPick: answered ? undefined : (place) => {
+        play?.(place.midi);
+        if (listenOnly?.(place)) return;
+        touched = place;
+        const ok = isRight(place);
+        answer(ok, { text: say(ok, place) });
+      },
+    });
+  };
+}
+
+/** Responder tocando: el mástil (o el teclado de una octava) con `tapAnswer`, o las dos octavas. */
+function answerOn(t, o) {
+  if (t.instrument === "keyboard" && t.stage > 1) return octavesAnswer({ ...o, keys: t.keys, target: t.octave });
+  return tapAnswer({ ...o, instrument: t.instrument, frets: t.frets, keys: t.keys, highlight: t.string, boardClass: "lo-ins-tap lo-fn__tap" });
+}
+
+/** Dónde se pide: «en la 4ª cuerda», «en la 2ª octava» o, en el teclado de una octava, nada. */
+const whereAsked = (t) => (t.string ? ` en la ${ordinal(t.string)} cuerda` : t.octave ? ` en la ${ordinal(t.octave)} octava` : "");
+
+/** El mismo nombre en otro lugar que el pedido: «Esa es G, pero en la 6ª cuerda». */
+function wrongPlace(t, place) {
+  if (!isNote(t.name, place.midi)) return null;
+  if (t.string) return `Esa es ${t.name}, pero en la ${ordinal(place.string)} cuerda.`;
+  return `Esa es ${t.name}, pero en la otra octava.`;
+}
+
+/** «Toca G en la 4ª cuerda»: por su nombre, sin marca; vale cualquier lugar de la cuerda (o la octava) pedida. */
+function tapQuiz(t, sampler) {
+  const keys = t.instrument === "keyboard";
+  return {
+    eyebrow: IN_YOUR[t.instrument],
+    big: t.name,
+    bigKind: "note",
+    ask: `Tócala${whereAsked(t) || (keys ? " en el teclado" : "")}`,
+    explain: t.explain,
+    recap: `${t.name}${whereAsked(t)}: ${t.explain}`,
+    replay: { label: `▶ Oír ${t.name}`, play: (s) => s?.play(t.answers[0].midi) },
+    answerOn: answerOn(t, {
+      given: () => [],
+      isRight: (place) => isNote(t.name, place.midi) && (t.string ? place.string === t.string : t.answers.some((p) => p.midi === place.midi)),
+      answers: t.answers, answerLabel: named(t.instrument, t.name),
+      play: (midi) => sampler?.play(midi),
+      label: `${IN_YOUR[t.instrument]}: toca ${t.name}${whereAsked(t)}`,
+      say: (ok, place) => (ok ? `¡Eso es! ${t.explain}` : `${wrongPlace(t, place) ?? `Esa es ${noteName(place.midi)}${placeSuffix(place)}.`} ${t.explain}`),
+    }),
+  };
+}
+
+/** «¿Qué nota es?»: un lugar marcado y cuatro nombres. */
+function nameQuiz(t) {
+  const keys = t.instrument === "keyboard";
+  const mark = (answered) => [{ ...t.place, kind: answered ? "answer" : "source", label: answered ? named(t.instrument, t.name) : "?" }];
+  return {
+    choices: t.choices,
+    correct: t.correct,
+    choiceKind: "note",
+    eyebrow: IN_YOUR[t.instrument],
+    big: keys ? null : placeName(t.place),
+    ask: keys ? "¿Qué nota es la tecla marcada?" : "¿Qué nota es?",
+    explain: t.explain,
+    recap: `${keys ? "La tecla marcada" : placeName(t.place)} es ${t.name}: ${t.explain}`,
+    visual: (answered) => board(t, mark(answered), `${IN_YOUR[t.instrument]}: ${keys ? "una tecla marcada" : placeName(t.place)}`),
+    onAnswer: (s) => s?.play(t.place.midi),
+    extras: [{ label: `▶ Oír ${t.name}`, play: (s) => s?.play(t.place.midi) }],
+  };
+}
+
+/** El eco: una nota marcada sin nombre; se toca la misma en la cuerda (u octava) destacada. */
+function echoQuiz(t, sampler) {
+  const src = (s) => s?.play(t.place.midi);
+  return {
+    eyebrow: "El eco",
+    ask: `Toca la nota marcada${whereAsked(t)}`,
+    explain: t.explain,
+    recap: t.explain,
+    onShow: src,
+    replay: { label: "▶ Oír la marcada", play: src },
+    answerOn: answerOn(t, {
+      given: (answered) => [{ ...t.place, kind: "source", label: answered ? named(t.instrument, t.name) : "?" }],
+      listenOnly: (place) => (t.place.string ? place.string === t.place.string && place.fret === t.place.fret : place.midi === t.place.midi),
+      isRight: (place) => isNote(t.name, place.midi) && (t.string ? place.string === t.string : t.answers.some((p) => p.midi === place.midi)),
+      answers: t.answers, answerLabel: named(t.instrument, t.name),
+      play: (midi) => sampler?.play(midi),
+      label: `${IN_YOUR[t.instrument]}: toca la nota marcada${whereAsked(t)}`,
+      say: (ok, place) => (ok
+        ? `¡Eso es ${t.name}! ${capital(octaveRelation(t.place.midi, place.midi))}.`
+        : `${wrongPlace(t, place) ?? `Esa es ${noteName(place.midi)}${placeSuffix(place)}.`} ${t.explain}`),
+    }),
+  };
+}
+
+export function mount(container, { sampler, sfx, metadata: meta, cover, next, instrument = "guitar" }) {
+  const inst = IN_YOUR[instrument] ? instrument : "guitar";
   const metadata = forInstrument(meta, inst);
-  const keys = inst === "keyboard";
-  const tuning = inst === "bass" ? BASS_TUNING : OPEN_STRINGS;
-  const run = createRun(ROUNDS);
+  const tuning = TUNINGS[inst] ?? OPEN_STRINGS;
   const play = (midi, delay = 0) => sampler?.play(midi, { delay });
-  const { root, screen } = createShell(container, "lo-quiz lo-fn", sampler);
-  let q = null;
-  let fresh = false;
-  let playing = false;
-
-  // El teclado no cambia de orientación: dos octavas caben a lo ancho.
-  const orientation = () => (keys ? "horizontal" : screen.clientWidth < VERTICAL_BELOW ? "vertical" : "horizontal");
-  let shown = null; // orientación dibujada en la pregunta actual (null fuera de una pregunta)
-  let lastResult;
-  // Se espera a que el tamaño se asiente: un cambio pasajero no debe redibujar (y cortar la animación).
-  let resizeTimer;
-  const onResize = () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (shown && shown !== orientation()) render(lastResult); }, 150);
-  };
-  addEventListener("resize", onResize);
-
-  function intro() {
-    shown = null;
-    playing = false;
-    renderIntro(screen, {
-      metadata, rounds: ROUNDS, cover, best: loadBest(metadata.id),
-      demo: keys ? buildKeyDemo(metadata.pedagogy.example, play) : buildDemo(metadata.pedagogy.example, orientation(), play, tuning), onStart: start,
-      hint: `${keys ? "Toca la tecla en el teclado" : "Toca el traste en el mástil"}. Acierta rápido para sumar bono y encadena aciertos para el combo.`,
-    });
-  }
-
-  async function start() {
-    sfx?.unlock();
-    sampler?.preload();
-    run.reset();
-    screen.replaceChildren();
-    await countdown(root, sfx);
-    playing = true;
-    nextQuestion();
-  }
-
-  function nextQuestion() {
-    run.round += 1;
-    q = makeQuestion(Math.random, { maxFret: MAX_FRET, instrument: inst });
-    fresh = true;
-    render(null);
-    run.startQuestion();
-    play(q.midi);
-  }
-
-  function pickKey(midi) {
-    if (!playing || q.answered) return;
-    q.answered = true;
-    const ok = isCorrect(q, midi);
-    const answer = q.answers[0];
-    const result = run.record(ok, `${noteName(q.midi)} (${ordinal(q.source)} octava) → en la ${ordinal(q.target)} octava. Elegiste ${noteName(midi)}.`);
-    play(q.midi);
-    play(answer, 0.8);
-    render({ ...result, picked: midi, answer }, true);
-  }
-
-  function pick(fret) {
-    if (!playing || q.answered) return;
-    if (keys) return pickKey(fret);
-    q.answered = true;
-    const ok = isCorrect(q, fret);
-    const answerFret = ok ? fret : q.answers[0];
-    const result = run.record(ok, `${noteName(q.midi)} (${ordinal(q.source)} cuerda, traste ${q.fret}) → en la ${ordinal(q.target)} cuerda: traste ${q.answers.join(" o ")}. Elegiste el ${fret}.`);
-    play(q.midi);
-    play(midiAt(q.target, answerFret, tuning), 0.8);
-    render({ ...result, picked: fret, answerFret }, true);
-  }
-
-  /** La pregunta en el teclado: la tecla mostrada y la octava donde buscarla. */
-  function renderKeys(result, justAnswered, entering) {
-    const name = noteName(q.midi);
-    const label = pretty(name);
-    const marks = [{ midi: q.midi, kind: "source", label }];
-    let text = "";
-    if (result) {
-      marks.push({ midi: result.answer, kind: "answer", label });
-      if (!result.ok) marks.push({ midi: result.picked, kind: "miss", label: "✕" });
-      const rel = octaveRelation(q.midi, result.answer);
-      text = result.ok ? `Es ${rel}: la misma tecla, doce teclas más ${result.answer > q.midi ? "arriba" : "abajo"}.` : `Esa tecla es ${noteName(result.picked)}. ${name} está doce teclas más ${result.answer > q.midi ? "arriba" : "abajo"}: ${rel}.`;
-    }
-    // Una octava por teclado: lado a lado en pantallas anchas y una sobre otra en el celular, para que cada tecla tenga
-    // tamaño de dedo (las dos octavas en una fila dejaban teclas de 20 px).
-    const board = el("div", { class: "lo-fn__octaves" }, [1, 2].map((n) => {
-      const [from, to] = octaveZone(n);
-      const here = n === q.target;
-      const keys = drawKeyboard({
-        from, to, marks: marks.filter((x) => x.midi >= from && x.midi <= to), zone: here ? q.zone : undefined,
-        targets: here && !result ? Array.from({ length: 12 }, (_, i) => from + i) : [],
-        onPick: pick,
-        keyLabel: (m) => `Tecla ${noteName(m)} de la ${ordinal(n)} octava`,
-        label: `${ordinal(n)} octava${here ? ": aquí se busca" : ""}`,
-      });
-      keys.classList.add("lo-fn__keys");
-      return el("figure", { class: `lo-fn__octave${here ? " is-target" : ""}` }, keys, el("figcaption", {}, `${ordinal(n)} octava`));
-    }));
-    const wrap = el("div", { class: `lo-panel lo-fn__board-wrap${entering ? " is-entering" : ""}` }, board);
-    const stage = el("div", { class: "lo-stage" }, wrap);
-    screen.replaceChildren(
-      hud(run, { sfx, answered: Boolean(result), gained: justAnswered ? result?.gained ?? 0 : 0 }),
-      questionCard({
-        eyebrow: "Esta nota es",
-        big: noteLabel(name),
-        spoken: spokenName(q.midi),
-        sub: `${ordinal(q.source)} octava`,
-        ask: ["¿Dónde está en la ", el("strong", {}, `${ordinal(q.target)} octava`), "?"],
-        entering,
-      }),
-      stage,
-      feedback(text, result ? result.ok : null),
-      el("div", { class: "lo-actions" },
-        el("button", { class: "lo-btn lo-btn--ghost lo-listen", onclick: () => play(q.midi) }, "▶ Escuchar la nota"),
-        result ? el("button", { class: "lo-btn lo-btn--game lo-btn--next", onclick: advance }, run.last ? "Ver resultado" : "Siguiente", el("kbd", {}, "Enter")) : ""),
-    );
-    if (result && justAnswered) {
-      const anchor = stage.querySelector(result.ok ? ".key-mark.is-answer" : ".key-mark.is-miss");
-      celebrate({ host: root, stage, result, anchor, shake: wrap, sfx });
-    }
-  }
-
-  function render(result, justAnswered = false) {
-    lastResult = result;
-    shown = orientation();
-    const entering = fresh;
-    fresh = false;
-    if (keys) return renderKeys(result, justAnswered, entering);
-    const name = noteName(q.midi);
-    const label = pretty(name);
-    const marks = [{ kind: "source", string: q.source, fret: q.fret, label }];
-    let text = "";
-    if (result) {
-      for (const f of q.answers) marks.push({ kind: "answer", string: q.target, fret: f, label });
-      if (!result.ok) marks.push({ kind: "miss", string: q.target, fret: result.picked, label: "✕" });
-      const rel = octaveRelation(q.midi, midiAt(q.target, result.answerFret, tuning));
-      const where = q.answers.map((f) => `traste ${f}`).join(" y ");
-      text = result.ok
-        ? `Es ${rel}.`
-        : `En el traste ${result.picked} suena ${noteName(midiAt(q.target, result.picked, tuning))}. ${name} está en el ${where}: ${rel}.`;
-    }
-    const board = drawBoard({
-      orientation: shown,
-      tuning,
-      highlight: q.target,
-      marks,
-      targets: result ? [] : Array.from({ length: MAX_FRET + 1 }, (_, f) => f),
-      onPick: pick,
-    });
-    const wrap = el("div", { class: `lo-panel lo-fn__board-wrap${entering ? " is-entering" : ""}` }, board);
-    const stage = el("div", { class: "lo-stage" }, wrap);
-    screen.replaceChildren(
-      hud(run, { sfx, answered: Boolean(result), gained: justAnswered ? result?.gained ?? 0 : 0 }),
-      questionCard({
-        eyebrow: "Esta nota es",
-        big: noteLabel(name),
-        spoken: spokenName(q.midi),
-        sub: `${ordinal(q.source)} cuerda · traste ${q.fret}`,
-        ask: ["¿Dónde está en la ", el("strong", {}, `${ordinal(q.target)} cuerda`), "?"],
-        entering,
-      }),
-      stage,
-      feedback(text, result ? result.ok : null),
-      el("div", { class: "lo-actions" },
-        el("button", { class: "lo-btn lo-btn--ghost lo-listen", onclick: () => play(q.midi) }, "▶ Escuchar la nota"),
-        result ? el("button", { class: "lo-btn lo-btn--game lo-btn--next", onclick: advance }, run.last ? "Ver resultado" : "Siguiente", el("kbd", {}, "Enter")) : ""),
-    );
-    if (result && justAnswered) {
-      const anchor = stage.querySelector(result.ok ? ".mark--answer .dot" : ".mark--miss .dot");
-      celebrate({ host: root, stage, result, anchor, shake: wrap, sfx });
-    }
-  }
-
-  function advance() {
-    if (!playing || !q?.answered) return;
-    if (run.last) summary();
-    else nextQuestion();
-  }
-
-  function summary() {
-    shown = null;
-    playing = false;
-    renderResults(screen, run, { sfx, next, save: (r) => saveResult(metadata.id, r), onRestart: start, onBack: intro });
-  }
-
-  function onKey(e) {
-    if (e.key === "Enter" && playing && q?.answered && !(e.target instanceof HTMLButtonElement)) {
-      e.preventDefault();
-      advance();
-    }
-  }
-  addEventListener("keydown", onKey);
-
-  intro();
-  return () => {
-    removeEventListener("resize", onResize);
-    removeEventListener("keydown", onKey);
-    clearTimeout(resizeTimer);
-    container.replaceChildren();
-  };
+  // El ejemplo de la intro: el mástil vertical en pantallas angostas, para que quepan los trastes.
+  const orientation = () => ((container.clientWidth || globalThis.innerWidth || 1024) < VERTICAL_BELOW ? "vertical" : "horizontal");
+  return mountChoiceQuiz(container, {
+    metadata,
+    sampler,
+    sfx,
+    cover,
+    next,
+    className: "lo-fn",
+    makeQuestion: (rng, at) => {
+      const t = makeQuestion(rng, inst, at);
+      if (t.type === "tap") return tapQuiz(t, sampler);
+      return t.type === "name" ? nameQuiz(t) : echoQuiz(t, sampler);
+    },
+    demo: () => (inst === "keyboard" ? buildKeyDemo(metadata.pedagogy.example, play) : buildDemo(metadata.pedagogy.example, orientation(), play, tuning)),
+  });
 }
