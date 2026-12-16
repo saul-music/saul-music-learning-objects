@@ -75,16 +75,19 @@ export function focusPlace(node, place, { keys = DEFAULT_KEYS, keyLabel } = {}) 
  * @param {number[]} [o.onStrings]  en guitarra y bajo, las marcas (`notes`, `given`) solo en estas cuerdas: «la 6ª cuerda» (O39);
  *   si es una sola, además se destaca
  * @param {number[]} [o.atFrets]  en guitarra y bajo, las marcas solo en estos trastes: «las cuerdas al aire» es `[0]` (O39)
+ * @param {[number, number][]} [o.places]  en guitarra y bajo, las marcas solo en estos lugares, `[cuerda, traste]`: una escalera
+ *   en una sola posición (O41)
  * @param {[number, number]} [o.keys]  tramo del teclado (MIDI; tecla blanca en los extremos)
  * @param {(midi: number) => void} [o.play]  hace sonar una nota con el instrumento
  * @param {() => number} [o.width]  ancho de la ventana (para elegir la orientación del mástil)
  * @returns {HTMLElement}
  */
-export function instrumentFigure({ instrument = "guitar", mode = "explore", notes = [], ask, given = [], prompt, frets = DEFAULT_FRETS, onStrings, atFrets, keys = DEFAULT_KEYS, play = () => {}, width = () => globalThis.innerWidth ?? 1024 } = {}) {
+export function instrumentFigure({ instrument = "guitar", mode = "explore", notes = [], ask, given = [], prompt, frets = DEFAULT_FRETS, onStrings, atFrets, places, keys = DEFAULT_KEYS, play = () => {}, width = () => globalThis.innerWidth ?? 1024 } = {}) {
   const isKeys = instrument === "keyboard";
   const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
   // Las marcas pedidas, acotadas a unas cuerdas o unos trastes (la respuesta de «try» sigue marcándose en todo el tramo).
-  const kept = (p) => (!onStrings || onStrings.includes(p.string)) && (!atFrets || atFrets.includes(p.fret));
+  const kept = (p) => (!onStrings || onStrings.includes(p.string)) && (!atFrets || atFrets.includes(p.fret))
+    && (!places || places.some(([string, fret]) => string === p.string && fret === p.fret));
   const trying = mode === "try";
   const noteName = spellingOf(trying ? [ask, ...given] : notes);
   // Con consigna propia, el error la repite en vez de nombrar la nota pedida.

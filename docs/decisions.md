@@ -530,3 +530,32 @@ achican hasta caber.
   ajustado sus peldaños siguen al alto del juego.
 - **Los demás juegos no cambian ni se republican:** todo está en `lo-kit` e `instruments` (O36).
 - **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+
+## O41 · Lección 5 del Básico: «Escalera del acorde» en tu instrumento (2026-12-16)
+
+Quinto arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta mezclados, en tu instrumento, y los
+acordes que más usan los temas, por etapas (medido en los 100 temas de la publicación `20261216-030649-f8ec`, versión
+Simplificada; el repo público solo guarda los nombres de los acordes y los conteos, nunca un tema).
+
+- **`lo-arpeggios` 0.2.0:** diez preguntas en guitarra, bajo o teclado, en vez de un teclado para todos.
+  - **Arma el arpegio (4 de 10):** la escalera vacía y el instrumento sin marcas; se toca la 1ª, la 3ª, la 5ª y la 8ª en orden y
+    cada acierto suena y llena su peldaño. La escalera sube dentro de una octava desde la 1ª tocada. El primer error (otra nota)
+    cierra la pregunta y marca lo que faltaba. No cuentan como error, solo avisan: una raíz tan aguda que la escalera no cabe
+    arriba («busca una más grave»), la nota pedida en otra octava y volver a tocar una nota de la escalera.
+  - **Toca la 3ª (3 de 10):** la raíz marcada en su lugar más grave con sitio para la escalera; la 3ª, la 5ª o la 8ª valen en
+    cualquier lugar más agudo que ella. Tocar la raíz solo la hace sonar.
+  - **¿Qué paso es? (3 de 10):** la raíz y otra nota marcadas, con cuatro alternativas fijas: 3ª, 5ª, 8ª y «No es del acorde» (una
+    de cada cuatro veces la nota es una 2ª, una 4ª o una 6ª).
+  - **Acordes por etapas:** rondas 1 a 4, G, A, D, C, E, Em y Am; 5 a 7, también F, B, Bm y Dm; 8 a 10, también F#m, C#m, Bb y F#
+    (en las etapas 2 y 3, la mitad de las veces uno de los nuevos). Ya no salen Db, G#m ni las demás raíces que la Biblioteca casi
+    no usa.
+  - **Tramos:** guitarra hasta el traste 5, bajo hasta el 7 (la 8ª de D no cabe antes; en celular el mástil va vertical) y
+    teclado de C3 a B4. En los tres, cada acorde de las etapas tiene una raíz desde la que cabe la escalera entera (probado).
+  - Al responder suenan el arpegio y el acorde en tu instrumento; «Oír el arpegio» queda en la barra.
+  - Los varios toques en orden viven en el juego: si «Arma el acorde» de la lección 7 los necesita, se mueven a `instruments`.
+- **`instruments` 0.1.1:** la figura de las diapositivas acota sus marcas a lugares exactos (`places: [[cuerda, traste], …]`), para
+  dibujar una escalera en una sola posición; con cuerdas y trastes por separado aparecían notas de más.
+- **Metadatos y README** nuevos, con variantes de teclado y bajo (O30); la portada muestra el arpegio de C en tu instrumento.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+

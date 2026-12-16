@@ -14,7 +14,13 @@
 .lo-arp__rung.is-asked b { color: var(--ac-accent); }
 .lo-arp__rung.is-answer { background: var(--ac-fill-2); border-color: var(--ac-fill-2); color: var(--ac-on-fill-2); animation: lo-pop .45s both; }
 .lo-arp__rung.is-answer small { color: var(--ac-on-fill-2); }
+/* Un peldaño ya llenado: el mismo color, sin volver a animarse cada vez que se dibuja la escalera (O41). */
+.lo-arp__rung.is-done { background: var(--ac-fill-2); border-color: var(--ac-fill-2); color: var(--ac-on-fill-2); }
+.lo-arp__rung.is-done small { color: var(--ac-on-fill-2); }
 .lo-arp--demo .lo-arp__rung { border-color: var(--ac-fill-2); }
+/* «Arma el arpegio»: la escalera, el instrumento y una línea que dice qué paso sigue (O41). */
+.lo-arp--build { justify-items: stretch; }
+.lo-arp__say { margin: 0; text-align: center; font-size: .95rem; color: var(--ac-fg-muted); min-height: 1.4em; }
 .lo-arp__rung b .lo-note { font-size: 1.15em; }
 .lo-arp__title { display: inline-flex; align-items: baseline; gap: .25em; }
 .lo-arp__word { font-family: var(--ac-font-display); font-size: .5em; color: var(--ac-fg); }
@@ -24,3 +30,4 @@
 .lo-game--fit .lo-arp__rung { height: calc(clamp(2.5rem, 6.5cqh, 4.2rem) + var(--i) * clamp(.6rem, 1.8cqh, 1.4rem)); padding: .25rem .3rem; }
 .lo-game--fit .lo-arp__rung b { font-size: clamp(1.25rem, 3.6cqh, 1.7rem); }
 .lo-game--fit .lo-arp__rung small { font-size: .72rem; }
+.lo-game--fit .lo-arp__say { font-size: .85rem; }
