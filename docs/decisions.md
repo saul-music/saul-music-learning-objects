@@ -610,3 +610,27 @@ público solo guarda nombres de acordes y conteos, nunca un tema).
 - **Sin «rasgueado»** en el código, los metadatos ni el README.
 - **Metadatos y README** nuevos, con variantes de teclado y bajo. Dependencias nuevas: `instruments`; `lo-kit` ^0.1.2.
 - **Sin publicar:** la rama acumula los arreglos de Básico antes de un solo PR (C87).
+
+## O44 · Lección 8 del Básico: «Acordes de quinta» se arma en tu instrumento (2026-12-16)
+
+Octavo arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta con «Arma» y las 12 raíces desde
+el inicio, sin etapas (Claude recomendaba abiertos primero). El análisis de Aprende anotó que el juego se resolvía contando notas
+(2 notas = X5), que «¿qué desaparece?» siempre respondía la 3ª y que era siempre en teclado.
+
+- **`lo-power-chords` 0.2.0:** diez preguntas, las doce raíces en todas.
+  - **Arma el acorde (4 de 10):** el nombre y el instrumento vacío. Guitarra: se toca la raíz y la 5ª en su lugar (la raíz en la
+    6ª o la 5ª cuerda, la 5ª en la cuerda de al lado dos trastes arriba; trastes 0 a 9); la raíz de arriba suena pero no cuenta; la
+    misma nota en otro lugar avisa y no penaliza; una nota que no es del acorde cierra la pregunta. Teclado: las dos teclas en
+    cualquier octava. Bajo: la raíz viene marcada y se toca su 5ª.
+  - **¿Es X, Xm o X5? (3 de 10):** la forma (diagrama de guitarra, teclas o arpegio) y siempre las tres calidades de la misma raíz.
+    Las formas mayor y menor son las de chords-db de «Manos de acorde» (dependencia de `lo-chord-shapes` ^0.2.0).
+  - **¿Tiene 3ª? (3 de 10):** suena un acorde; «Sí, mayor», «Sí, menor» o «No, de quinta». Al responder se ve en el instrumento.
+  - **Lo que se desvió del análisis:** no se muestran las notas sueltas como antes; la pregunta «qué nota desaparece» se cambió por
+    la de oído.
+- **Bajo:** con la raíz más aguda (Eb) la 8ª no cabe en el tramo y se omite.
+- **Verificado:** 255 pruebas de la librería (11 nuevas del juego) y build del playground; partidas completas en Chromium (390 y
+  1.280 px; playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 medido en
+  móvil 390 × 664, pequeño 360 × 560 y laptop (0 de 10 sin caber; al principio fallaron 4 de 10 a 360 × 560 en guitarra por el
+  texto de ayuda de «Arma» y se acortó); lugar más chico que se toca: 22 px en teclado en el móvil (20 px a 360 × 560), 24 en guitarra.
+- **Pendiente (no comprobado):** oído, celular real y Firefox.
+- **IDs:** siguiente libre O45.

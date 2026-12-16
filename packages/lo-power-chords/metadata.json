@@ -1,11 +1,11 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-power-chords",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Acordes de quinta",
     "subtitle": "X5: raíz y 5ª, sin 3ª",
-    "description": "Un acorde de quinta (E5, A5) usa solo la raíz y la 5ª. Sin 3ª, no es ni mayor ni menor. Aprende a reconocerlo y a escribirlo.",
+    "description": "Un acorde de quinta (E5, A5) usa solo la raíz y la 5ª. Sin 3ª, no es ni mayor ni menor. Arma el acorde en tu instrumento, reconócelo por su forma y oye si tiene 3ª.",
     "language": "es",
     "keywords": [
       "acorde de quinta",
@@ -24,7 +24,7 @@
     "intendedEndUserRole": "learner",
     "difficulty": "medium",
     "typicalLearningTime": "PT4M",
-    "instrument": "theory"
+    "instrument": "guitar"
   },
   "rights": {
     "cost": "no",
@@ -41,11 +41,15 @@
     }
   ],
   "pedagogy": {
-    "objective": "Reconocer que un acorde de quinta (X5) tiene solo raíz y 5ª, decir qué notas lo forman y distinguirlo del mayor y del menor.",
+    "objective": "Armar un acorde de quinta (raíz y 5ª) en el instrumento, distinguirlo por su forma del mayor y del menor, y oír si un acorde tiene 3ª.",
     "content": [
       {
         "title": "La fórmula",
         "text": "X5 = raíz + 5ª (7 semitonos). E5 son E y B."
+      },
+      {
+        "title": "La forma en la guitarra",
+        "text": "La raíz va en la 6ª o en la 5ª cuerda y la 5ª, en la cuerda de al lado, dos trastes más arriba. La misma forma se mueve por el mástil y cambia de nombre."
       },
       {
         "title": "Sin 3ª",
@@ -54,13 +58,78 @@
       {
         "title": "Cómo se escribe",
         "text": "La letra con un 5: E5, A5, D5. Así aparece en las partituras de Acordia."
-      },
-      {
-        "title": "Frente al mayor y al menor",
-        "text": "De E o Em a E5 solo desaparece la 3ª."
       }
     ],
-    "activity": "Diez preguntas: reconocer el acorde por sus notas, decir qué notas forman un X5 y qué nota desaparece al pasar de un mayor o menor a uno de quinta.",
-    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas: armar un acorde de quinta tocando su raíz y su 5ª, decir si una forma es mayor, menor o de quinta y oír si un acorde tiene 3ª. Las 12 raíces desde el inicio.",
+    "evaluation": "Retroalimentación inmediata: cada toque suena y el acorde suena junto y nota por nota; al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "subtitle": "X5: raíz y 5ª, sin 3ª",
+        "description": "Un acorde de quinta (E5, A5) usa solo la raíz y la 5ª. Arma el acorde en las teclas, reconócelo y oye si tiene 3ª.",
+        "keywords": [
+          "acorde de quinta",
+          "teclado",
+          "piano",
+          "5ª"
+        ]
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Armar un acorde de quinta (raíz y 5ª) en el teclado, distinguirlo del mayor y del menor y oír si tiene 3ª.",
+        "content": [
+          {
+            "title": "La fórmula",
+            "text": "X5 = raíz + 5ª (7 semitonos). E5 son E y B."
+          },
+          {
+            "title": "Sin 3ª",
+            "text": "Un mayor o un menor tiene tres teclas; el de quinta, solo dos: falta la del medio."
+          },
+          {
+            "title": "Cómo se escribe",
+            "text": "La letra con un 5: E5, A5, D5."
+          }
+        ],
+        "activity": "Diez preguntas: armar un acorde de quinta tocando sus dos teclas, decir si el dibujo es mayor, menor o de quinta y oír si tiene 3ª.",
+        "evaluation": "Retroalimentación inmediata: cada tecla suena y el acorde suena junto y nota por nota; al final, el puntaje y un repaso de los errores."
+      }
+    },
+    "bass": {
+      "general": {
+        "subtitle": "X5: raíz y 5ª, sin 3ª",
+        "description": "Un acorde de quinta (E5, A5) usa solo la raíz y la 5ª. Arma el arpegio en el bajo, reconócelo y oye si tiene 3ª.",
+        "keywords": [
+          "acorde de quinta",
+          "bajo",
+          "5ª"
+        ]
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Tocar la 5ª de un acorde de quinta desde su raíz en el bajo, distinguirlo del mayor y del menor y oír si tiene 3ª.",
+        "content": [
+          {
+            "title": "La fórmula",
+            "text": "X5 = raíz + 5ª (7 semitonos). E5 son E y B."
+          },
+          {
+            "title": "En el mástil",
+            "text": "Desde la raíz, la 5ª está en la cuerda de al lado, dos trastes más arriba, o en la misma cuerda siete trastes arriba."
+          },
+          {
+            "title": "Cómo se escribe",
+            "text": "La letra con un 5: E5, A5, D5."
+          }
+        ],
+        "activity": "Diez preguntas: tocar la 5ª desde una raíz marcada, decir si el arpegio es mayor, menor o de quinta y oír si tiene 3ª.",
+        "evaluation": "Retroalimentación inmediata: cada nota suena y el acorde suena nota por nota; al final, el puntaje y un repaso de los errores."
+      }
+    }
   }
 }
