@@ -5,98 +5,27 @@ import {
   BASS_TUNING, celebrate, countdown, createRun, createShell, drawKeyboard, el, feedback, forInstrument, hud, instrumentId,
   loadBest, noteLabel, pretty, questionCard, renderIntro, renderResults, saveResult, svg,
 } from "@saul-music/lo-kit";
+import { drawFretboard, geometry, MAX_FRET, ordinal, stringCount } from "@saul-music/instruments";
 import { isCorrect, KEYS, makeQuestion, midiAt, noteName, octaveRelation, octaveZone, OPEN_STRINGS, spokenName } from "./theory.js";
 
 export * from "./theory.js";
 
 const ROUNDS = 10;
-const MAX_FRET = 12;
 
-// Geometría del mástil (unidades del viewBox). Dos orientaciones con la misma lógica:
-// «along» recorre el mástil (trastes) y «across» lo cruza (cuerdas).
-// Horizontal: cuerda 1 arriba, como una tablatura. Vertical: la cuerda más grave a la izquierda, como un
-// diagrama de acorde; se usa en pantallas angostas para que quepan los 12 trastes sin desplazar.
-// El bajo tiene 4 cuerdas, más separadas y más gruesas.
-const LAYOUTS = {
-  6: {
-    horizontal: { width: 1000, height: 262, nut: 90, end: 980, open: 55, first: 30, gap: 36 },
-    vertical: { width: 330, height: 760, nut: 90, end: 745, open: 58, first: 70, gap: 44 },
-  },
-  4: {
-    horizontal: { width: 1000, height: 206, nut: 90, end: 980, open: 55, first: 30, gap: 40 },
-    vertical: { width: 300, height: 760, nut: 90, end: 745, open: 58, first: 80, gap: 52 },
-  },
-};
+// El mástil lo dibuja la librería de instrumentos (O35); este juego le pone sus clases, así su estilo no cambia.
+// Pantallas angostas: el mástil va vertical para que quepan los 12 trastes sin desplazar.
 const VERTICAL_BELOW = 600; // px de ancho del contenedor
 
-function geometry(orientation, n = 6) {
-  const L = LAYOUTS[n][orientation];
-  const v = orientation === "vertical";
-  const fretW = (L.end - L.nut) / MAX_FRET;
-  const across = (s) => L.first + (v ? n - s : s - 1) * L.gap;
-  const along = (f) => (f === 0 ? L.open : L.nut + (f - 0.5) * fretW);
-  const pt = (a, c) => (v ? { x: c, y: a } : { x: a, y: c });
-  return { L, v, fretW, across, along, pt, n };
-}
-
-const ordinal = (n) => `${n}ª`;
-const stringCount = (tuning) => Object.keys(tuning).length;
-
-/** Dibuja el mástil. `marks` son círculos; `targets` las posiciones que se pueden tocar. */
-function drawFretboard({ orientation, tuning = OPEN_STRINGS, highlight, marks = [], targets = [], onPick }) {
-  const n = stringCount(tuning);
-  const { L, v, fretW, across, along, pt } = geometry(orientation, n);
-  const root = svg("svg", {
-    viewBox: `0 0 ${L.width} ${L.height}`,
-    class: `lo-fn__board lo-fn__board--${orientation}${n === 4 ? " lo-fn__board--bass" : ""}`,
-    role: "group",
-    "aria-label": `Mástil ${n === 4 ? "del bajo" : "de la guitarra"}, trastes 0 a 12`,
+/** El mástil completo (trastes 0 a 12); `targets` son los trastes que se pueden tocar en la cuerda destacada. */
+function drawBoard({ orientation, tuning = OPEN_STRINGS, highlight, marks = [], targets = [], onPick }) {
+  const node = drawFretboard({
+    orientation, tuning, highlight, marks,
+    targets: targets.map((fret) => ({ string: highlight, fret })),
+    onPick: onPick && ((p) => onPick(p.fret)),
   });
-  const circle = (a, c, attrs) => { const p = pt(a, c); return svg("circle", { cx: p.x, cy: p.y, ...attrs }); };
-  const text = (a, c, attrs, t) => { const p = pt(a, c); return svg("text", { x: p.x, y: p.y + 5, ...attrs }, t); };
-  const line = (a1, c1, a2, c2, attrs) => {
-    const p = pt(a1, c1), q = pt(a2, c2);
-    return svg("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, ...attrs });
-  };
-  const mid = (s1, s2) => (across(s1) + across(s2)) / 2;
-  const edgeA = Math.min(across(1), across(n));
-  const edgeB = Math.max(across(1), across(n));
-  const half = n / 2; // las marcas del mástil van entre las cuerdas centrales; las del traste 12, de a dos
-
-  for (const f of [3, 5, 7, 9]) root.append(circle(along(f), mid(half, half + 1), { r: 7, class: "inlay" }));
-  root.append(circle(along(12), mid(half - 1, half), { r: 7, class: "inlay" }));
-  root.append(circle(along(12), mid(half + 1, half + 2), { r: 7, class: "inlay" }));
-  for (let f = 0; f <= MAX_FRET; f++) {
-    const a = L.nut + f * fretW;
-    root.append(line(a, edgeA, a, edgeB, { class: f === 0 ? "nut" : "fret" }));
-    // Número de traste: debajo del mástil (horizontal) o a su izquierda (vertical).
-    root.append(text(along(f), v ? edgeA - 42 : edgeB + 38, { class: "fret-num" }, String(f)));
-  }
-  for (let s = 1; s <= n; s++) {
-    const target = s === highlight;
-    root.append(line(L.open - 22, across(s), L.end, across(s), { class: target ? "string string--target" : "string", "stroke-width": n === 4 ? 1.8 + s * 0.7 : 1 + s * 0.45 }));
-    // Número de cuerda: a la izquierda (horizontal) o arriba (vertical).
-    const label = v ? text(18, across(s), {}, ordinal(s)) : text(0, across(s), { x: 16 }, ordinal(s));
-    label.setAttribute("class", `string-num${target ? " string-num--target" : ""}${v ? " string-num--top" : ""}`);
-    root.append(label);
-  }
-  for (const f of targets) {
-    const hit = circle(along(f), across(highlight), { r: v ? 19 : 15, class: "target", tabindex: 0, role: "button", "aria-label": `Traste ${f} de la ${ordinal(highlight)} cuerda` });
-    hit.addEventListener("click", () => onPick(f));
-    hit.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(f); }
-    });
-    root.append(hit);
-  }
-  for (const m of marks) {
-    const g = svg("g", { class: `mark mark--${m.kind}` });
-    // Onda que late alrededor de la nota mostrada, para que el ojo la encuentre.
-    if (m.kind === "source") g.append(circle(along(m.fret), across(m.string), { r: 16, class: "pulse" }));
-    g.append(circle(along(m.fret), across(m.string), { r: 16, class: "dot" }));
-    g.append(text(along(m.fret), across(m.string), {}, m.label));
-    root.append(g);
-  }
-  return root;
+  node.classList.add("lo-fn__board", `lo-fn__board--${orientation}`);
+  if (stringCount(tuning) === 4) node.classList.add("lo-fn__board--bass");
+  return node;
 }
 
 /** Ejemplo de la intro en el teclado: la misma nota en las dos octavas. */
@@ -114,7 +43,7 @@ function buildKeyDemo(example, play) {
 /** Ejemplo de la intro: la misma nota en dos cuerdas, unidas por un arco que se dibuja. */
 function buildDemo(example, orientation, play, tuning = OPEN_STRINGS) {
   const exMidi = midiAt(example.from.string, example.from.fret, tuning);
-  const node = drawFretboard({
+  const node = drawBoard({
     orientation,
     tuning,
     highlight: example.to.string,
@@ -297,7 +226,7 @@ export function mount(container, { sampler, sfx, metadata: meta, cover, next, in
         ? `Es ${rel}.`
         : `En el traste ${result.picked} suena ${noteName(midiAt(q.target, result.picked, tuning))}. ${name} está en el ${where}: ${rel}.`;
     }
-    const board = drawFretboard({
+    const board = drawBoard({
       orientation: shown,
       tuning,
       highlight: q.target,

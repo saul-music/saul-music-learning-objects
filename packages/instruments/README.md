@@ -1,0 +1,16 @@
+# @saul-music/instruments
+
+El instrumento dibujado y tocable (O35): el mástil de la guitarra o del bajo y el teclado, para las diapositivas de una
+lección y para los juegos. No es un juego: no trae `metadata.json` ni `mount`.
+
+- `instrumentFigure({ instrument, mode, notes, ask, frets, keys, play })`: la figura de una diapositiva.
+  - `mode: "explore"`: las `notes` van marcadas; tocar cualquier lugar lo hace sonar (`play(midi)`) y dice su nombre.
+  - `mode: "try"` («Pruébalo»): pide la nota `ask`, sin puntaje. Si se acierta, se marca en verde con todos sus lugares
+    del tramo; si no, dice qué se tocó y deja intentarlo de nuevo. «Ver la respuesta» la muestra.
+  - Se escribe con notas, no con posiciones: la misma figura sirve en guitarra, bajo y teclado. `frets` es el tramo de
+    trastes (por defecto 0 a 4) y `keys` el del teclado (por defecto C4 a B4).
+- `drawFretboard({ orientation, tuning, frets, highlight, marks, targets, onPick, roving })`: el mástil en SVG, con un tramo
+  de trastes. Con `roving`, un solo lugar entra en el orden de tabulación y las flechas recorren el mástil.
+- `theory.js`: qué nota hay en cada lugar (`positionsOf`, `keysOf`, `reachable`), sin DOM ni audio.
+
+Estilos en `@saul-music/instruments/style.css`. Licencia CC BY 4.0, con crédito a Acordia.
