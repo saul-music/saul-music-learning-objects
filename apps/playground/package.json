@@ -21,7 +21,7 @@
     "@saul-music/lo-intervals": "^0.2.0",
     "@saul-music/lo-kit": "^0.1.0",
     "@saul-music/lo-maj7-sixths": "*",
-    "@saul-music/lo-major-minor-ear": "^0.1.0",
+    "@saul-music/lo-major-minor-ear": "^0.2.0",
     "@saul-music/lo-ninths": "^0.1.0",
     "@saul-music/lo-passing-chords": "^0.1.0",
     "@saul-music/lo-power-chords": "^0.1.0",

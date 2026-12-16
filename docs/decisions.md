@@ -559,3 +559,27 @@ Simplificada; el repo público solo guarda los nombres de los acordes y los cont
 - **Metadatos y README** nuevos, con variantes de teclado y bajo (O30); la portada muestra el arpegio de C en tu instrumento.
 - **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
 
+## O42 · Lección 6 del Básico: «Luz y sombra» con el oído y tu instrumento (2026-12-16)
+
+Sexto arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta mezclados (de oído, en una
+progresión y tocando la 3ª en tu instrumento) y por etapas, como la lección 5, con los mismos acordes (medidos en la publicación
+`20261216-030649-f8ec`; el repo público solo guarda nombres de acordes y conteos, nunca un tema).
+
+- **`lo-major-minor-ear` 0.2.0:** diez preguntas en guitarra, bajo o teclado, en vez de raíces al azar en un teclado.
+  - **¿Mayor o menor? (4 de 10):** suena un acorde, junto y después en arpegio. Al responder se ve en tu instrumento, con la 3ª
+    destacada, y suena el acorde opuesto para comparar.
+  - **En una progresión (3 de 10):** suenan cuatro acordes y la casilla que suena se ilumina; hay que decir si el marcado («G?»)
+    es mayor o menor. Las progresiones son sintéticas, de grados comunes en tono mayor (I–V–vi–IV, I–vi–IV–V, vi–IV–I–V,
+    I–IV–V–I, I–ii–V–I, I–IV–vi–V, I–iii–IV–V), en los tonos cuyos acordes caben en la etapa. Solo se marca un acorde que no se
+    repite: en I–IV–V–I, la otra casilla diría la respuesta. La mitad de las veces se pregunta por un menor.
+  - **Toca la 3ª que oíste (3 de 10):** suena un acorde con su raíz marcada; vale su 3ª en cualquier lugar más agudo que la
+    raíz. La otra 3ª se explica («Esa es F, la 3ª menor: el acorde sonaba mayor, con F#»); tocar la raíz solo la hace sonar.
+  - **Por etapas:** rondas 1 a 4, G, A, D, C, E, Em y Am en su forma abierta; 5 a 7, los mismos en otra posición; 8 a 10, también
+    F, B, Bm, Dm, F#m, C#m, Bb y F# (la mitad de las veces uno de los nuevos, en su forma de siempre).
+  - **Otra posición, por instrumento:** en guitarra, con cejilla, la forma de E o de A de traste más bajo (G: 3 5 5 4 3 3; D:
+    x 5 7 7 7 5); en teclado, invertido (la 3ª o la 5ª abajo); en bajo, la 5ª, la 8ª y la 3ª una octava más aguda, para que el
+    color quede arriba. La forma abierta es la primera de `lo-chord-shapes` (chords-db), la misma de «Manos de acorde».
+  - En el bajo suena el acorde de guitarra con la raíz en el bajo, como en el sitio, y después el arpegio del bajo.
+  - Un solo botón para volver a oír (C88): la comparación suena sola al responder.
+- **Metadatos y README** nuevos, con variantes de teclado y bajo (O30). Dependencias nuevas: `instruments`, `lo-chord-shapes`.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
