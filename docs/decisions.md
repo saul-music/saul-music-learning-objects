@@ -633,4 +633,27 @@ el inicio, sin etapas (Claude recomendaba abiertos primero). El análisis de Apr
   móvil 390 × 664, pequeño 360 × 560 y laptop (0 de 10 sin caber; al principio fallaron 4 de 10 a 360 × 560 en guitarra por el
   texto de ayuda de «Arma» y se acortó); lugar más chico que se toca: 22 px en teclado en el móvil (20 px a 360 × 560), 24 en guitarra.
 - **Pendiente (no comprobado):** oído, celular real y Firefox.
-- **IDs:** siguiente libre O45.
+- **IDs:** O45 es la lección 9 (abajo).
+
+## O45 · Lección 9 del Básico: «Disminuidos y aumentados» se mueve en tu instrumento (2026-12-16)
+
+Noveno arreglo del recorrido Básico de C87. El usuario decidió de a una: la lección se queda en el Básico (que tiene que tener diez), tres
+tipos de pregunta con «Mueve la 5ª» y etapas (disminuido contra menor, aumentado contra mayor y los cuatro mezclados). El juego anterior
+solo contaba notas en un teclado.
+
+- **`lo-dim-aug` 0.2.0:** diez preguntas, las doce raíces (sin dobles alteraciones) en todas las etapas (<0,4 de la partida: etapa 1; <0,7:
+  etapa 2; después: etapa 3).
+  - **Mueve la 5ª (4 de 10):** se ve el acorde menor o mayor armado en tu instrumento y se toca dónde queda la 5ª al bajarla (dim) o
+    subirla (aug) medio tono; en guitarra y bajo vale cualquier lugar de esa nota del tramo, en el teclado cualquier octava. La 5ª sin
+    mover, la raíz y la 3ª avisan sin penalizar; mover la 5ª al lado contrario o tocar otra nota cierra la pregunta y lo explica.
+  - **¿Qué acorde es? (3 de 10):** la forma en el instrumento y los cuatro tipos de la misma raíz.
+  - **¿Cuál suena? (3 de 10):** de oído; mayor, menor, disminuido o aumentado; al responder se ve en el instrumento.
+- **Formas:** chords-db no trae dim ni aug, así que la guitarra usa una tríada móvil de tres cuerdas seguidas, calculada (la más cerca de
+  la cejuela, abierta a cuatro trastes como mucho): el dim y el aug mueven un traste la 5ª de la forma del menor y del mayor. Teclado:
+  raíz entre C3 y B3. Bajo: arpegio raíz, 3ª y 5ª.
+- **Verificado:** 261 pruebas de la librería (9 del juego, las doce raíces en los tres instrumentos) y build del playground; partidas completas
+  en Chromium (390 y 1.280 px; playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 medido
+  en móvil 390 × 664, pequeño 360 × 560 y laptop (al principio fallaron 6 de 10 a 360 × 560 en guitarra por el texto de «Mueve la 5ª» y se
+  acortó); lugar más chico que se toca: 22 px en teclado en el móvil, 24 en guitarra.
+- **Pendiente (no comprobado):** oído, celular real y Firefox.
+- **IDs:** siguiente libre O46.
