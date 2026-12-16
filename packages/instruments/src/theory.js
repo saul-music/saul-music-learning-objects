@@ -31,6 +31,16 @@ export const noteName = (midi) => SHARPS[chroma(midi)];
 /** ¿El MIDI es esa nota, en cualquier octava? */
 export const isNote = (name, midi) => pitchClass(name) === chroma(midi);
 
+/**
+ * Cómo se escribe cada sonido en una figura: como lo pidió la lección (Bb sigue siendo Bb, no A#) y, si no se pidió, con
+ * sostenido. Devuelve `midi => nombre`.
+ */
+export function spellingOf(names = []) {
+  const byChroma = new Map();
+  for (const n of names) if (n && !byChroma.has(pitchClass(n))) byChroma.set(pitchClass(n), n);
+  return (midi) => byChroma.get(chroma(midi)) ?? noteName(midi);
+}
+
 /** Las cuerdas, de la 1ª (aguda) a la más grave. */
 export const stringsOf = (tuning) => Object.keys(tuning).map(Number).sort((a, b) => a - b);
 

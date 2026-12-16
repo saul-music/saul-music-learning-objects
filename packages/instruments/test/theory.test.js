@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { geometry, MAX_FRET } from "../src/fretboard.js";
-import {
-  BASS_TUNING, GUITAR_TUNING, isNote, keysIn, keysOf, noteName, pitchClass, positionsIn, positionsOf, reachable, stringsOf, validFrets, validKeys,
-} from "../src/theory.js";
+import { BASS_TUNING, GUITAR_TUNING, isNote, keysIn, keysOf, noteName, pitchClass, positionsIn, positionsOf, reachable, spellingOf, stringsOf, validFrets, validKeys } from "../src/theory.js";
 
 const NATURALS = ["C", "D", "E", "F", "G", "A", "B"];
 
@@ -17,6 +15,14 @@ describe("notas", () => {
     expect([60, 61, 69, 70, 40].map(noteName)).toEqual(["C", "C#", "A", "A#", "E"]);
     expect(isNote("C", 48) && isNote("C", 72) && isNote("Bb", 70)).toBe(true);
     expect(isNote("C", 61)).toBe(false);
+  });
+});
+
+describe("escritura", () => {
+  it("escribe cada sonido como lo pidió la lección y, si no, con sostenido", () => {
+    const name = spellingOf(["C", "C#", "B", "Bb"]);
+    expect([60, 61, 70, 71, 58, 63].map(name)).toEqual(["C", "C#", "Bb", "B", "Bb", "D#"]);
+    expect(spellingOf()(70)).toBe("A#");
   });
 });
 

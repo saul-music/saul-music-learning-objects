@@ -34,7 +34,7 @@ actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para ca
   CC BY 3.0; un sonido por instrumento, O30) y
   efectos de sonido sintetizados.
 - `packages/instruments`: el instrumento dibujado y tocable (O35): el mástil de guitarra o bajo con un tramo de trastes,
-  el teclado y la figura de una diapositiva para explorar las notas o pedir una («Pruébalo»). «Eco en el mástil» dibuja con él.
+  el teclado y la figura de una diapositiva para explorar las notas o pedir una («Escúchala» en Aprende). «Eco en el mástil» dibuja con él.
 - `apps/playground`: la galería (Vite) para desarrollo local, con el selector de instrumento; no se publica (O31).
 
 ## Usar los paquetes

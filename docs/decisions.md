@@ -386,9 +386,11 @@ Paso 2 de las correcciones de Aprende (C87 del control): las diapositivas suman 
 - **`instrumentFigure()`**, la figura de una diapositiva, escrita con notas y no con posiciones (vale en guitarra, bajo y teclado):
   - `explore`: las notas van marcadas; tocar cualquier lugar lo hace sonar y dice su nombre y dónde está («C · se dice Do (5ª
     cuerda, traste 3)»).
-  - `try` («Pruébalo»): pide una nota, sin puntaje ni marcas. Un error dice qué se tocó y deja intentarlo otra vez; el acierto se
-    marca en verde con todos sus lugares del tramo; «Ver la respuesta» los muestra. En el teclado, en «Pruébalo» las teclas dicen
-    su lugar («Tecla 3 de 12») y no su nombre, que sería la respuesta.
+  - `try` («Escúchala» en Aprende; primero se llamó «Pruébalo», que en Chile no suena bien): pide una nota, sin puntaje ni
+    marcas. Un error dice qué se tocó y deja intentarlo otra vez; el acierto se marca en verde con todos sus lugares del tramo;
+    «Ver la respuesta» los muestra. En el teclado, en este modo las teclas dicen su lugar («Tecla 3 de 12») y no su nombre, que
+    sería la respuesta.
+  - Cada sonido se escribe como lo pide la lección (Bb sigue siendo Bb y no A#); lo que no pidió, con sostenido.
   - El foco vuelve al lugar tocado solo si se tocó con el teclado.
 - **Fuera de este paso:** dibujar la forma de un acorde en el mástil, cuerda por cuerda (lo pedirá «Manos de acorde»).
 

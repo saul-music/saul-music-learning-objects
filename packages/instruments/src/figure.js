@@ -1,11 +1,12 @@
 // El instrumento de la persona en una diapositiva, para tocarlo (O35). Dos modos:
 // - «explore»: las notas pedidas van marcadas; tocar cualquier lugar lo hace sonar y dice su nombre.
-// - «try» («Pruébalo»): se pide una nota, sin marcas ni puntaje. Acierto en verde, error con el nombre de lo tocado
-//   y otra oportunidad; «Ver la respuesta» marca dónde está.
+// - «try» («Escúchala» en Aprende): se pide una nota, sin marcas ni puntaje. Acierto en verde, error con el nombre de lo
+//   tocado y otra oportunidad; «Ver la respuesta» marca dónde está.
+// Cada sonido se escribe como lo pide la lección (Bb sigue siendo Bb); lo que no pidió, con sostenido.
 // Se escribe con notas, no con posiciones: la misma figura sirve en guitarra, bajo y teclado.
 import { drawKeyboard, el, pretty, spoken } from "@saul-music/lo-kit";
 import { drawFretboard, ordinal } from "./fretboard.js";
-import { DEFAULT_FRETS, DEFAULT_KEYS, GUITAR_TUNING, isNote, keysIn, keysOf, noteName, positionsIn, positionsOf, TUNINGS } from "./theory.js";
+import { DEFAULT_FRETS, DEFAULT_KEYS, GUITAR_TUNING, isNote, keysIn, keysOf, positionsIn, positionsOf, spellingOf, TUNINGS } from "./theory.js";
 
 const WIDE_UNTIL = 6; // trastes: hasta este tramo el mástil va horizontal también en celular
 const NARROW = 600; // px: bajo este ancho de ventana, un tramo largo va vertical
@@ -30,6 +31,7 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
   const isKeys = instrument === "keyboard";
   const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
   const trying = mode === "try";
+  const noteName = spellingOf(trying ? [ask] : notes);
   const say = el("p", { class: "lo-ins__say", "aria-live": "polite" },
     trying ? `Busca ${pretty(ask)} (se dice ${spoken(ask)}).` : `Toca ${isKeys ? "cualquier tecla" : "cualquier traste"} para oírlo y ver su nombre.`);
   const stage = el("div", { class: "lo-ins__board" });
@@ -42,7 +44,7 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
   stage.addEventListener("keydown", () => { viaKeys = true; }, true);
   stage.addEventListener("pointerdown", () => { viaKeys = false; }, true);
   let touched = null; // el último lugar tocado: { string, fret, midi } o { midi } en el teclado
-  let missed = false; // el último toque de «Pruébalo» fue un error
+  let missed = false; // el último toque de «try» fue un error
   let solved = false;
 
   /** Las marcas según el estado. Los nombres van con ♯/♭ reales. */
@@ -66,7 +68,7 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
 
   function draw(focusAfter = false) {
     if (isKeys) {
-      // En «Pruébalo» la tecla no dice su nombre (sería la respuesta): dice su lugar.
+      // En «try» la tecla no dice su nombre (sería la respuesta): dice su lugar.
       const keyLabel = (m) => (trying ? `Tecla ${m - keys[0] + 1} de ${keys[1] - keys[0] + 1}` : `Tecla ${spoken(noteName(m))}, ${m - keys[0] + 1} de ${keys[1] - keys[0] + 1}`);
       const node = drawKeyboard({
         from: keys[0], to: keys[1], marks: marks(), targets: keysIn(keys), onPick: (midi) => tap({ midi }), keyLabel,

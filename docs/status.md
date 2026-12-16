@@ -6,7 +6,7 @@
 
 - **El instrumento dibujado y tocable (O35, `instruments` 0.1.0 y `lo-fretboard-notes` 0.1.2; en rama `feat/instruments`):** el
   mástil de «Eco en el mástil» pasa a un paquete propio con tramo de trastes y la figura de una diapositiva para explorar las notas
-  o pedir una («Pruébalo»). **Verificado:** 180 pruebas (12 nuevas); el SVG y las capturas de «Eco en el mástil» idénticos a los de
+  o pedir una («Escúchala» en Aprende). **Verificado:** 181 pruebas (13 nuevas); el SVG y las capturas de «Eco en el mástil» idénticos a los de
   antes en guitarra y bajo a 1.280 y 390 px, en el playground y en Aprende; con Aprende en local, la lección piloto en Chromium a 390
   y 1.280 px y en WebKit con perfil de iPhone 14, en los tres instrumentos. **Pendiente:** publicar y pasar `instruments` a
   público a mano (nace privado); oído y celular real.
