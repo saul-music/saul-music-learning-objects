@@ -493,3 +493,40 @@ tres tipos de pregunta mezclados.
   una sola.
 - **Metadatos y README** del juego nuevos, con variantes de teclado y bajo (O30); el ejemplo de la intro no cambia.
 - **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+
+## O40 · Cada pregunta de un juego cabe en la pantalla (2026-12-16)
+
+Pedido del usuario al aprobar la lección 4 (C88): «en cada pregunta todo el contenido, el botón continuar, las opciones debe por
+defecto caber en toda la pantalla sin scroll; el scroll solo debe usarse en casos excepcionales». Medido antes de tocar nada, en
+Aprende, ninguna de las 200 preguntas de los 20 juegos cabía en un celular de 390 × 664 ni en un notebook de 1366 × 768. El usuario
+decidió pantalla completa al jugar (en el site, S174), el comentario y «Siguiente» en una barra fija abajo y las figuras que se
+achican hasta caber.
+
+- **`lo-kit` 0.1.2, modo ajustado:** quien aloja el juego pone `data-lo-fit` en el contenedor y le da un alto fijo; el juego toma
+  ese alto (`.lo-game--fit`, contenedor de consultas `lo`) y la pregunta se reparte en cuatro filas: marcador, tarjeta, figura con
+  alternativas (la fila que cede) y la barra. Los tamaños de la tarjeta, las alternativas y el comentario siguen al alto del juego
+  (unidades `cqh`). Sin el atributo, el juego se ve como antes (el playground).
+- **`fit.js`:** tras dibujar cada pregunta, si no cabe, achica las figuras de la pregunta y de las alternativas (`max-height`, sin
+  deformarlas) en proporción a su alto. Una figura que se toca no baja de lugares de 24 px (WCAG 2.5.8; un lugar chico cuenta por
+  la distancia a su vecino, hasta 1,5 veces su lado); una que solo se mira, del 40 % o 64 px. Si aun así no cabe, el juego se
+  desplaza: esa es la excepción. Antes de eso hay un paso intermedio: si las figuras ya no ceden (un comentario largo tras
+  responder, una figura que no se achica), la pregunta se aprieta (`.is-tight`: tarjeta, alternativas, comentario y espacios más
+  chicos, sin el rótulo del marcador) y las figuras se ajustan de nuevo. Se vuelve a ajustar al cambiar el alto (girar el
+  teléfono) y al llegar las fuentes.
+- **La barra de abajo:** el comentario arriba y, abajo, los botones para oír, «Reproduciendo…» y «Siguiente» a la derecha, en
+  verde o rojo al responder. Queda fija abajo (`sticky`): si una pregunta no cabe, lo de arriba se desplaza y «Siguiente» sigue a
+  la vista. «Reproduciendo…» va dentro de la barra, en un lugar reservado (en el teléfono, solo las barras animadas): aparece un
+  instante después de dibujar la pregunta y no la mueve ni tapa «Siguiente»; en la portada y el resultado flota como antes. Si la
+  pantalla crece después de ajustarla, se vuelve a ajustar.
+- **Pantallas bajas (menos de 620 px de juego):** el resultado se compacta (sin «Resultado», estrellas y puntos más chicos) para
+  que sus botones quepan, y la explicación apretada usa letra más chica.
+- **El marcador en una fila** también en el teléfono (antes la pista bajaba a otra fila); el combo vacío no ocupa lugar.
+- **Salir:** con `data-lo-exit="…"`, una ✕ en el marcador y «✕ Volver a la lección» en la portada y el resultado; avisan con el
+  evento `lo:exit` y quien aloja el juego decide adónde ir.
+- **`instruments` 0.1.1:** el mástil vertical de guitarra tiene trastes de 44 unidades, como la distancia entre cuerdas (antes 55):
+  cada lugar queda cuadrado y el mástil completo mide 633 en vez de 760, lo que deja tocar los 12 trastes en el teléfono.
+- **`lo-arpeggios` 0.1.1, «Escalera del acorde»:** la escalera es HTML de alto fijo (no un dibujo que se achique); en el modo
+  ajustado sus peldaños siguen al alto del juego.
+- **Los demás juegos no cambian ni se republican:** todo está en `lo-kit` e `instruments` (O36).
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).

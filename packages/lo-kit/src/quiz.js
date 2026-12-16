@@ -68,10 +68,21 @@ function soundToggle(sfx) {
 }
 
 /**
- * Marcador: ronda, pista de 10 casillas (gana/pierde), puntos, combo y sonido; debajo, el cronómetro
- * del bono por rapidez (no corta la pregunta: solo baja el bono).
+ * Salir del juego, cuando quien lo aloja lo pide (`data-lo-exit` en el contenedor; en Aprende, volver a la lección, C88).
+ * Avisa con el evento `lo:exit`; quien aloja el juego decide adónde ir.
+ * @param {{ label: string, go: () => void }} exit
+ * @param {{ compact?: boolean }} [o]  solo la ✕ (en el marcador) o la ✕ con su texto (portada y resultado)
  */
-export function hud(run, { sfx, answered = false, gained = 0, timer = true } = {}) {
+export function exitButton(exit, { compact = false } = {}) {
+  return el("button", { class: `lo-exit${compact ? " lo-exit--compact" : ""}`, type: "button", "aria-label": compact ? exit.label : null, title: compact ? exit.label : null, onclick: exit.go },
+    el("span", { class: "lo-exit__x", "aria-hidden": "true" }, "✕"), compact ? "" : el("span", {}, exit.label));
+}
+
+/**
+ * Marcador en una fila: salir (si se pide), ronda, pista de 10 casillas (gana/pierde), combo, puntos y sonido; debajo, el
+ * cronómetro del bono por rapidez (no corta la pregunta: solo baja el bono).
+ */
+export function hud(run, { sfx, answered = false, gained = 0, timer = true, exit } = {}) {
   const track = el("ol", { class: "lo-hud__track", "aria-hidden": "true" },
     Array.from({ length: run.rounds }, (_, i) => {
       const r = run.results[i];
@@ -85,6 +96,7 @@ export function hud(run, { sfx, answered = false, gained = 0, timer = true } = {
       String(run.streak), el("small", {}, "racha"))
     : el("span", { class: "lo-hud__combo" });
   const bar = el("div", { class: "lo-hud" },
+    exit ? exitButton(exit, { compact: true }) : "",
     el("div", { class: "lo-hud__round" }, el("span", { class: "lo-hud__label" }, "Ronda"), el("b", {}, `${run.round}/${run.rounds}`)),
     track,
     combo,
@@ -216,7 +228,7 @@ export function starIcon(filled, { cls = "" } = {}) {
  * Pantalla de resultados: estrellas que aparecen una a una, puntos que cuentan, récord,
  * estadísticas, repaso de errores y botones (siguiente juego, otra vez, inicio).
  */
-export function renderResults(screen, run, { sfx, save, next, onRestart, onBack }) {
+export function renderResults(screen, run, { sfx, save, next, onRestart, onBack, exit }) {
   const stars = starsFor(run.score, run.rounds);
   const saved = save ? save({ points: run.points, stars }) : { newRecord: false, best: { points: run.points } };
   // Quien aloje el juego (las lecciones de Aprende) escucha este evento para guardar el avance (C44).
@@ -233,6 +245,7 @@ export function renderResults(screen, run, { sfx, save, next, onRestart, onBack 
       el("ul", {}, run.misses.map((m) => el("li", {}, rich(m)))))
     : el("p", { class: "lo-results__perfect" }, "Sin errores. ¡Así se hace!");
   screen.replaceChildren(el("div", { class: `lo-results stars-${stars}` },
+    exit ? el("div", { class: "lo-exit-row" }, exitButton(exit)) : "",
     el("p", { class: "lo-kicker" }, "Resultado"),
     el("h2", {}, title),
     starRow,

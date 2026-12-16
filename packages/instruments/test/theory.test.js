@@ -76,9 +76,11 @@ describe("tramos válidos y notas alcanzables (para validar lecciones)", () => {
 });
 
 describe("geometría del mástil", () => {
-  it("con el tramo completo mide lo mismo que el mástil de «Eco en el mástil»", () => {
+  it("con el tramo completo mide lo mismo que el mástil de «Eco en el mástil»; el vertical de guitarra, con trastes cuadrados", () => {
     expect(geometry("horizontal", 6).size).toEqual({ width: 1000, height: 262 });
-    expect(geometry("vertical", 6).size).toEqual({ width: 330, height: 760 });
+    // Trastes de 44 unidades, como la distancia entre cuerdas, para que quepa en el teléfono (C88).
+    expect(geometry("vertical", 6).size).toEqual({ width: 330, height: 633 });
+    expect(geometry("vertical", 6).fretW).toBe(geometry("vertical", 6).L.gap);
     expect(geometry("horizontal", 4).size).toEqual({ width: 1000, height: 206 });
     expect(geometry("vertical", 4, [0, MAX_FRET]).size).toEqual({ width: 300, height: 760 });
   });

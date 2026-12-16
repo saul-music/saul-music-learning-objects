@@ -13,7 +13,9 @@ export const MAX_FRET = 12;
 const LAYOUTS = {
   6: {
     horizontal: { width: 1000, height: 262, nut: 90, end: 980, open: 55, first: 30, gap: 36 },
-    vertical: { width: 330, height: 760, nut: 90, end: 745, open: 58, first: 70, gap: 44 },
+    // Vertical: trastes de 44 unidades, como la distancia entre cuerdas (cada lugar, un cuadrado), para que el tramo largo
+    // quepa en la pantalla del teléfono (C88).
+    vertical: { width: 330, height: 633, nut: 90, end: 618, open: 58, first: 70, gap: 44 },
   },
   4: {
     horizontal: { width: 1000, height: 206, nut: 90, end: 980, open: 55, first: 30, gap: 40 },
