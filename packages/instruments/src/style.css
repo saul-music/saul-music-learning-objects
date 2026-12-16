@@ -44,3 +44,7 @@
   .lo-board .pulse { display: none; }
   .lo-board * { animation: none !important; }
 }
+
+/* Una pregunta de juego que se responde tocando (O37, O38): el mástil a lo ancho del panel. */
+.lo-ins-tap { display: flex; justify-content: center; }
+.lo-ins-tap svg { width: 100%; max-width: 40rem; height: auto; }

@@ -1,11 +1,10 @@
 // OA «Do es C»: clave americana y nombres latinos, y la nota en tu instrumento (O37).
-import { drawInstrument, isNote, noteName, placeName } from "@saul-music/instruments";
+import { drawInstrument, IN_YOUR, isNote, noteName, placeName, placeSuffix, tapAnswer } from "@saul-music/instruments";
 import { drawKeyboard, el, LETTERS, mountChoiceQuiz, pretty, spoken } from "@saul-music/lo-kit";
 import { FIND_FRETS, KEYS, makeQuestion, midiOf, placesOf, SHOW_FRETS } from "./theory.js";
 
 export * from "./theory.js";
 
-const IN_YOUR = { guitar: "En tu guitarra", keyboard: "En tu teclado", bass: "En tu bajo" };
 // En el mástil la marca lleva ♯ y ♭ reales, como en la lección; el teclado ya los pone solo.
 const onBoard = (name) => pretty(name);
 
@@ -17,7 +16,7 @@ function noteOn(instrument, name, { answered, hide }) {
   const label = hide && !answered ? "?" : name;
   const kind = answered ? "answer" : "source";
   if (instrument === "keyboard") return drawKeyboard({ from: KEYS[0], to: KEYS[1], marks: [{ midi: midiOf(name), kind, label }], letters: answered });
-  return el("div", { class: "lo-an__board" }, drawInstrument({
+  return el("div", { class: "lo-ins-tap" }, drawInstrument({
     instrument, frets: SHOW_FRETS, label: `${IN_YOUR[instrument]}: la nota marcada`,
     marks: placesOf(name, instrument, SHOW_FRETS).map((p) => ({ ...p, kind, label: onBoard(label) })),
   }));
@@ -27,7 +26,6 @@ function noteOn(instrument, name, { answered, hide }) {
 function findQuiz(t, sampler) {
   const keys = t.instrument === "keyboard";
   const count = t.places.length;
-  let touched = null;
   const there = keys ? "en la tecla marcada" : count > 1 ? "en los lugares marcados" : "en el lugar marcado";
   const listed = keys ? "" : `: ${t.places.map(placeName).join(" y ")}`;
   return {
@@ -39,29 +37,16 @@ function findQuiz(t, sampler) {
     // El repaso del resultado: dónde estaba la nota.
     recap: keys ? `${t.name} (${spoken(t.name)}) es una tecla blanca.` : `${t.name} (${spoken(t.name)})${listed}.`,
     replay: { label: `▶ Oír ${t.name}`, play: (s) => s?.play(t.places[0].midi) },
-    answerOn: ({ answer, answered }) => {
-      const marks = [];
-      if (answered) {
-        for (const p of t.places) marks.push({ ...p, kind: "answer", label: t.name });
-        if (touched && !isNote(t.name, touched.midi)) marks.push({ ...touched, kind: "miss", label: keys ? noteName(touched.midi) : onBoard(noteName(touched.midi)) });
-      }
-      const node = drawInstrument({
-        instrument: t.instrument, frets: FIND_FRETS, keys: KEYS, marks,
-        label: `${IN_YOUR[t.instrument]}: toca ${t.name}`,
-        onPick: answered ? undefined : (place) => {
-          touched = place;
-          sampler?.play(place.midi);
-          const ok = isNote(t.name, place.midi);
-          const at = keys ? "" : ` (${placeName(place)})`;
-          answer(ok, {
-            text: ok
-              ? `¡Eso es! ${t.name} se dice ${spoken(t.name)}.${count > 1 ? ` En estos trastes está en ${count} lugares: ahora los ves todos.` : ""}`
-              : `Esa es ${noteName(place.midi)}${at}. ${t.name} está ${there}.`,
-          });
-        },
-      });
-      return keys ? node : el("div", { class: "lo-an__board" }, node);
-    },
+    answerOn: tapAnswer({
+      instrument: t.instrument, frets: FIND_FRETS, keys: KEYS,
+      isRight: (place) => isNote(t.name, place.midi),
+      answers: t.places, answerLabel: t.name,
+      play: (midi) => sampler?.play(midi),
+      label: `${IN_YOUR[t.instrument]}: toca ${t.name}`,
+      say: (ok, place) => (ok
+        ? `¡Eso es! ${t.name} se dice ${spoken(t.name)}.${count > 1 ? ` En estos trastes está en ${count} lugares: ahora los ves todos.` : ""}`
+        : `Esa es ${noteName(place.midi)}${placeSuffix(place)}. ${t.name} está ${there}.`),
+    }),
   };
 }
 
@@ -138,7 +123,7 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
       // Las siete notas en el instrumento: en el teclado con su nombre en español; en el mástil, en los primeros trastes.
       const node = inst === "keyboard"
         ? drawKeyboard({ from: 60, to: 71, letters: true, marks: LETTERS.map((l) => ({ midi: midiOf(l), kind: "hint", label: spoken(l).slice(0, 3) })) })
-        : el("div", { class: "lo-an__board" }, drawInstrument({
+        : el("div", { class: "lo-ins-tap" }, drawInstrument({
           instrument: inst, frets: FIND_FRETS, label: `${IN_YOUR[inst]}: las siete notas en los primeros trastes`,
           marks: LETTERS.flatMap((l) => placesOf(l, inst).map((p) => ({ ...p, kind: "note", label: l }))),
         }));

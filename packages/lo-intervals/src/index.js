@@ -1,107 +1,115 @@
-// OA «El misterio de E#»: intervalos, sostenidos, bemoles y notas raras.
-import { drawKeyboard, el, mountChoiceQuiz, noteLabel, spoken } from "@saul-music/lo-kit";
-import { Note } from "tonal";
-import { chromaticSteps, degreeLabel, makeQuestion } from "./theory.js";
+// OA «Ladrillos de la armonía» (O38): medio tono, tono e intervalos, en tu instrumento y de oído.
+import { drawInstrument, IN_YOUR, isNote, noteName, placeSuffix, tapAnswer } from "@saul-music/instruments";
+import { el, mountChoiceQuiz, noteLabel, pretty } from "@saul-music/lo-kit";
+import { FRETS, KEYS, makeQuestion } from "./theory.js";
 
 export * from "./theory.js";
 
-/** MIDI de una nota cerca de la 4ª octava, dentro del teclado (C3 a B4). */
-function midiOf(name, octave = 4) {
-  let m = Note.midi(`${name}${octave}`);
-  while (m > 71) m -= 12;
-  while (m < 48) m += 12;
-  return m;
+// En el mástil la marca lleva ♯ y ♭ reales; el teclado ya los pone solo.
+const named = (instrument, name) => (instrument === "keyboard" ? name : pretty(name));
+const at = (place, kind, label) => ({ ...place, kind, label });
+
+/** El instrumento con unas marcas, sin tocar (las preguntas que se responden con alternativas). */
+function board(instrument, marks, label) {
+  const node = drawInstrument({ instrument, frets: FRETS, keys: KEYS, marks, label });
+  return instrument === "keyboard" ? node : el("div", { class: "lo-ins-tap" }, node);
 }
 
-/** MIDI ascendentes de una lista de notas, empezando en la octava 3. */
-function ascending(names) {
-  const out = [Note.midi(`${names[0]}3`)];
-  for (const n of names.slice(1)) {
-    const prev = out.at(-1);
-    out.push(prev + (((Note.chroma(n) - (prev % 12)) + 12) % 12 || 12));
-  }
-  return out;
-}
+const pair = (from, to) => el("span", { class: "lo-iv__pair" },
+  noteLabel(from), el("span", { class: "lo-iv__arrow", "aria-hidden": "true" }, "→"), to === "?" ? el("span", { class: "lo-iv__q" }, "?") : noteLabel(to));
 
-const kb = (marks, extra = {}) => drawKeyboard({ marks, ...extra });
-
-function toQuiz(t) {
-  const base = { choices: t.choices, correct: t.correct, explain: t.explain, recap: t.explain };
-  if (t.type === "halfStep") {
-    const a = midiOf(t.from);
-    const b = a + t.semis;
-    return {
-      ...base,
-      eyebrow: `Medio tono ${t.up ? "arriba" : "abajo"} de`,
-      big: t.from,
-      bigKind: "note",
-      choiceKind: "note",
-      spoken: spoken(t.from),
-      ask: `¿Qué nota está medio tono ${t.up ? "arriba" : "abajo"}?`,
-      visual: (answered) => kb([{ midi: a, kind: "source", label: t.from }, ...(answered ? [{ midi: b, kind: "answer", label: t.answer }] : [])]),
-      onShow: (s) => s?.play(a),
-      onAnswer: (s) => s?.sequence([a, b]),
-      replay: { label: "▶ Oír la nota", play: (s) => s?.play(a) },
-    };
-  }
-  if (t.type === "enharmonic") {
-    const m = midiOf(t.from);
-    return {
-      ...base,
-      eyebrow: "Dos nombres, un sonido",
-      big: t.from,
-      bigKind: "note",
-      choiceKind: "note",
-      spoken: spoken(t.from),
-      ask: "¿Con qué otra nota suena igual?",
-      visual: (answered) => kb([{ midi: m, kind: answered ? "answer" : "source", label: answered ? t.answer : "?" }], { letters: answered }),
-      onShow: (s) => s?.play(m),
-      replay: { label: "▶ Oír la nota", play: (s) => s?.play(m) },
-    };
-  }
-  if (t.type === "semitones" || t.type === "intervalName") {
-    const a = midiOf(t.from, 3);
-    const b = a + t.semis;
-    const steps = t.type === "semitones" ? chromaticSteps(t.from, t.semis) : [];
-    const both = (s) => { s?.sequence([a, b]); s?.chord([a, b], { delay: 1.1 }); };
-    return {
-      ...base,
-      eyebrow: t.type === "semitones" ? "Cuenta los medios tonos" : "Nombra el intervalo",
-      big: el("span", { class: "lo-iv__pair" }, noteLabel(t.from), el("span", { class: "lo-iv__arrow", "aria-hidden": "true" }, "→"), noteLabel(t.to)),
-      ask: t.type === "semitones" ? "¿Cuántos semitonos hay, subiendo?" : "¿Qué intervalo es?",
-      choiceKind: t.type === "semitones" ? "number" : "text",
-      visual: (answered) => kb([
-        ...(answered ? steps.slice(1, -1).map((n, i) => ({ midi: a + i + 1, kind: "hint" })) : []),
-        { midi: a, kind: "source", label: t.from },
-        { midi: b, kind: answered ? "answer" : "source", label: t.to },
-      ]),
-      onShow: both,
-      replay: { label: "▶ Oír el intervalo", play: both },
-    };
-  }
-  // Escala: por qué existen las notas raras.
-  const midis = ascending(t.notes);
+/** «Toca medio tono arriba de E»: la partida marcada; vale el mismo sonido en cualquier lugar. */
+function stepQuiz(t, sampler) {
+  const keys = t.instrument === "keyboard";
+  const size = t.semis === 1 ? "Medio tono" : "Un tono";
+  const where = t.up ? "arriba" : "abajo";
+  const there = keys ? "en la tecla marcada" : t.answers.length > 1 ? "en los lugares marcados" : "en el lugar marcado";
   return {
-    ...base,
-    eyebrow: "En la escala de",
-    big: el("span", { class: "lo-iv__pair" }, noteLabel(t.key), el("span", { class: "lo-iv__word" }, "mayor")),
-    choiceKind: "note",
-    ask: `¿Cómo se escribe su ${degreeLabel(t.degree)} nota?`,
-    visual: (answered) => el("div", { class: "lo-iv" },
-      el("ol", { class: "lo-iv__scale" },
-        t.notes.map((n, i) => {
-          const isAsked = i + 1 === t.degree;
-          const cls = isAsked ? (answered ? " is-answer" : " is-asked") : "";
-          return el("li", { class: `lo-iv__step${cls}`, style: `--i:${i}` },
-            el("small", {}, degreeLabel(i + 1)), el("b", {}, isAsked && !answered ? "?" : noteLabel(n)));
-        })),
-      kb(midis.map((m, i) => ({ midi: m, kind: i + 1 === t.degree ? (answered ? "answer" : "source") : "hint", label: i + 1 === t.degree && !answered ? "?" : undefined })))),
-    onAnswer: (s) => s?.sequence([...midis, midis[0] + 12], { gap: 0.32 }),
-    replay: { label: "▶ Oír la escala", play: (s) => s?.sequence([...midis, midis[0] + 12], { gap: 0.32 }) },
+    eyebrow: `${size} ${where} de`,
+    big: t.from,
+    bigKind: "note",
+    ask: keys ? "Tócalo en el teclado" : "Tócalo en el mástil",
+    explain: t.explain,
+    recap: t.explain,
+    onShow: (s) => s?.play(t.start.midi),
+    replay: { label: `▶ Oír ${t.from}`, play: (s) => s?.play(t.start.midi) },
+    answerOn: tapAnswer({
+      instrument: t.instrument, frets: FRETS, keys: KEYS,
+      given: [at(t.start, "source", named(t.instrument, t.from))],
+      isRight: (place) => place.midi === t.target,
+      answers: t.answers, answerLabel: t.to,
+      play: (midi) => sampler?.play(midi),
+      label: `${IN_YOUR[t.instrument]}: toca ${size.toLowerCase()} ${where} de ${t.from}`,
+      say: (ok, place) => {
+        if (ok) return `¡Eso es! ${t.explain}`;
+        // El mismo nombre en otra octava: la nota es la correcta, la altura no.
+        if (isNote(t.to, place.midi)) {
+          const n = Math.abs(place.midi - t.target) / 12;
+          return `Esa es ${t.to}, pero ${n === 1 ? "una octava" : `${n} octavas`} más ${place.midi > t.target ? "aguda" : "grave"}${placeSuffix(place)}. ${size} ${where} de esta ${t.from} está ${there}.`;
+        }
+        return `Esa es ${noteName(place.midi)}${placeSuffix(place)}. ${size} ${where} de ${t.from} es ${t.to}, ${there}.`;
+      },
+    }),
   };
 }
 
-export function mount(container, { sampler, sfx, metadata, cover, next }) {
+/** «¿Cuántos medios tonos hay de A a C#?»: las dos notas marcadas; al responder, cada paso con su número. */
+function countQuiz(t) {
+  const keys = t.instrument === "keyboard";
+  const both = (s) => s?.sequence([t.start.midi, t.end.midi]);
+  // Los pasos intermedios: en el teclado, teclas resaltadas; en el mástil, círculos abiertos con su número.
+  const middle = Array.from({ length: t.semis - 1 }, (_, i) => (t.start.string
+    ? { string: t.start.string, fret: t.start.fret + i + 1, kind: "touch", label: String(i + 1) }
+    : { midi: t.start.midi + i + 1, kind: "hint", label: String(i + 1) }));
+  return {
+    choices: t.choices,
+    correct: t.correct,
+    explain: t.explain,
+    recap: t.explain,
+    eyebrow: "Cuenta los medios tonos",
+    big: pair(t.from, t.to),
+    ask: "¿Cuántos medios tonos hay, subiendo?",
+    choiceKind: "number",
+    visual: (answered) => board(t.instrument, [
+      at(t.start, "source", named(t.instrument, t.from)),
+      ...(answered ? middle : []),
+      at(t.end, answered ? "answer" : "source", named(t.instrument, t.to)),
+    ], `${IN_YOUR[t.instrument]}: ${t.from} y ${t.to}${keys ? "" : ", en la misma cuerda"}`),
+    onShow: both,
+    replay: { label: "▶ Oír las dos notas", play: both },
+  };
+}
+
+/** «¿Qué intervalo suena?»: se oye; la partida se ve y la otra nota aparece al responder. */
+function earQuiz(t) {
+  const play = (s) => { s?.sequence([t.start.midi, t.end.midi]); s?.chord([t.start.midi, t.end.midi], { delay: 1.1 }); };
+  return {
+    choices: t.choices,
+    correct: t.correct,
+    explain: t.explain,
+    recap: t.explain,
+    eyebrow: "Nombra el intervalo",
+    big: pair(t.from, "?"),
+    ask: "¿Qué intervalo suena?",
+    choiceKind: "text",
+    visual: (answered) => board(t.instrument, [
+      at(t.start, "source", named(t.instrument, t.from)),
+      ...(answered ? [at(t.end, "answer", named(t.instrument, t.to))] : []),
+    ], `${IN_YOUR[t.instrument]}: el intervalo desde ${t.from}`),
+    onShow: play,
+    replay: { label: "▶ Oír el intervalo", play },
+  };
+}
+
+/** C, E y G en el instrumento, como se tocan juntas: un acorde de C mayor hecho de distancias. */
+const C_CHORD = {
+  guitar: [{ string: 5, fret: 3, midi: 48 }, { string: 4, fret: 2, midi: 52 }, { string: 3, fret: 0, midi: 55 }],
+  bass: [{ string: 3, fret: 3, midi: 36 }, { string: 2, fret: 2, midi: 40 }, { string: 1, fret: 0, midi: 43 }],
+  keyboard: [{ midi: 60 }, { midi: 64 }, { midi: 67 }],
+};
+
+export function mount(container, { sampler, sfx, metadata, cover, next, instrument = "guitar" }) {
+  const inst = IN_YOUR[instrument] ? instrument : "guitar";
   return mountChoiceQuiz(container, {
     metadata,
     sampler,
@@ -109,21 +117,20 @@ export function mount(container, { sampler, sfx, metadata, cover, next }) {
     cover,
     next,
     className: "lo-intervals",
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng)),
+    makeQuestion: (rng) => {
+      const t = makeQuestion(rng, inst);
+      if (t.type === "step") return stepQuiz(t, sampler);
+      return t.type === "count" ? countQuiz(t) : earQuiz(t);
+    },
     demo: ({ sampler: s }) => {
-      // E y F son vecinas sin tecla negra: E# cae en F.
-      const e = midiOf("E");
-      const node = drawKeyboard({
-        from: 60, to: 71, letters: true,
-        marks: [{ midi: e, kind: "source", label: "E" }, { midi: e + 1, kind: "answer", label: "E#" }],
-      });
+      const notes = C_CHORD[inst];
+      const midis = notes.map((p) => p.midi);
       return {
-        node,
-        caption: "Entre E y F no hay tecla negra: si subes E medio tono, llegas a la tecla de F. Por eso E# suena igual que F.",
-        onReplay: () => s?.sequence([e, e + 1]),
-        replayLabel: "▶ Oír E y E#",
+        node: board(inst, notes.map((p, i) => at(p, "source", ["C", "E", "G"][i])), `${IN_YOUR[inst]}: C, E y G`),
+        caption: "De C a E hay cuatro medios tonos y de E a G, tres: con esas distancias se arma el acorde de C mayor.",
+        onReplay: () => { s?.sequence(midis, { gap: 0.4 }); s?.chord(midis, { delay: 1.3 }); },
+        replayLabel: "▶ Oír C, E y G",
       };
     },
   });
 }
-

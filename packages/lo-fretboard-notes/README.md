@@ -35,7 +35,7 @@ El juego recibe el instrumento en `mount` (`instrument`):
 
 ## Prerrequisitos
 
-- [Nombra bien la nota](../lo-enharmonic-spelling/README.md): medios tonos, sostenidos y por qué existen notas como E#.
+- [Enarmonía: mismo sonido, otro nombre](../lo-enharmonic-spelling/README.md): los dos nombres de cada tecla negra.
 
 Prepara para: —.
 

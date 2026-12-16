@@ -259,6 +259,7 @@
 .lo-keyboard .key-mark { fill: var(--ac-noche); stroke: var(--ac-marfil); stroke-width: 2; }
 .lo-keyboard .key-mark-text { font-family: var(--ac-font-music); font-size: 15px; fill: var(--ac-marfil); }
 .lo-keyboard .key-mark-text.is-step { font-family: var(--ac-font-game); font-weight: 800; font-size: 11px; }
+.lo-keyboard .key-mark-text.is-pair { font-size: 12px; }
 /* Teclas tocables (juegos) y tramo destacado: «la octava donde buscar». */
 .lo-keyboard .white.in-zone { fill: color-mix(in srgb, var(--ac-oro-claro) 22%, var(--ac-marfil)); }
 .lo-keyboard .black.in-zone { fill: color-mix(in srgb, var(--ac-oro) 30%, var(--ac-noche)); }

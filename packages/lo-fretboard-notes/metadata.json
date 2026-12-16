@@ -38,7 +38,7 @@
       "kind": "requires",
       "resource": {
         "identifier": "lo-enharmonic-spelling",
-        "description": "Nombra bien la nota: la letra correcta y cuándo usar sostenido o bemol."
+        "description": "Enarmonía: mismo sonido, otro nombre. Los dos nombres de cada tecla negra."
       }
     }
   ],

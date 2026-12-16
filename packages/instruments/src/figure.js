@@ -1,7 +1,8 @@
 // El instrumento de la persona en una diapositiva, para tocarlo (O35). Dos modos:
 // - «explore»: las notas pedidas van marcadas; tocar cualquier lugar lo hace sonar y dice su nombre.
 // - «try» («Escúchala» en Aprende): se pide una nota, sin marcas ni puntaje. Acierto en verde, error con el nombre de lo
-//   tocado y otra oportunidad; «Ver la respuesta» marca dónde está.
+//   tocado y otra oportunidad; «Ver la respuesta» marca dónde está. Puede llevar una nota de partida marcada (`given`) y su
+//   propia consigna (`prompt`: «Toca medio tono arriba de E»), que no nombra la nota pedida (O38).
 // Cada sonido se escribe como lo pide la lección (Bb sigue siendo Bb); lo que no pidió, con sostenido.
 // Se escribe con notas, no con posiciones: la misma figura sirve en guitarra, bajo y teclado.
 import { drawKeyboard, el, pretty, spoken } from "@saul-music/lo-kit";
@@ -66,19 +67,23 @@ export function focusPlace(node, place, { keys = DEFAULT_KEYS, keyLabel } = {}) 
  * @param {"explore"|"try"} [o.mode]
  * @param {string[]} [o.notes]  notas marcadas (explore), en clave americana
  * @param {string} [o.ask]  la nota que se pide (try)
+ * @param {string[]} [o.given]  notas de partida, marcadas desde el principio (try)
+ * @param {string} [o.prompt]  la consigna (try); por omisión, «Busca C (se dice Do).»
  * @param {[number, number]} [o.frets]  tramo de trastes en guitarra y bajo
  * @param {[number, number]} [o.keys]  tramo del teclado (MIDI; tecla blanca en los extremos)
  * @param {(midi: number) => void} [o.play]  hace sonar una nota con el instrumento
  * @param {() => number} [o.width]  ancho de la ventana (para elegir la orientación del mástil)
  * @returns {HTMLElement}
  */
-export function instrumentFigure({ instrument = "guitar", mode = "explore", notes = [], ask, frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, play = () => {}, width = () => globalThis.innerWidth ?? 1024 } = {}) {
+export function instrumentFigure({ instrument = "guitar", mode = "explore", notes = [], ask, given = [], prompt, frets = DEFAULT_FRETS, keys = DEFAULT_KEYS, play = () => {}, width = () => globalThis.innerWidth ?? 1024 } = {}) {
   const isKeys = instrument === "keyboard";
   const tuning = TUNINGS[instrument] ?? GUITAR_TUNING;
   const trying = mode === "try";
-  const noteName = spellingOf(trying ? [ask] : notes);
+  const noteName = spellingOf(trying ? [ask, ...given] : notes);
+  // Con consigna propia, el error la repite en vez de nombrar la nota pedida.
+  const again = prompt ?? `Busca ${pretty(ask)}.`;
   const say = el("p", { class: "lo-ins__say", "aria-live": "polite" },
-    trying ? `Busca ${pretty(ask)} (se dice ${spoken(ask)}).` : `Toca ${isKeys ? "cualquier tecla" : "cualquier traste"} para oírlo y ver su nombre.`);
+    trying ? (prompt ?? `Busca ${pretty(ask)} (se dice ${spoken(ask)}).`) : `Toca ${isKeys ? "cualquier tecla" : "cualquier traste"} para oírlo y ver su nombre.`);
   const stage = el("div", { class: "lo-ins__board" });
   const reveal = trying ? el("button", { class: "lo-btn lo-btn--ghost lo-btn--sm lo-ins__reveal", type: "button", onclick: showAnswer }, "Ver la respuesta") : "";
   const span = isKeys ? keys : frets;
@@ -97,6 +102,7 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
     if (isKeys) {
       const out = new Map();
       if (!trying) for (const m of keysOf(notes, keys)) out.set(m, { midi: m, kind: "source", label: noteName(m) });
+      if (trying) for (const m of keysOf(given, keys)) out.set(m, { midi: m, kind: "source", label: noteName(m) });
       if (trying && solved) for (const m of keysOf([ask], keys)) out.set(m, { midi: m, kind: "answer", label: ask });
       // Lo tocado se marca con su nombre; si ya estaba marcado, queda como estaba.
       if (touched && !out.has(touched.midi)) out.set(touched.midi, { midi: touched.midi, kind: trying && !solved && missed ? "miss" : "hint", label: noteName(touched.midi) });
@@ -104,6 +110,7 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
     }
     const out = [];
     if (!trying) for (const p of positionsOf(notes, tuning, frets)) out.push({ kind: same(p, touched) ? "touch" : "note", string: p.string, fret: p.fret, label: pretty(noteName(p.midi)) });
+    if (trying) for (const p of positionsOf(given, tuning, frets)) out.push({ kind: "source", string: p.string, fret: p.fret, label: pretty(noteName(p.midi)) });
     if (trying && solved) for (const p of positionsOf([ask], tuning, frets)) out.push({ kind: "answer", string: p.string, fret: p.fret, label: pretty(ask) });
     if (touched && !out.some((m) => same(m, touched))) {
       out.push({ kind: trying && !solved && missed ? "miss" : "touch", string: touched.string, fret: touched.fret, label: pretty(noteName(touched.midi)) });
@@ -141,7 +148,7 @@ export function instrumentFigure({ instrument = "guitar", mode = "explore", note
         if (reveal) reveal.disabled = true;
       } else {
         missed = true;
-        say.textContent = `Esa es ${said(name)}${place}. Busca ${pretty(ask)}.`;
+        say.textContent = `Esa es ${said(name)}${place}. ${again}`;
       }
     } else {
       say.textContent = `${said(name)}${place}.`;

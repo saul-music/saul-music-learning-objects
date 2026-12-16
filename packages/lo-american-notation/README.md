@@ -35,7 +35,7 @@ pedida. Al final, el puntaje y un repaso de los errores.
 
 - Ninguno: es el primer juego del recorrido.
 
-Prepara para: [El misterio de E#](../lo-intervals/README.md).
+Prepara para: [Ladrillos de la armonía](../lo-intervals/README.md).
 
 ## Uso
 

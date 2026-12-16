@@ -27,7 +27,7 @@ Retroalimentación inmediata con la escalera, el teclado y el arpegio sonando; a
 
 ## Prerrequisitos
 
-- [El misterio de E#](../lo-intervals/README.md): medios tonos e intervalos (3ª mayor, 3ª menor, 5ª justa).
+- [Ladrillos de la armonía](../lo-intervals/README.md): medios tonos e intervalos (3ª mayor, 3ª menor, 5ª justa).
 
 Prepara para: [Luz y sombra](../lo-major-minor-ear/README.md), [Manos de acorde](../lo-chord-shapes/README.md).
 

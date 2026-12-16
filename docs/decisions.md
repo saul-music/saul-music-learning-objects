@@ -443,3 +443,27 @@ teclado, aunque se aprendiera en guitarra o en bajo, y no usaba el instrumento e
 - **Versiones:** `lo-kit` 0.1.2, `instruments` 0.1.1 y `lo-american-notation` 0.1.1, sin publicar: la rama acumula los arreglos
   de los diez juegos de Básico antes de un solo PR (C87).
 
+## O38 · Lecciones 2 y 3 del Básico: «Ladrillos de la armonía» y «Enarmonía» (2026-12-16)
+
+Tercer arreglo del recorrido Básico de C87. El usuario decidió de a una: dos lecciones con un objetivo cada una, los nombres, E#
+solo como curiosidad y reconocer los dos nombres de cada tecla negra con una sola regla (la tonalidad decide).
+
+- **`lo-intervals` 0.2.0, «Ladrillos de la armonía»** (antes «El misterio de E#»; el id del paquete no cambia): tres preguntas en
+  tu instrumento.
+  - **Toca la distancia (4 de cada 10):** «Medio tono arriba de E» (o un tono, arriba o abajo) con la nota de partida marcada. Vale
+    cualquier lugar con esa altura exacta; si se toca la nota correcta en otra octava, el mensaje lo dice.
+  - **Cuenta los medios tonos (3 de 10):** dos notas marcadas en una cuerda o en el teclado (de 1 a 5 medios tonos) y cuatro
+    alternativas; al responder se numeran los pasos.
+  - **De oído (3 de 10):** suenan dos notas, una tras otra y juntas; se elige entre 3ª menor, 3ª mayor, 5ª justa y octava.
+  - Sale `tonal`: la teoría usa la de `instruments`.
+- **`lo-enharmonic-spelling` 0.2.0, «Enarmonía: mismo sonido, otro nombre»** (antes «Nombra bien la nota»): mitad «Toca Eb»
+  (o D#: el mismo lugar) y mitad «¿Qué otro nombre tiene?» con la tecla marcada. Ya no pregunta por E#, B#, Cb ni Fb; quedan en
+  los metadatos como curiosidad. Se retira «subiendo #, bajando b».
+- **`instruments` 0.1.1, «toca la nota» compartido:** `tapAnswer` (el dibujo que se toca para responder, con las marcas de
+  acierto y de error) pasa de «Do es C» a la librería y lo usan los tres juegos; «Do es C» sale idéntico (60 de 60 rondas). La
+  figura de las diapositivas suma `given` (notas de partida marcadas) y `prompt` (una consigna que no nombra la nota pedida).
+- **`lo-kit` 0.1.2:** una marca del teclado puede llevar los dos nombres de una tecla («C#/Db»), uno sobre el otro.
+- **Portadas y metadatos nuevos** en los dos juegos, con variantes de teclado y bajo (O30). `lo-arpeggios` pasa a 0.1.1 y
+  `lo-fretboard-notes` (0.1.2, ya sin publicar) solo cambian el nombre de su prerrequisito.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
