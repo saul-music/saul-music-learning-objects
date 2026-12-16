@@ -4,10 +4,11 @@
 
 ## Paso actual
 
-- **Lo pedido junto suena junto y las muestras se bajan antes (O34, `audio` 0.2.0; en rama `fix/audio-sincronizado`):** un acorde,
+- **Lo pedido junto suena junto y las muestras se bajan antes (O34, `audio` 0.2.0; en producción desde 2026-12-15, PR #33):** un acorde,
   un arpegio o la guitarra y el bajo parten desde una sola hora aunque sus muestras lleguen desordenadas; `prefetch()` baja sin
   tocar el audio. **Verificado:** 168 pruebas (10 nuevas, que fallan con el sampler anterior) y, con Aprende en local, Chromium
-  (red lenta y sin caché) y WebKit con perfil de iPhone 14. **Pendiente (no comprobado):** oído, iPhone real.
+  (red lenta y sin caché) y WebKit con perfil de iPhone 14; el pipeline de `main` publicó `audio` 0.2.0 y `lo-fretboard-notes` 0.1.1 y Aprende los
+  usa desde el site PR #223 (S169). **Pendiente (no comprobado):** oído, iPhone real.
 
 - **Ligado solo con su arco (O33, `lo-read-bars` 0.1.1):** como el sitio desde RD83. **Verificado:** pruebas. **Pendiente (no
   comprobado):** celular real; que el sitio suba al paquete nuevo.
