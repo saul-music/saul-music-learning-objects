@@ -353,3 +353,21 @@ como archivos estáticos de este repo en Firebase Hosting).
 El sitio dejó de repetir el acorde en los ligados (RD83 de la librería de render). «Lee los compases» (`lo-read-bars` 0.1.1) dibuja
 igual: solo el arco, y la explicación ya no dice que el acorde «se ve atenuado».
 
+## O34 · Lo pedido junto suena junto, y las muestras se bajan antes (2026-12-15)
+
+Sale del análisis de Aprende del control (`docs/analisis-aprende.md`, sección A): con las muestras sin bajar, el primer sonido
+«sonaba raro» porque cada nota esperaba su muestra y sonaba al llegar.
+
+- **Grupos:** todo lo que se pide en el mismo instante (un acorde, un arpegio, la guitarra y la raíz del bajo, el clic y el acorde
+  de «Lee los compases») espera todas sus muestras y parte desde una sola hora (el reloj del contexto más 20 ms). El grupo es común
+  a todos los samplers, que comparten el contexto. Si una muestra falla, el resto suena y esa se vuelve a pedir la próxima vez.
+- **«Sonando»** cuenta desde que se pide hasta que termina de verdad, también mientras espera sus muestras (antes se apagaba antes
+  de sonar y los botones de los juegos se desbloqueaban).
+- **`prefetch()`** baja las muestras (de a 6) sin crear ni reanudar el contexto de audio: se puede llamar antes de cualquier gesto
+  sin despertar la vigilancia de O28. `preload()` las decodifica (tras un gesto) usando lo ya bajado. `progress()` y
+  `onProgress()` dan el avance; `isReady()` dice si todo está listo. `play`, `chord`, `sequence` y `click` devuelven la promesa de
+  su hora de inicio. Los juegos no cambian.
+- Con `?debug=audio` el registro anota cuándo se bajaron y quedaron listas las muestras (claves nuevas `loaded`, `total`, `ms`).
+- `@saul-music/audio` 0.2.0; `lo-fretboard-notes` 0.1.1 solo por el rango de su dependencia. Cuándo se bajan las muestras lo
+  decide Aprende (S169 del site).
+

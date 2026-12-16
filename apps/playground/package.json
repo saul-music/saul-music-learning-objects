@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@saul-music/audio": "^0.1.0",
+    "@saul-music/audio": "^0.2.0",
     "@saul-music/lo-american-notation": "^0.1.0",
     "@saul-music/lo-arpeggios": "^0.1.0",
     "@saul-music/lo-barre-chords": "^0.1.0",
