@@ -1,15 +1,22 @@
 # Estado de saul-music-learning-objects
 
-> Registro vivo. Última actualización: 2026-12-15 (el instrumento dibujado y tocable en `@saul-music/instruments`, O35); antes, 2026-12-15 (lo pedido junto suena junto y las muestras se bajan antes, O34); antes, 2026-12-14 (el ligado de «Lee los compases» es solo su arco, O33); antes, 2026-12-11 (la librería pública publica sus paquetes en GitHub Packages y Aprende se va al site, O32, en producción, PR #28); antes, 2026-12-10 (Aprende como escuela con una portada y el instrumento como dato de entrada de juegos y lecciones: guitarra, teclado y bajo, O29 y O30; sin juegos libres ni playground público, O31); antes, 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
+> Registro vivo. Última actualización: 2026-12-15 (la «A» de una tabla es nota y un arreglo del kit no obliga a republicar todo, O36); antes, 2026-12-15 (el instrumento dibujado y tocable en `@saul-music/instruments`, O35); antes, 2026-12-15 (lo pedido junto suena junto y las muestras se bajan antes, O34); antes, 2026-12-14 (el ligado de «Lee los compases» es solo su arco, O33); antes, 2026-12-11 (la librería pública publica sus paquetes en GitHub Packages y Aprende se va al site, O32, en producción, PR #28); antes, 2026-12-10 (Aprende como escuela con una portada y el instrumento como dato de entrada de juegos y lecciones: guitarra, teclado y bajo, O29 y O30; sin juegos libres ni playground público, O31); antes, 2026-12-03 (vigilancia del reloj y recuperación del audio en Aprende, O28); antes, 2026-12-03 (`resume()` en cada gesto en Aprende, a prueba, O27); antes, 2026-12-02 (panel de diagnóstico de audio en Aprende con `?debug=audio`, O26); antes, 2026-11-24 (ruta Intermedio con diez lecciones y diez juegos, identidad por ruta y fondo animado, O24; antes, «Lee la partitura» archivado y «Lee los compases» en su lugar, O23; antes, path básico a diez lecciones, camino visual y el doble de tiempo, O22; antes, seis diapositivas por lección y pregunta centrada en el teléfono, O21).
 
 ## Paso actual
+
+- **La «A» de una tabla es nota (O36, `lo-kit` 0.1.1; en rama local `feat/instruments`, sin push):** la regla que separa la nota
+  de la preposición ya no se equivoca con una celda «A», listas con espacios ni «A, en movimiento»; y una dependencia interna
+  basta con que su rango incluya la versión actual. **Verificado:** 182 pruebas (la de la «A» falla con el código anterior) y la
+  regla nueva medida en las 709 frases de las lecciones de Aprende (10 cambios, todos arreglos). **Pendiente:** la rama acumula los
+  arreglos de los 10 juegos de Básico antes de un solo PR (C87); publicar.
 
 - **El instrumento dibujado y tocable (O35, `instruments` 0.1.0 y `lo-fretboard-notes` 0.1.2; en rama `feat/instruments`):** el
   mástil de «Eco en el mástil» pasa a un paquete propio con tramo de trastes y la figura de una diapositiva para explorar las notas
   o pedir una («Escúchala» en Aprende). **Verificado:** 181 pruebas (13 nuevas); el SVG y las capturas de «Eco en el mástil» idénticos a los de
   antes en guitarra y bajo a 1.280 y 390 px, en el playground y en Aprende; con Aprende en local, la lección piloto en Chromium a 390
   y 1.280 px y en WebKit con perfil de iPhone 14, en los tres instrumentos. **Pendiente:** publicar y pasar `instruments` a
-  público a mano (nace privado); oído y celular real.
+  público a mano (nace privado); oído y celular real. La rama no se sube hasta sumar los arreglos de los 10 juegos de Básico
+  (C87, para ahorrar minutos de CI).
 
 - **Lo pedido junto suena junto y las muestras se bajan antes (O34, `audio` 0.2.0; en producción desde 2026-12-15, PR #33):** un acorde,
   un arpegio o la guitarra y el bajo parten desde una sola hora aunque sus muestras lleguen desordenadas; `prefetch()` baja sin

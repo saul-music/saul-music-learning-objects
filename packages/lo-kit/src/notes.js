@@ -47,7 +47,8 @@ const LIST_MARK = /[–→(·]/;
 /**
  * ¿Es una nota este token? Con alteración o cifrado, sí. Una letra mayúscula suelta también, salvo
  * «A» y «E», que además son palabras («¿A qué…?», «e incluso») cuando abren una oración: ahí cuentan si
- * van en una lista de notas («A – C – E»), si es «E» (salvo ante «i»/«hi») o si la «A» va ante «mayor»,
+ * van en una lista de notas («A – C – E», «A C E»), si después no viene una palabra (el texto termina o sigue un signo:
+ * la celda «A» de una tabla, «A, en movimiento»), si es «E» (salvo ante «i»/«hi») o si la «A» va ante «mayor»,
  * «menor», «lleva»… A mitad de oración siempre son notas
  * («en F mayor… es una B», «De A a C#»), porque la preposición va en minúscula.
  */
@@ -58,8 +59,10 @@ function isNoteToken(text, start, token) {
   const opensSentence = before === "" || /[.:;!?¿¡«"]/.test(before);
   if (!opensSentence) return true;
   const rest = text.slice(start + 1);
-  // En una lista: «A – C – E», «E, Em y E7».
-  if (/^\s*[–→·,]\s*[A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?(?![A-Za-z0-9áéíóúñ])/.test(rest)) return true;
+  // La preposición siempre va seguida de una palabra: si el texto termina o sigue un signo, es nota.
+  if (/^\s*([.,;:)!?»"]|$)/.test(rest)) return true;
+  // En una lista: «A – C – E», «A C E», «E, Em y E7».
+  if (/^\s*(?:[–→·,]\s*|\s+)[A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?(?![A-Za-z0-9áéíóúñ])/.test(rest)) return true;
   // «E menor», «A mayor lleva…»: la «E» conjunción solo va ante «i»/«hi», y la «A» preposición ante otras palabras.
   return token === "E"
     ? !/^\s+[iíIÍhH]/.test(rest)

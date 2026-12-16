@@ -17,13 +17,32 @@ describe("paquetes publicables (O32)", () => {
     }
   });
 
+  // Un rango `^x.y.z` que incluye la versión actual (O36): un arreglo menor del kit no obliga a republicar a quien lo usa.
+  const caretIncludes = (range, version) => {
+    const m = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(range);
+    if (!m) return false;
+    const [a, b, c] = m.slice(1).map(Number);
+    const [x, y, z] = version.split(".").map(Number);
+    if (a !== x) return false;
+    if (a === 0) return b === y && c <= z; // en 0.x, el número del medio cambia la compatibilidad
+    return b < y || (b === y && c <= z);
+  };
+
+  it("sabe qué versiones entran en un rango ^", () => {
+    expect(caretIncludes("^0.1.0", "0.1.1")).toBe(true);
+    expect(caretIncludes("^0.1.0", "0.2.0")).toBe(false);
+    expect(caretIncludes("^0.1.2", "0.1.1")).toBe(false);
+    expect(caretIncludes("^1.2.0", "1.3.0")).toBe(true);
+    expect(caretIncludes("*", "0.1.0")).toBe(false);
+  });
+
   it("las dependencias internas apuntan a versiones publicadas, no a `*`", () => {
     const versions = Object.fromEntries(packages.map((p) => [p.name, p.version]));
     for (const p of packages) {
       for (const [dep, range] of Object.entries(p.dependencies ?? {})) {
         if (!dep.startsWith("@saul-music/")) continue;
         expect(versions[dep], `${p.name} -> ${dep}`).toBeDefined();
-        expect(range).toBe(`^${versions[dep]}`);
+        expect(caretIncludes(range, versions[dep]), `${p.name} -> ${dep}: ${range} no incluye ${versions[dep]}`).toBe(true);
       }
     }
   });

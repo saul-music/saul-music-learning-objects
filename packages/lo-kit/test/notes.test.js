@@ -44,6 +44,12 @@ describe("tipografía de notas", () => {
     expect(notes("E menor: E (1ª) · G (3ª)")).toEqual(["E", "E", "G"]);
     expect(notes("De A a C# hay 4 semitonos")).toEqual(["A", "C#"]);
     expect(notes("A veces suena bien. A 4 semitonos. ¿A qué nota? E incluso.")).toEqual([]);
+    // Una «A» que abre el texto y no va seguida de una palabra es nota: la celda de una tabla, una lista con espacios.
+    expect(notes("A")).toEqual(["A"]);
+    expect(notes("A C E")).toEqual(["A", "C", "E"]);
+    expect(notes("A, en movimiento")).toEqual(["A"]);
+    expect(notes("Las mismas notas que Am7: A C E G.")).toEqual(["Am7", "A", "C", "E", "G"]);
+    expect(notes("A 4 medios tonos de la raíz es mayor. Aísla el cambio.")).toEqual([]);
     expect(prettyText("con # y b")).toBe("con ♯ y ♭");
     expect(prettyText("# se dice sostenido y b se dice bemol")).toBe("♯ se dice sostenido y ♭ se dice bemol");
     expect(prettyText("Do# no es Bb ni b")).toBe("Do# no es B♭ ni b");

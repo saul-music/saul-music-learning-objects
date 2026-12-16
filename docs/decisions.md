@@ -394,3 +394,21 @@ Paso 2 de las correcciones de Aprende (C87 del control): las diapositivas suman 
   - El foco vuelve al lugar tocado solo si se tocó con el teclado.
 - **Fuera de este paso:** dibujar la forma de un acorde en el mástil, cuerda por cuerda (lo pedirá «Manos de acorde»).
 
+## O36 · La «A» de una tabla es nota, y un arreglo del kit no obliga a republicar todo (2026-12-15)
+
+Pedido del usuario al revisar la lección piloto de C87: en la tabla de equivalencias de «Do es C», la «A» salía como texto y las
+demás letras como notas.
+
+- **Causa:** `notesIn` (`lo-kit`, `notes.js`) toma una «A» mayúscula que abre el texto o una oración por la preposición del
+  español («A veces…», «A 4 medios tonos…») salvo que le siga una lista con guion, flecha, punto medio o coma, o una palabra como
+  «mayor». Cada celda de una tabla es un texto aparte, así que la celda «A» no tenía nada después y quedaba como preposición. Lo
+  mismo pasaba con listas separadas solo por espacios («A C E», «…que Am7: A C E G.») y con «A, en movimiento». Medido en las 709
+  frases de las lecciones de Aprende: 10 lugares, todos de ese tipo.
+- **Regla nueva:** la preposición siempre va seguida de una palabra. Si tras la «A» el texto termina o viene un signo, es nota, y
+  una lista también puede separarse solo con espacios. En las 709 frases corrige los 10 lugares y no cambia ningún otro («A
+  veces», «A 4 medios tonos» y «Aísla» siguen como texto). `lo-kit` 0.1.1.
+- **Versiones internas:** hasta ahora cada paquete debía pedir exactamente `^` y la versión actual de otro paquete del repo, así
+  que un arreglo del kit obligaba a publicar de nuevo los 25 paquetes que lo usan. Desde aquí basta un rango `^` que **incluya** la
+  versión actual (en 0.x, el mismo número del medio): `^0.1.0` acepta `lo-kit` 0.1.1. Un cambio que rompa la compatibilidad sigue
+  subiendo el número del medio y obliga a mover los rangos.
+
