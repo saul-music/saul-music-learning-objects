@@ -36,6 +36,11 @@ export function fitBass(midis) {
   return midis.map((m) => m - 12 * k);
 }
 
+/** El avance de la descarga de varios samplers, sumado. */
+function sumProgress(samplers) {
+  return samplers.map((s) => s.progress()).reduce((a, p) => ({ loaded: a.loaded + p.loaded, total: a.total + p.total }), { loaded: 0, total: 0 });
+}
+
 /** Une los avisos de «sonando» de varios samplers en uno solo, sin repetir el mismo valor. */
 function joinSounding(samplers, fn) {
   // Parte del estado real: un juego que se abre mientras algo suena tiene que enterarse cuando termine.
@@ -65,14 +70,23 @@ export function createInstrumentSound(instrument, { baseUrl, factory = createSam
   if (instrument !== "bass") return make("guitar", GUITAR_NYLON_NOTES);
   const bass = make("bass", BASS_NOTES);
   const guitar = make("guitar", GUITAR_NYLON_NOTES);
+  const both = [bass, guitar];
   return {
-    preload: () => Promise.all([bass.preload(), guitar.preload()]),
+    prefetch: () => Promise.all(both.map((s) => s.prefetch())),
+    preload: () => Promise.all(both.map((s) => s.preload())),
+    progress: () => sumProgress(both),
+    onProgress(fn) {
+      const offs = both.map((s) => s.onProgress(() => fn(sumProgress(both))));
+      return () => offs.forEach((off) => off());
+    },
+    isReady: () => both.every((s) => s.isReady()),
     play: (midi, o) => bass.play(fitBass([midi])[0], o),
     sequence: (midis, o) => bass.sequence(fitBass(midis), o),
-    chord(midis, o = {}) {
-      guitar.chord(midis, o);
-      bass.play(bassRoot(midis), { delay: o.delay ?? 0, duration: o.duration ?? 2.4, gain: 0.85 });
-    },
+    // La guitarra y la raíz del bajo se piden en el mismo instante: parten juntas (O34).
+    chord: (midis, o = {}) => Promise.all([
+      guitar.chord(midis, o),
+      bass.play(bassRoot(midis), { delay: o.delay ?? 0, duration: o.duration ?? 2.4, gain: 0.85 }),
+    ]).then(([t]) => t),
     click: (o) => bass.click(o),
     isSounding: () => bass.isSounding() || guitar.isSounding(),
     onSounding: (fn) => joinSounding([bass, guitar], fn),

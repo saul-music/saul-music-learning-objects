@@ -9,7 +9,8 @@ export const FLAG_KEY = "acordia-audio-debug";
 export const MAX_EVENTS = 200;
 
 // Lo único que puede entrar a una entrada del registro. Todo lo demás se descarta.
-const ALLOWED_KEYS = ["state", "visibility", "session", "sessionState", "clock", "rate", "persisted", "error", "test", "heard"];
+// `loaded`, `total` y `ms`: cuántas muestras se bajaron o quedaron listas y cuánto tardó (O34).
+const ALLOWED_KEYS = ["state", "visibility", "session", "sessionState", "clock", "rate", "persisted", "error", "test", "heard", "loaded", "total", "ms"];
 const MAX_TEXT = 40;
 
 /** Deja solo claves permitidas con valores simples y cortos. */
