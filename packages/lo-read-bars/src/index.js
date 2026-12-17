@@ -146,7 +146,7 @@ function toQuiz(t) {
   const bars = t.bars;
   const replay = { label: "▶ Oír el compás", play: playBar(bars[t.correct]) };
   return {
-    ...base, eyebrow: "De oído", big: "♪", ask: "Escucha el compás. ¿Cuál de estas casillas es?",
+    ...base, eyebrow: "De oído · suena dos veces", big: "× 2", ask: "Escucha el compás. ¿Cuál de estas casillas es?",
     choices: bars.map((b, i) => ({ text: `Casilla ${i + 1}`, figure: true, node: () => barNode(b) })),
     onShow: replay.play, replay,
   };

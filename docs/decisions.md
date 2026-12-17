@@ -694,7 +694,8 @@ la actividad para potenciar el oído, las divisiones y los símbolos. Decidido d
   - **Dicta el compás (5 de 10):** suena un compás con el clic y un compás de cuenta, y se marca cada casilla (una por tiempo o por mitad)
     como golpe, sigue o silencio; «Comprobar» se activa con todo marcado; se puede repetir; al comprobar se ve el compás real y cada marca en
     verde o rojo, con el texto de qué era. Etapas: 1) dos mitades, 2) cuatro tiempos con arcos y silencios, 3) también 3/4.
-  - **¿Qué casilla suena? (2 de 10):** las tres casillas tienen siempre distinta cantidad de golpes.
+  - **¿Qué casilla suena? (2 de 10):** las tres casillas tienen siempre distinta cantidad de golpes. Como el compás suena dos veces, la pregunta
+    muestra «× 2» (el mismo signo de la grilla) y «suena dos veces».
   - **Lee la grilla (3 de 10):** las de siempre; los símbolos suenan al responder (el arco mantiene el acorde del compás anterior).
   - Se quita «Toca el compás» (y con él `instruments` de sus dependencias).
 - **Lección (S182):** «Escucha las divisiones» (uno, dos y cuatro golpes), «El arco y el silencio también se oyen» y «Dicta lo que oyes»; las
