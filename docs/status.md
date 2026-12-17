@@ -4,20 +4,20 @@
 
 ## Paso actual
 
-- **Paquete `lo-figures` y marca de agua (O48; en rama local `feat/instruments`, sin push):** figuras de diapositiva como paquete público sin contenido; franja «© Acordia · CC BY 4.0 · uso pedagógico» en el marco de todo juego (`lo-kit` 0.1.3). **Verificado:** 280 pruebas, `artifactory` 0, fit C88 sin cambios por la marca. **Pendiente (no comprobado):** Firefox, celular real; publicar `lo-figures` y `lo-kit` 0.1.3.
-- **«Lee los compases» se dicta de oído (O47, reemplaza a O46; `lo-read-bars` 0.3.0 y `audio` 0.3.0; en rama local `feat/instruments`, sin push):**
+- **Paquete `lo-figures` y marca de agua (O48; en producción desde 2026-12-16 (PR #35)):** figuras de diapositiva como paquete público sin contenido; franja «© Acordia · CC BY 4.0 · uso pedagógico» en el marco de todo juego (`lo-kit` 0.1.3). **Verificado:** 280 pruebas, `artifactory` 0, fit C88 sin cambios por la marca. **Pendiente (no comprobado):** Firefox, celular real; publicar `lo-figures` y `lo-kit` 0.1.3.
+- **«Lee los compases» se dicta de oído (O47, reemplaza a O46; `lo-read-bars` 0.3.0 y `audio` 0.3.0; en producción desde 2026-12-16 (PR #35)):**
   «Dicta el compás» (golpe, sigue o silencio por casilla, con clic y por etapas), casilla que suena con distinta cantidad de golpes y lectura de la
   grilla con sonido. `audio` suma `sustain` (la nota se sostiene y se corta). **Verificado:** 266 pruebas, partidas en Chromium y WebKit, C88.
   **Pendiente (no comprobado):** oído en un celular real (que silencio y arco se distingan), Firefox.
-- **«Disminuidos y aumentados» en tu instrumento (O45; `lo-dim-aug` 0.2.0; en rama local `feat/instruments`, sin push):** diez preguntas por
+- **«Disminuidos y aumentados» en tu instrumento (O45; `lo-dim-aug` 0.2.0; en producción desde 2026-12-16 (PR #35)):** diez preguntas por
   etapas (disminuido contra menor, aumentado contra mayor, los cuatro): mover la 5ª tocando, nombrar la forma y oír cuál suena; guitarra
   (tríada móvil de tres cuerdas), teclado y bajo. **Verificado:** 261 pruebas, partidas en Chromium y WebKit en los tres instrumentos,
   C88 en tres tamaños. **Pendiente (no comprobado):** oído, celular real y Firefox.
-- **«Acordes de quinta» en tu instrumento (O44; `lo-power-chords` 0.2.0; en rama local `feat/instruments`, sin push):** diez preguntas
+- **«Acordes de quinta» en tu instrumento (O44; `lo-power-chords` 0.2.0; en producción desde 2026-12-16 (PR #35)):** diez preguntas
   con las doce raíces: «Arma el acorde» (raíz y 5ª en el mástil, las teclas o el bajo), «¿Es X, Xm o X5?» y «¿Tiene 3ª?» de oído.
   **Verificado:** 255 pruebas, partidas en Chromium y WebKit en los tres instrumentos, C88 en tres tamaños. **Pendiente (no
   comprobado):** oído, celular real y Firefox.
-- **«Manos de acorde» en tu instrumento y con cejilla (O43; `lo-chord-shapes` 0.2.0, `chord-core` 0.1.1; en rama local `feat/instruments`, sin push):**
+- **«Manos de acorde» en tu instrumento y con cejilla (O43; `lo-chord-shapes` 0.2.0, `chord-core` 0.1.1; en producción desde 2026-12-16 (PR #35)):**
   diez preguntas en tres tipos (armar el acorde tocando cada cuerda en su traste, qué acorde es un diagrama y qué nota suena en un
   lugar marcado) y por etapas (G, C, D, Em y Am; después A, E y Dm; al final F y Bm con cejilla), sin séptimas. El mástil dibuja
   la cejilla (`barres` en `instruments`). **Verificado:** 246 pruebas y el build; partidas completas en el playground y en Aprende,
@@ -25,7 +25,7 @@
   otro traste, otra octava en el bajo, la cejilla al revelar F y Bm); cada pregunta cabe en 360 × 560, 390 × 664 y 1.366 × 768
   (0 de 180 estados sin caber; el lugar más chico que se toca baja a 20 px en 360 × 560, como en la lección 6). **Pendiente (no
   comprobado):** oído, celular real y Firefox.
-- **«Luz y sombra» con el oído y tu instrumento (O42; `lo-major-minor-ear` 0.2.0; en rama local `feat/instruments`, sin push):**
+- **«Luz y sombra» con el oído y tu instrumento (O42; `lo-major-minor-ear` 0.2.0; en producción desde 2026-12-16 (PR #35)):**
   diez preguntas en guitarra, bajo o teclado, en tres tipos mezclados (¿mayor o menor?, con el acorde en tu instrumento y el
   opuesto para comparar al responder; el acorde marcado de una progresión sintética, con la casilla que suena iluminada; tocar la
   3ª que se oyó desde la raíz marcada) y por etapas: los abiertos que más usan los temas, después en otra posición (cejilla,
@@ -37,8 +37,7 @@
   para tocar: 20 px, teclado en 360 × 560). Las lecciones 1 a 5 sin fallas. Revisado en local por el usuario («todo bien este
   juego»). **Pendiente (no comprobado):** oído y celular real; publicar con el resto de Básico (C87).
 
-- **«Escalera del acorde» en tu instrumento (O41; `lo-arpeggios` 0.2.0 e `instruments` 0.1.1; en rama local `feat/instruments`,
-  sin push):** diez preguntas en guitarra, bajo o teclado, en tres tipos mezclados (armar el arpegio tocando la 1ª, la 3ª, la 5ª
+- **«Escalera del acorde» en tu instrumento (O41; `lo-arpeggios` 0.2.0 e `instruments` 0.1.1; en producción desde 2026-12-16 (PR #35)):** diez preguntas en guitarra, bajo o teclado, en tres tipos mezclados (armar el arpegio tocando la 1ª, la 3ª, la 5ª
   y la 8ª en orden; tocar la 3ª, la 5ª o la 8ª de una raíz marcada; decir qué paso es una nota marcada) y con los acordes que más
   usan los temas, por etapas. La figura de las diapositivas acota sus marcas a lugares exactos (`places`). **Verificado:** 217
   pruebas y el build; en Aprende (vista previa local), partidas completas con tres semillas en Chromium a 390 y 1.280 px y en
@@ -50,8 +49,7 @@
   juegos) sin fallas. **Pendiente (no comprobado):** revisión del usuario, oído y celular real; publicar con el resto de Básico
   (C87).
 
-- **Cada pregunta cabe en la pantalla (O40; `lo-kit` 0.1.2, `instruments` 0.1.1 y `lo-arpeggios` 0.1.1; en rama local
-  `feat/instruments`, sin push):** modo ajustado con `data-lo-fit` (cuatro filas: marcador, tarjeta, figura con alternativas y
+- **Cada pregunta cabe en la pantalla (O40; `lo-kit` 0.1.2, `instruments` 0.1.1 y `lo-arpeggios` 0.1.1; en producción desde 2026-12-16 (PR #35)):** modo ajustado con `data-lo-fit` (cuatro filas: marcador, tarjeta, figura con alternativas y
   la barra), figuras que se achican hasta lugares de 24 px, un paso «apretado» si aun así no cabe, barra fija abajo con el
   comentario, los botones para oír, «Reproduciendo…» y «Siguiente», y una ✕ que avisa con `lo:exit`. El mástil vertical de
   guitarra pasa a trastes cuadrados (633 de alto en vez de 760). **Verificado:** 208 pruebas y el build; en Aprende (vista previa
@@ -65,8 +63,7 @@
   (Chromium y WebKit). **Pendiente (no comprobado):** celular real (Safari y Chrome, con su barra que aparece y desaparece),
   girar el teléfono con una pregunta abierta, y la revisión del usuario.
 
-- **«Eco en el mástil» por todo el mástil (O39; `lo-fretboard-notes` 0.2.0, `lo-kit` 0.1.2 e `instruments` 0.1.1; en rama local
-  `feat/instruments`, sin push):** diez preguntas en tres etapas (hasta el traste 5, hasta el 12 y con sostenidos y bemoles; en
+- **«Eco en el mástil» por todo el mástil (O39; `lo-fretboard-notes` 0.2.0, `lo-kit` 0.1.2 e `instruments` 0.1.1; en producción desde 2026-12-16 (PR #35)):** diez preguntas en tres etapas (hasta el traste 5, hasta el 12 y con sostenidos y bemoles; en
   el teclado, una octava, dos y las negras) y tres tipos mezclados: tocar una nota en la cuerda pedida, decir qué nota es un traste
   marcado y tocar el eco de una nota marcada sin nombre. **Verificado:** 195 pruebas y el build; partidas completas en el
   playground y en Aprende (Chromium a 390 y 1.280 px y WebKit con perfil de iPhone 14, en los tres instrumentos: las etapas, la
@@ -75,15 +72,14 @@
   3 sin cambios. **Pendiente:** revisión del usuario, oído, celular real; publicar con el resto de Básico (C87).
 
 - **«Ladrillos de la armonía» y «Enarmonía» (O38; `lo-intervals` 0.2.0, `lo-enharmonic-spelling` 0.2.0, `instruments` 0.1.1 y
-  `lo-kit` 0.1.2; en rama local `feat/instruments`, sin push):** tocar medio tono o un tono desde una nota marcada, contar medios
+  `lo-kit` 0.1.2; en producción desde 2026-12-16 (PR #35)):** tocar medio tono o un tono desde una nota marcada, contar medios
   tonos y reconocer intervalos de oído; tocar una nota escrita con sostenido o con bemol y decir su otro nombre. «Toca la nota»
   compartido en `instruments`. **Verificado:** 195 pruebas y el build; partidas completas de los dos juegos en el playground
   (Chromium a 390 y 1.280 px y WebKit con perfil de iPhone 14, en los tres instrumentos: aciertos, errores, la nota en otra
   octava, los pasos numerados, sin desplazamiento lateral ni errores de página); «Do es C» con el mismo dibujo que antes (60 de 60
   rondas). **Pendiente:** revisión del usuario, oído, celular real; publicar con el resto de Básico (C87).
 
-- **«Do es C» se juega en tu instrumento (O37; `lo-american-notation` 0.1.1, `lo-kit` 0.1.2 e `instruments` 0.1.1; en rama local
-  `feat/instruments`, sin push):** «Encuentra la nota» en la guitarra, el bajo o el teclado, y las preguntas de letra con la nota
+- **«Do es C» se juega en tu instrumento (O37; `lo-american-notation` 0.1.1, `lo-kit` 0.1.2 e `instruments` 0.1.1; en producción desde 2026-12-16 (PR #35)):** «Encuentra la nota» en la guitarra, el bajo o el teclado, y las preguntas de letra con la nota
   marcada en el instrumento; el cuestionario acepta una figura que se toca; de paso, la «C» de «¿Cómo…?», «A se dice La» y la
   marca de error del teclado. **Verificado:** 185 pruebas (las nuevas del kit fallan con el código anterior); partidas completas
   en el playground y en Aprende (Chromium a 390 y 1.280 px y WebKit con perfil de iPhone 14, en los tres instrumentos: aciertos,
@@ -91,7 +87,7 @@
   la lección piloto y «Eco en el mástil» con el mismo dibujo que antes. **Pendiente:** revisión del usuario, oído, celular real;
   publicar con el resto de Básico (C87).
 
-- **La «A» de una tabla es nota (O36, `lo-kit` 0.1.1; en rama local `feat/instruments`, sin push):** la regla que separa la nota
+- **La «A» de una tabla es nota (O36, `lo-kit` 0.1.1; en producción desde 2026-12-16 (PR #35)):** la regla que separa la nota
   de la preposición ya no se equivoca con una celda «A», listas con espacios ni «A, en movimiento»; y una dependencia interna
   basta con que su rango incluya la versión actual. **Verificado:** 182 pruebas (la de la «A» falla con el código anterior) y la
   regla nueva medida en las 709 frases de las lecciones de Aprende (10 cambios, todos arreglos). **Pendiente:** la rama acumula los
