@@ -1,4 +1,4 @@
-// OA «Estudia un tema Original»: el juego usa la pieza compartida de la ruta Intermedio (chord-core).
+// OA «Estudia un tema»: el juego usa la pieza compartida de la ruta Intermedio (chord-core).
 import { mountTheoryGame } from "@saul-music/chord-core";
 import { makeQuestion } from "./theory.js";
 

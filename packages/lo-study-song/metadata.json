@@ -1,9 +1,9 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-study-song",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "general": {
-    "title": "Estudia un tema Original",
+    "title": "Estudia un tema",
     "subtitle": "Ordena tu práctica",
     "description": "Aprende a organizar el estudio de un tema Original: por dónde empezar, cómo repetir una parte y qué familia es cada acorde nuevo.",
     "language": "es",
