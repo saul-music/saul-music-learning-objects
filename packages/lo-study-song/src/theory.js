@@ -1,4 +1,4 @@
-// Lógica de «Estudia un tema Original»: ordenar la práctica y saber a qué familia pertenece cada acorde. Sin DOM ni audio.
+// Lógica de «Estudia un tema»: ordenar la práctica y saber a qué familia pertenece cada acorde. Sin DOM ni audio.
 import { buildChoices, nameOf, notesOf, pick, pickRoot, shuffle } from "@saul-music/chord-core/theory";
 
 export const FAMILIES = {

@@ -1,6 +1,6 @@
-# Estudia un tema Original
+# Estudia un tema
 
-![Portada de «Estudia un tema Original»](cover.svg)
+![Portada de «Estudia un tema»](cover.svg)
 
 **Ordena tu práctica** · teoría · 6 min
 
