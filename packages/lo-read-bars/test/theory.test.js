@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barBeats, chordBeats, chordMidis, COLUMNS, hits, judgeStep, makeBar, makeQuestion, playQuestion, restBeats, rootOf, stageOf } from "../src/theory.js";
+import { barBeats, chordBeats, chordMidis, COLUMNS, dictateQuestion, dictationFeedback, earQuestion, hits, judgeDictation, makeBar, makeQuestion, restBeats, stageOf } from "../src/theory.js";
 
 const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32);
 
@@ -38,7 +38,7 @@ describe("Lee los compases", () => {
       const q = makeQuestion(rng, "guitar", { round: 1 + (i % 10), rounds: 10 });
       seen.add(q.type);
       expect(q.explain.length).toBeGreaterThan(10);
-      if (q.type === "play") continue;
+      if (q.type === "dictate") { expect(q.explain.length).toBeGreaterThan(10); continue; }
       expect(new Set(q.choices).size).toBe(q.choices.length);
       expect(q.choices[q.correct]).toBe(q.answer);
       expect(q.explain.length).toBeGreaterThan(10);
@@ -52,7 +52,7 @@ describe("Lee los compases", () => {
       if (q.type === "meter") expect(q.answer).toBe(String(q.bar.meter));
       if (q.type === "ear") expect(q.bars).toHaveLength(3);
     }
-    expect([...seen].sort()).toEqual(["ear", "meter", "next", "order", "play", "section", "split", "symbol"]);
+    expect([...seen].sort()).toEqual(["dictate", "ear", "meter", "next", "order", "section", "split", "symbol"]);
   });
   it("sin texto de partitura: nada de %, _ ni guiones en lo que ve el usuario", () => {
     const rng = seeded(5);
@@ -62,35 +62,49 @@ describe("Lee los compases", () => {
     }
   });
 
-  it("Toca el compás: cada parte pide su acción y los ligados y silencios solo salen en las etapas 2 y 3", () => {
+  it("etapas: 1 mitades, 2 cuatro tiempos, 3 también 3/4", () => {
     expect(stageOf(1, 10)).toBe(1);
     expect(stageOf(5, 10)).toBe(2);
     expect(stageOf(8, 10)).toBe(3);
-    expect(rootOf("Am")).toBe("A");
-    expect(rootOf("F")).toBe("F");
-    const rng = seeded(21);
-    const kinds = { 1: new Set(), 2: new Set(), 3: new Set() };
-    for (let i = 0; i < 600; i++) {
-      const stage = 1 + (i % 3);
-      const q = playQuestion(rng, "guitar", stage);
-      expect(q.steps).toHaveLength(q.bar.slots.length);
-      expect(q.steps.reduce((n, x) => n + x.beats, 0)).toBe(q.bar.meter);
-      expect(q.steps[0].kind).toBe("chord");
-      q.steps.forEach((x) => kinds[stage].add(x.kind));
-      for (const x of q.steps) expect(x.kind === "chord" ? x.root : null).toBe(x.kind === "chord" ? rootOf(x.chord) : null);
-    }
-    expect(kinds[1].has("rest")).toBe(false);
-    expect(kinds[2].has("rest") && kinds[2].has("tie")).toBe(true);
   });
 
-  it("juzgar una parte: la raíz del acorde, el ligado o el silencio", () => {
-    const chord = { kind: "chord", chord: "Am", root: "A", beats: 2 };
-    expect(judgeStep(chord, { kind: "chord", chroma: 9 })).toBe("right");
-    expect(judgeStep(chord, { kind: "chord", chroma: 7 })).toBe("wrongNote");
-    expect(judgeStep(chord, { kind: "tie" })).toBe("wrongKind");
-    expect(judgeStep({ kind: "tie", beats: 1 }, { kind: "tie" })).toBe("right");
-    expect(judgeStep({ kind: "tie", beats: 1 }, { kind: "rest" })).toBe("wrongKind");
-    expect(judgeStep({ kind: "rest", beats: 1 }, { kind: "rest" })).toBe("right");
-    expect(judgeStep({ kind: "rest", beats: 1 }, { kind: "chord", chroma: 0 })).toBe("wrongKind");
+  it("Dicta el compás: la solución sale del dibujo y cada etapa suma símbolos", () => {
+    const rng = seeded(21);
+    const kinds = { 1: new Set(), 2: new Set(), 3: new Set() };
+    const meters = new Set();
+    for (let i = 0; i < 600; i++) {
+      const stage = 1 + (i % 3);
+      const q = dictateQuestion(rng, stage);
+      expect(q.solution).toHaveLength(q.bar.slots.length);
+      expect(q.solution[0]).toBe("hit");
+      expect(q.bar.slots.reduce((n, x) => n + x.beats, 0)).toBe(q.bar.meter);
+      q.solution.forEach((m) => kinds[stage].add(m));
+      if (stage === 1) expect(q.bar.slots.map((x) => x.beats)).toEqual([2, 2]);
+      meters.add(q.bar.meter);
+      expect(q.explain).toMatch(/golpe|sigue|silencio/);
+    }
+    expect([...kinds[1]].sort()).toEqual(["hit", "rest", "tie"]);
+    expect(kinds[2].has("rest") && kinds[2].has("tie")).toBe(true);
+    expect([...meters].sort()).toEqual([3, 4]);
+  });
+
+  it("juzgar el dictado: acierta si todas las casillas coinciden; una casilla sin marcar es error", () => {
+    const q = dictateQuestion(() => 0, 2);
+    expect(judgeDictation(q, q.solution).ok).toBe(true);
+    const bad = [...q.solution]; bad[1] = q.solution[1] === "rest" ? "tie" : "rest";
+    const r = judgeDictation(q, bad);
+    expect(r.ok).toBe(false);
+    expect(r.wrong).toEqual([{ at: 1, expected: q.solution[1], got: bad[1] }]);
+    expect(judgeDictation(q, [q.solution[0], null, null, null]).wrong.length).toBeGreaterThan(0);
+    expect(dictationFeedback(q, r.wrong)).toMatch(/era .*marcaste/);
+  });
+
+  it("de oído: las tres casillas tienen siempre distinta cantidad de golpes", () => {
+    const rng = seeded(8);
+    for (let i = 0; i < 400; i++) {
+      const q = earQuestion(rng);
+      const strikes = q.bars.map((b) => hits(b).length);
+      expect(new Set(strikes).size).toBe(3);
+    }
   });
 });

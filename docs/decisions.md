@@ -659,7 +659,7 @@ solo contaba notas en un teclado.
 - **Pendiente (no comprobado):** oído, celular real y Firefox.
 - **IDs:** O46 es la lección 10 (abajo).
 
-## O46 · Lección 10 del Básico: «Lee los compases» se toca en tu instrumento (2026-12-16)
+## O46 · Lección 10 del Básico: «Lee los compases» se toca en tu instrumento (2026-12-16; **reemplazada por O47**)
 
 Décimo y último arreglo del recorrido Básico de C87. El usuario decidió de a una: preguntas más «Toca el compás» (en lugar de solo
 preguntas o dejarla como estaba) y comprobarlo tocando cada acorde en su tiempo, sin cronómetro.
@@ -679,4 +679,28 @@ preguntas o dejarla como estaba) y comprobarlo tocando cada acorde en su tiempo,
   playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 en móvil, pequeño y laptop (0 sin
   caber; lugar más chico que se toca: 20 px en teclado a 360 × 560, 22 en guitarra).
 - **Pendiente (no comprobado):** oído, celular real y Firefox.
-- **IDs:** siguiente libre O47.
+- **IDs:** O47 reemplaza la actividad de esta lección (abajo).
+
+## O47 · Lección 10 del Básico: «Lee los compases» se dicta de oído, y reemplaza a O46 (2026-12-16)
+
+El usuario, al revisar O46, encontró varios errores: en una pregunta de oído («un compás de 4/4 con G y uno con G y silencio») sonaban ambos
+con G; «Toca el compás» pedía la raíz de acordes aunque la casilla hablara de «sigue» y «silencio» y no se entendía; y pidió replantear
+la actividad para potenciar el oído, las divisiones y los símbolos. Decidido de a una: «Dicta el compás» como actividad central, por etapas.
+
+- **Causa del fallo de oído:** el sampler apagaba cada nota con una rampa exponencial hasta el final de su duración; un acorde de 4 tiempos
+  y uno de 2 tiempos más silencio sonaban casi igual. **`audio` 0.3.0:** opción `sustain` en `play` y `chord`: la nota se sostiene y se corta
+  al final de su duración (el bajo del acorde también). Las dependencias de `audio` pasan a ^0.3.0.
+- **`lo-read-bars` 0.3.0** (sin instrumento: el sonido es el del instrumento elegido, pero no hay que tocar nada):
+  - **Dicta el compás (5 de 10):** suena un compás con el clic y un compás de cuenta, y se marca cada casilla (una por tiempo o por mitad)
+    como golpe, sigue o silencio; «Comprobar» se activa con todo marcado; se puede repetir; al comprobar se ve el compás real y cada marca en
+    verde o rojo, con el texto de qué era. Etapas: 1) dos mitades, 2) cuatro tiempos con arcos y silencios, 3) también 3/4.
+  - **¿Qué casilla suena? (2 de 10):** las tres casillas tienen siempre distinta cantidad de golpes.
+  - **Lee la grilla (3 de 10):** las de siempre; los símbolos suenan al responder (el arco mantiene el acorde del compás anterior).
+  - Se quita «Toca el compás» (y con él `instruments` de sus dependencias).
+- **Lección (S182):** «Escucha las divisiones» (uno, dos y cuatro golpes), «El arco y el silencio también se oyen» y «Dicta lo que oyes»; las
+  grillas se conservan. Los botones de oír de la lección aceptan `rhythm` (clic + golpes sostenidos).
+- **Verificado:** 266 pruebas de la librería (dictado y oído nuevos) y build; partidas en Chromium (390 y 1.280 px; playground y Aprende) y
+  WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas, comprobando que el resultado y las marcas rojas coinciden con
+  la solución; que el envolvente sostenido llega al `AudioParam` (rampas de sostén en «Golpe y silencio»); C88 en móvil, pequeño y laptop.
+- **Pendiente (no comprobado):** **oído**: que un silencio y un arco se distingan de verdad al oído en un celular real; celular real y Firefox.
+- **IDs:** siguiente libre O48.

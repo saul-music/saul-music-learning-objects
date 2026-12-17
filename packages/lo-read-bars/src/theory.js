@@ -171,17 +171,29 @@ export function meterQuestion(rng) {
   };
 }
 
-const EAR_PATTERNS = [
-  { id: "whole", label: "un acorde por compás", make: ([a]) => makeBar([a]) },
-  { id: "half", label: "dos acordes", make: ([a, b]) => makeBar([a, b]) },
-  { id: "quarters", label: "cuatro acordes", make: ([a, b, c, d]) => makeBar([a, b, c, d]) },
-  { id: "rest", label: "un acorde y silencio", make: ([a]) => makeBar([a, "."]) },
-  { id: "ring", label: "un acorde largo y uno corto", make: ([a, b]) => makeBar([[a, 3], b]) },
+// De oído: patrones de una casilla, agrupados por cuántos golpes de acorde tienen. Una pregunta toma uno de tres grupos distintos,
+// así que las tres casillas siempre se distinguen por cuántas veces se toca el acorde (y no por lo que dura la cola).
+const EAR_GROUPS = [
+  [
+    { id: "whole", label: "un golpe que dura todo el compás", make: ([a]) => makeBar([a]) },
+    { id: "rest", label: "un golpe, y después silencio", make: ([a]) => makeBar([[a, 2], [".", 2]]) },
+  ],
+  [
+    { id: "half", label: "dos golpes, uno en cada mitad", make: ([a, b]) => makeBar([a, b]) },
+    { id: "tie", label: "dos golpes, el primero que sigue sonando", make: ([a, b]) => makeBar([a, "_", b, "."]) },
+  ],
+  [
+    { id: "three", label: "tres golpes y un silencio", make: ([a, b, c]) => makeBar([a, b, c, "."]) },
+  ],
+  [
+    { id: "quarters", label: "cuatro golpes, uno por tiempo", make: ([a, b, c, d]) => makeBar([a, b, c, d]) },
+  ],
 ];
 
-/** De oído: suena un compás con el clic y hay que elegir la casilla que lo dibuja. */
+/** De oído: suena un compás con el clic y hay que elegir la casilla que lo dibuja (tres casillas con distinta cantidad de golpes). */
 export function earQuestion(rng) {
-  const chosen = shuffle(EAR_PATTERNS, rng).slice(0, 3);
+  const groups = shuffle(EAR_GROUPS, rng).slice(0, 3);
+  const chosen = groups.map((g) => pick(g, rng));
   const chords = chordsOf(rng, 4);
   const bars = chosen.map((p) => p.make(chords));
   const correct = Math.floor(rng() * 3);
@@ -191,54 +203,69 @@ export function earQuestion(rng) {
   };
 }
 
-/** Letra de la raíz de un acorde de la lista: «Am» → «A». */
-export const rootOf = (name) => (name.endsWith("m") ? name.slice(0, -1) : name);
+// ── Dicta el compás ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Lo que se marca en cada casilla: golpe de acorde, «sigue» (arco) o silencio. */
+export const MARKS = ["hit", "tie", "rest"];
+export const MARK_WORD = { hit: "golpe", tie: "sigue", rest: "silencio" };
+const MARK_MEANING = {
+  hit: "un golpe: el acorde se toca otra vez",
+  tie: "sigue: el arco, el acorde del golpe anterior continúa",
+  rest: "silencio: no suena nada",
+};
+const markOf = (slot) => (slot.kind === "chord" ? "hit" : slot.kind);
 
 /**
- * «Toca el compás»: una casilla que se toca parte por parte. Cada parte pide su acción: tocar la raíz del acorde, «sigue» (ligado)
- * o «silencio». `steps` trae, de cada parte, qué hay y cuántos tiempos dura.
+ * «Dicta el compás»: suena un compás (con el clic) y se marca, casilla por casilla, qué pasó. Las etapas suman símbolos:
+ * 1) dos mitades (golpe y golpe, golpe y sigue, golpe y silencio); 2) cuatro tiempos con arcos y silencios; 3) también 3/4.
  */
-export function playQuestion(rng, instrument = "guitar", stage = 1) {
+export function dictateQuestion(rng, stage = 1) {
   const [a, b, c, d] = chordsOf(rng, 4);
   const patterns = {
-    1: [() => makeBar([a, b]), () => makeBar([a, "_"]), () => makeBar([[a, 2], b, c])],
-    2: [() => makeBar([a, "_", b, "."]), () => makeBar([a, ".", b, c]), () => makeBar([a, b, "_", "_"]), () => makeBar([a, b, c, "."]), () => makeBar([[a, 3], b])],
-    3: [() => makeBar([a, b, c], { meter: 3 }), () => makeBar([a, "_", b], { meter: 3 }), () => makeBar([a, "_", b, "."]), () => makeBar([a, b, c, d]), () => makeBar([a, ".", "_", b])],
+    1: [() => makeBar([a, b]), () => makeBar([a, "_"]), () => makeBar([a, "."])],
+    2: [() => makeBar([a, "_", b, "."]), () => makeBar([a, ".", b, "_"]), () => makeBar([a, b, "_", "."]), () => makeBar([a, "_", "_", b]), () => makeBar([a, ".", ".", b]), () => makeBar([a, b, c, d])],
+    3: [() => makeBar([a, b, c], { meter: 3 }), () => makeBar([a, "_", b], { meter: 3 }), () => makeBar([a, b, "."], { meter: 3 }), () => makeBar([a, "_", "."], { meter: 3 }), () => makeBar([a, "_", b, "."]), () => makeBar([a, ".", b, c])],
   };
   const bar = pick(patterns[stage] ?? patterns[3], rng)();
-  const steps = bar.slots.map((s) => ({ kind: s.kind, chord: s.chord, root: s.chord ? rootOf(s.chord) : null, beats: s.beats }));
-  const chords = steps.filter((x) => x.chord).map((x) => x.chord);
+  const solution = bar.slots.map(markOf);
   return {
-    type: "play", instrument, stage, bar, steps,
-    explain: `Cada parte dura lo que mide su ancho: ${steps.map((x, i) => `${i + 1}) ${x.kind === "chord" ? x.chord : x.kind === "tie" ? "sigue" : "silencio"} (${x.beats} ${x.beats === 1 ? "tiempo" : "tiempos"})`).join(", ")}. ${chords.length ? `Se tocan ${chords.join(" y ")}.` : ""}`,
+    type: "dictate", stage, bar, solution,
+    explain: `Así sonaba: ${solution.map((m, i) => `${i + 1}) ${MARK_WORD[m]}`).join(", ")}.`,
   };
 }
 
-/** ¿Es la acción del jugador la que pide la parte? `action`: «chord» con la nota tocada (0 a 11), «tie» o «rest». */
-export function judgeStep(step, action) {
-  if (step.kind === "chord") {
-    if (action.kind !== "chord") return "wrongKind";
-    return action.chroma === Note.chroma(step.root) ? "right" : "wrongNote";
-  }
-  return action.kind === step.kind ? "right" : "wrongKind";
+/** Compara lo marcado con la solución: { ok, wrong: [{ at, expected, got }] }. Una casilla sin marcar cuenta como error. */
+export function judgeDictation(t, marks) {
+  const wrong = [];
+  t.solution.forEach((expected, at) => { if (marks[at] !== expected) wrong.push({ at, expected, got: marks[at] ?? null }); });
+  return { ok: wrong.length === 0, wrong };
 }
 
-/** Una pregunta al azar: leer la grilla 40 %, tocar el compás 40 %, oído 20 %. */
+/** El texto de lo que falló: casilla por casilla, qué era y qué se marcó. */
+export function dictationFeedback(t, wrong) {
+  const halves = t.bar.slots[0].beats === 2;
+  return wrong.map(({ at, expected, got }) => {
+    const where = halves ? (at === 0 ? "la primera mitad" : "la segunda mitad") : `el tiempo ${at + 1}`;
+    return `En ${where} era ${MARK_MEANING[expected]}${got ? `; marcaste ${MARK_WORD[got]}` : ""}.`;
+  }).join(" ");
+}
+
+/** Una pregunta al azar: dictar 50 %, oído 20 %, leer la grilla 30 %. */
 export function makeQuestion(rng = Math.random, instrument = "guitar", at = {}) {
   const stage = stageOf(at.round, at.rounds);
   const r = rng();
-  if (r < 0.4) return readQuestion(rng);
-  if (r < 0.8) return playQuestion(rng, instrument, stage);
-  return earQuestion(rng);
+  if (r < 0.5) return dictateQuestion(rng, stage);
+  if (r < 0.7) return earQuestion(rng);
+  return readQuestion(rng);
 }
 
-/** Las preguntas de leer la grilla (las de siempre, sin el oído). */
+/** Las preguntas de leer la grilla. */
 export function readQuestion(rng = Math.random) {
   const r = rng();
-  if (r < 0.34) return splitQuestion(rng);
-  if (r < 0.56) return orderQuestion(rng);
-  if (r < 0.66) return nextQuestion(rng);
-  if (r < 0.84) return symbolQuestion(rng);
-  if (r < 0.92) return sectionQuestion(rng);
+  if (r < 0.3) return splitQuestion(rng);
+  if (r < 0.5) return orderQuestion(rng);
+  if (r < 0.6) return nextQuestion(rng);
+  if (r < 0.85) return symbolQuestion(rng);
+  if (r < 0.93) return sectionQuestion(rng);
   return meterQuestion(rng);
 }

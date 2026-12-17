@@ -11,7 +11,7 @@
     "./cover-bass.svg": "./cover-bass.svg"
   },
   "dependencies": {
-    "@saul-music/audio": "^0.2.0",
+    "@saul-music/audio": "^0.3.0",
     "@saul-music/instruments": "^0.1.1",
     "@saul-music/lo-kit": "^0.1.2",
     "@saul-music/theme": "^0.1.0"

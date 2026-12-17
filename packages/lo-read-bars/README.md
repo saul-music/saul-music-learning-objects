@@ -2,7 +2,7 @@
 
 ![Portada de «Lee los compases»](cover.svg)
 
-**La grilla de un tema** · teoría · 6 min
+**La grilla de un tema** · teoría · oído · 6 min
 
 Aprende a leer la grilla de acordes de un tema como la ve quien toca: cuánto dura cada acorde, en qué orden se lee y qué dicen el arco, el gris, el silencio, la clave de tiempo y el × 2.
 
@@ -19,7 +19,13 @@ Leer la grilla de acordes de un tema: cuánto dura cada acorde, en qué orden se
 
 ## Actividad
 
-Diez preguntas, una de ellas de oído: elegir qué casilla es la que suena.
+Diez preguntas (O47):
+
+- **Dicta el compás (5 de 10).** Suena un compás con el clic y marcas, casilla por casilla, si fue un golpe, un arco («sigue») o un
+  silencio. Los golpes se sostienen lo que duran y se cortan, así que el silencio se oye. Por etapas: dos mitades, cuatro tiempos con arcos y
+  silencios, y también 3/4. Al comprobar se explica casilla por casilla qué era.
+- **¿Qué casilla suena? (2 de 10).** Tres casillas con distinta cantidad de golpes.
+- **Lee la grilla (3 de 10).** Tiempos de un acorde, orden, símbolos (suenan al responder), × 2 y clave de tiempo.
 
 ## Nota
 

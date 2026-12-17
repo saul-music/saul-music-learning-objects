@@ -24,17 +24,30 @@
 .lo-tiles--figures .lo-rb__bar .lo-note { color: inherit; font-size: 1.05rem; }
 .lo-tiles--figures .lo-rb__part + .lo-rb__part { border-left: 1px dashed var(--ac-line); }
 @media (max-width: 560px) { .lo-rb__bar { font-size: 1.1rem; min-height: 3.2rem; } }
-/* «Toca el compás» (O46): la casilla por partes, la parte de turno resaltada y el instrumento debajo. */
-.lo-rb__play { display: grid; gap: .6rem; justify-items: center; }
-.lo-rb__say { margin: 0; font-size: .95rem; text-align: center; color: var(--ac-fg-muted); min-height: 1.4em; }
-.lo-rb__part.is-done { opacity: .45; }
-.lo-rb__part.is-now { outline: 3px solid var(--ac-accent); outline-offset: -3px; border-radius: .3rem; }
-.lo-rb__actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
-.lo-rb__act { min-height: 2.75rem; padding: .4rem 1rem; border: 2px solid var(--ac-line); border-radius: .6rem; background: var(--ac-surface); color: var(--ac-fg); font: 700 1rem var(--ac-font-game, inherit); cursor: pointer; }
-.lo-rb__act:hover, .lo-rb__act:focus-visible { border-color: var(--ac-accent); }
-.lo-game--fit .lo-rb__play { gap: .3rem; }
-.lo-game--fit .lo-rb__say { font-size: .8rem; line-height: 1.2; min-height: 0; }
-.lo-game--fit .lo-rb__act { min-height: 2rem; padding: .2rem .7rem; font-size: .9rem; }
+/* «Dicta el compás» (O47): una columna por casilla con tres marcas (golpe, sigue, silencio). */
+.lo-rb__dict { display: grid; gap: .6rem; justify-items: center; width: 100%; }
+.lo-rb__cells { display: flex; width: 100%; max-width: 34rem; gap: .35rem; }
+.lo-rb__cell { min-width: 0; display: grid; gap: .3rem; align-content: start; justify-items: stretch; }
+.lo-rb__beat { text-align: center; font: 800 .85rem var(--ac-font-game, inherit); color: var(--ac-fg-muted); }
+.lo-rb__cell-opts { display: grid; gap: .3rem; }
+.lo-rb__opt { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.6rem; padding: .25rem .4rem; border: 2px solid var(--ac-line); border-radius: .6rem; background: var(--ac-surface); color: var(--ac-fg); font: 700 .9rem var(--ac-font-game, inherit); cursor: pointer; }
+.lo-rb__opt:hover:not(:disabled), .lo-rb__opt:focus-visible { border-color: var(--ac-accent); }
+.lo-rb__opt.is-on { border-color: var(--ac-accent); background: var(--ac-fill); color: var(--ac-on-fill); }
+.lo-rb__opt.is-ok { border-color: var(--ac-win); background: var(--ac-win); color: var(--ac-on-win); }
+.lo-rb__opt.is-bad { border-color: var(--ac-lose); background: var(--ac-lose); color: var(--ac-on-lose); }
+.lo-rb__opt.is-right { border-color: var(--ac-win); border-style: dashed; }
+.lo-rb__opt:disabled { cursor: default; }
+.lo-rb__opt .lo-rb__rest { color: inherit; opacity: 1; }
+.lo-rb__opt .lo-rb__rest svg { height: 1.1rem; width: auto; }
+.lo-rb__note { font-size: 1.1rem; line-height: 1; }
+.lo-rb__check { min-height: 2.75rem; padding: .4rem 1.4rem; border: 0; border-radius: .7rem; background: var(--ac-fill); color: var(--ac-on-fill); font: 800 1rem var(--ac-font-game, inherit); cursor: pointer; }
+.lo-rb__check:disabled { opacity: .5; cursor: default; }
+.lo-rb__grid--wide { max-width: 22rem; }
+.lo-game--fit .lo-rb__dict { gap: .3rem; }
+.lo-game--fit .lo-rb__opt { min-height: 2.1rem; padding-block: .1rem; font-size: .8rem; }
+.lo-game--fit .lo-rb__cell-opts { gap: .2rem; }
+.lo-game--fit .lo-rb__beat { font-size: .75rem; }
+.lo-game--fit .lo-rb__check { min-height: 2.2rem; padding-block: .2rem; }
 .lo-game--fit .lo-rb { gap: .3rem; }
 .lo-game--fit .lo-rb__bar { min-height: 2.5rem; padding-block: .2rem; }
 .lo-game--fit .lo-rb__title { font-size: .95rem; }

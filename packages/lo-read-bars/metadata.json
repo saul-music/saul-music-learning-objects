@@ -1,7 +1,7 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-read-bars",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "general": {
     "title": "Lee los compases",
     "subtitle": "La grilla de un tema",
@@ -26,7 +26,7 @@
     "intendedEndUserRole": "learner",
     "difficulty": "medium",
     "typicalLearningTime": "PT6M",
-    "instrument": "guitar"
+    "instrument": "theory"
   },
   "rights": {
     "cost": "no",
@@ -62,47 +62,7 @@
         "text": "El × 2 junto al título toca la sección dos veces. El 4/4 o 3/4 de la esquina dice cuántos tiempos tiene cada compás."
       }
     ],
-    "activity": "Diez preguntas por etapas: leer la grilla (cuántos tiempos dura un acorde, orden, símbolos, × 2 y clave de tiempo), tocar un compás parte por parte en tu instrumento (la raíz de cada acorde, el arco y el silencio) y, de oído, qué casilla suena.",
-    "evaluation": "Retroalimentación inmediata: cada toque suena y el compás suena entero al terminar; al final, el puntaje y un repaso de los errores."
-  },
-  "variants": {
-    "keyboard": {
-      "general": {
-        "subtitle": "La grilla de un tema",
-        "keywords": [
-          "compás",
-          "grilla",
-          "acordes",
-          "ligado",
-          "silencio",
-          "keyboard"
-        ]
-      },
-      "educational": {
-        "instrument": "keyboard"
-      },
-      "pedagogy": {
-        "activity": "Diez preguntas por etapas: leer la grilla, tocar un compás parte por parte en tu teclado (la raíz de cada acorde, el arco y el silencio) y, de oído, qué casilla suena."
-      }
-    },
-    "bass": {
-      "general": {
-        "subtitle": "La grilla de un tema",
-        "keywords": [
-          "compás",
-          "grilla",
-          "acordes",
-          "ligado",
-          "silencio",
-          "bass"
-        ]
-      },
-      "educational": {
-        "instrument": "bass"
-      },
-      "pedagogy": {
-        "activity": "Diez preguntas por etapas: leer la grilla, tocar un compás parte por parte en tu bajo (la raíz de cada acorde, el arco y el silencio) y, de oído, qué casilla suena."
-      }
-    }
+    "activity": "Diez preguntas por etapas: dictar un compás (suena con el clic y marcas, casilla por casilla, golpe, sigue o silencio), elegir la casilla que suena y leer la grilla (cuántos tiempos dura un acorde, orden, símbolos, × 2 y clave de tiempo).",
+    "evaluation": "Retroalimentación inmediata: cada compás vuelve a sonar al responder y se explica casilla por casilla qué era; al final, el puntaje y un repaso de los errores."
   }
 }

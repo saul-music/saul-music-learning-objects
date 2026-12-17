@@ -178,6 +178,8 @@ export function createSampler({ baseUrl, notes }) {
           const g = c.createGain();
           const t = base + p.delay;
           g.gain.setValueAtTime(p.gain, t);
+          // `sustain`: la nota se sostiene y se corta al final de su duración (un acorde que dura 2 tiempos y después silencio).
+          if (p.sustain && p.duration > 0.2) g.gain.exponentialRampToValueAtTime(p.gain * 0.55, t + p.duration - 0.06);
           g.gain.exponentialRampToValueAtTime(0.001, t + p.duration);
           src.connect(g).connect(c.destination);
           src.start(t);
@@ -237,12 +239,12 @@ export function createSampler({ baseUrl, notes }) {
       return ready.size === notes.length;
     },
     /** Toca una nota MIDI ahora (o dentro de `delay` segundos). Devuelve la promesa de la hora de inicio. */
-    play(midi, { delay = 0, duration = 1.6, gain = 0.9 } = {}) {
-      return schedule([{ midi, delay, duration, gain }]);
+    play(midi, { delay = 0, duration = 1.6, gain = 0.9, sustain = false } = {}) {
+      return schedule([{ midi, delay, duration, gain, sustain }]);
     },
     /** Acorde: las notas entran con `strum` segundos de diferencia, de grave a agudo, todas desde la misma hora. */
-    chord(midis, { delay = 0, strum = 0.035, duration = 2.4, gain = 0.7 } = {}) {
-      return schedule([...midis].sort((a, b) => a - b).map((midi, i) => ({ midi, delay: delay + i * strum, duration, gain })));
+    chord(midis, { delay = 0, strum = 0.035, duration = 2.4, gain = 0.7, sustain = false } = {}) {
+      return schedule([...midis].sort((a, b) => a - b).map((midi, i) => ({ midi, delay: delay + i * strum, duration, gain, sustain })));
     },
     /** Notas una tras otra (un arpegio), separadas por `gap` segundos. */
     sequence(midis, { delay = 0, gap = 0.45, duration = 1.4, gain = 0.9 } = {}) {
