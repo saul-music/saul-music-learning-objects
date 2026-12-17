@@ -1,0 +1,47 @@
+{
+  "id": "lo-advanced-3",
+  "version": "0.1.0",
+  "general": {
+    "title": "Leer el cifrado y tocar sin raíz",
+    "subtitle": "m9, maj9, 9 y m11",
+    "description": "Lee el nombre de un acorde y toca sus notas importantes, sin la 5ª.",
+    "language": "es",
+    "keywords": [
+      "avanzado",
+      "leer el cifrado y tocar sin raíz"
+    ]
+  },
+  "educational": {
+    "learningResourceType": [
+      "exercise",
+      "questionnaire"
+    ],
+    "interactivityType": "active",
+    "interactivityLevel": "medium",
+    "intendedEndUserRole": "learner",
+    "difficulty": "difficult",
+    "typicalLearningTime": "PT8M",
+    "instrument": "theory"
+  },
+  "rights": {
+    "cost": "no",
+    "copyrightAndOtherRestrictions": "yes",
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
+  },
+  "relation": [],
+  "pedagogy": {
+    "objective": "Descomponer un cifrado en notas y tocarlo sin la 5ª; en el bajo, raíz y notas guía.",
+    "content": [
+      {
+        "title": "Sin la 5ª",
+        "text": "La 5ª casi no cambia el color: se omite para que quepan las notas que sí lo cambian."
+      },
+      {
+        "title": "Notas guía",
+        "text": "La 3ª y la 7ª definen el acorde; el bajo suma la raíz."
+      }
+    ],
+    "activity": "Diez preguntas, algunas se arman tocando tu instrumento.",
+    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  }
+}

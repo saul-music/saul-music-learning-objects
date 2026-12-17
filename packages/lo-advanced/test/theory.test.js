@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkQuestions, seeded } from "@saul-music/chord-core/testing";
-import { CHORDS, BANKS, armChord, notesOf } from "../src/theory.js";
+import { CHORDS, armChord, notesOf } from "../src/theory.js";
+import { BANKS, chordNotes, fieldOf } from "../src/index.js";
 
 describe("Avanzado: bancos", () => {
   it("las notas de los acordes", () => {
@@ -22,9 +23,15 @@ describe("Avanzado: bancos", () => {
       const rng = seeded(11);
       const seen = new Set();
       for (let i = 0; i < 400; i++) { const q = bank(rng, "guitar"); seen.add(q.type); }
-      expect(seen.has("arm")).toBe(true);
-      expect(seen.size).toBeGreaterThanOrEqual(2);
+      if (["1", "3", "5", "6", "8"].includes(n)) expect(seen.has("arm")).toBe(true);
+      else expect(seen.has("arm")).toBe(false);
+      expect(seen.size).toBeGreaterThanOrEqual(n === "4" ? 1 : 2);
       checkQuestions((r) => { let q; do q = bank(r, "guitar"); while (q.type === "arm"); return q; });
     });
   }
+  it("el campo armónico de C y la cadena menor", () => {
+    expect(fieldOf("C").map((x) => x.name)).toEqual(["Cmaj7", "Dm7", "Em7", "Fmaj7", "G7", "Am7", "Bm7b5"]);
+    expect(fieldOf("G")[6].notes).toEqual(["F#", "A", "C", "E"]);
+    expect(chordNotes("D", "m7b5")).toEqual(["D", "F", "Ab", "C"]);
+  });
 });

@@ -90,4 +90,4 @@ export function susRoleQuestion(rng) {
 }
 export const bankL6 = (rng, inst = "guitar") => (rng() < 0.55 ? armChord(rng, pick(["9sus4", "13sus4", "7sus4(b9)", "add#11", "maj7(#11)"], rng), inst) : susRoleQuestion(rng));
 
-export const BANKS = { 3: bankL3, 5: bankL5, 6: bankL6 };
+export const BANKS3 = { 3: bankL3, 5: bankL5, 6: bankL6 };

@@ -1,0 +1,47 @@
+{
+  "id": "lo-advanced-7",
+  "version": "0.1.0",
+  "general": {
+    "title": "Prestados y sustitutos",
+    "subtitle": "Fuera de la tonalidad",
+    "description": "Reconoce dominantes secundarios, sustituciones por tritono y acordes prestados.",
+    "language": "es",
+    "keywords": [
+      "avanzado",
+      "prestados y sustitutos"
+    ]
+  },
+  "educational": {
+    "learningResourceType": [
+      "exercise",
+      "questionnaire"
+    ],
+    "interactivityType": "active",
+    "interactivityLevel": "medium",
+    "intendedEndUserRole": "learner",
+    "difficulty": "difficult",
+    "typicalLearningTime": "PT8M",
+    "instrument": "theory"
+  },
+  "rights": {
+    "cost": "no",
+    "copyrightAndOtherRestrictions": "yes",
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
+  },
+  "relation": [],
+  "pedagogy": {
+    "objective": "Reconocer dominantes secundarios, tritonos y acordes prestados de la menor.",
+    "content": [
+      {
+        "title": "Dominante secundario",
+        "text": "El V7 de cualquier acorde de la tonalidad lo empuja hacia él."
+      },
+      {
+        "title": "Tritono",
+        "text": "Dos dominantes a un tritono comparten la 3ª y la 7ª."
+      }
+    ],
+    "activity": "Diez preguntas, algunas se arman tocando tu instrumento.",
+    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  }
+}

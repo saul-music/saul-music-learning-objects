@@ -1,0 +1,47 @@
+{
+  "id": "lo-advanced-5",
+  "version": "0.1.0",
+  "general": {
+    "title": "El dominante y sus tensiones",
+    "subtitle": "b9, #9, b13, #11 y 13",
+    "description": "Elige y arma el dominante según el acorde al que resuelve.",
+    "language": "es",
+    "keywords": [
+      "avanzado",
+      "el dominante y sus tensiones"
+    ]
+  },
+  "educational": {
+    "learningResourceType": [
+      "exercise",
+      "questionnaire"
+    ],
+    "interactivityType": "active",
+    "interactivityLevel": "medium",
+    "intendedEndUserRole": "learner",
+    "difficulty": "difficult",
+    "typicalLearningTime": "PT8M",
+    "instrument": "theory"
+  },
+  "rights": {
+    "cost": "no",
+    "copyrightAndOtherRestrictions": "yes",
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
+  },
+  "relation": [],
+  "pedagogy": {
+    "objective": "Elegir la tensión del V7 según resuelva a mayor o a menor.",
+    "content": [
+      {
+        "title": "Hacia mayor",
+        "text": "13 y #11 suenan luminosas."
+      },
+      {
+        "title": "Hacia menor",
+        "text": "b9, #9 y b13 suenan oscuras."
+      }
+    ],
+    "activity": "Diez preguntas, algunas se arman tocando tu instrumento.",
+    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  }
+}
