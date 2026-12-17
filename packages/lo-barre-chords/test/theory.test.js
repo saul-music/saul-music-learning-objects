@@ -18,6 +18,22 @@ describe("Cejilla en movimiento", () => {
   });
 });
 
+describe("séptimas con cejilla (O49)", () => {
+  it("la forma de E y la de A dan 7 y m7 al subirlas", () => {
+    expect(nameOf("E", "seven", 1)).toBe("F7");
+    expect(nameOf("A", "minor7", 2)).toBe("Bm7");
+    expect(nameOf("A", "seven", 2)).toBe("B7");
+    expect(shapeOf("A", "minor7", 2).f).toEqual([-1, 2, 4, 2, 3, 2]);
+    expect(shapeOf("E", "seven", 1).f).toEqual([1, 3, 1, 2, 1, 1]);
+  });
+  it("en guitarra salen preguntas con 7 y m7, y siguen siendo coherentes", () => {
+    const names = new Set();
+    for (let i = 0; i < 300; i++) names.add(makeQuestion(Math.random).answer ?? "");
+    expect([...names].some((n) => /m7$/.test(n))).toBe(true);
+    expect([...names].some((n) => /^[A-G][#b]?7$/.test(n))).toBe(true);
+  });
+});
+
 describe("con el instrumento (O30)", async () => {
   const raw = await import("../src/theory.js");
   const game = await import("../src/index.js").catch(() => null);
