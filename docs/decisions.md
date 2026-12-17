@@ -704,4 +704,5 @@ la actividad para potenciar el oído, las divisiones y los símbolos. Decidido d
   WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas, comprobando que el resultado y las marcas rojas coinciden con
   la solución; que el envolvente sostenido llega al `AudioParam` (rampas de sostén en «Golpe y silencio»); C88 en móvil, pequeño y laptop.
 - **Pendiente (no comprobado):** **oído**: que un silencio y un arco se distingan de verdad al oído en un celular real; celular real y Firefox.
+- **Exporta el dibujo de compases (S183):** `lo-read-bars` exporta `barNode`, `restIcon` y `tieArc` para que Aprende dibuje compases en las lecciones.
 - **IDs:** siguiente libre O48.

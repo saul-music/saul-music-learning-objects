@@ -3,6 +3,8 @@ import { chordLabel, el, forInstrument, instrumentId, mountChoiceQuiz, svg } fro
 import { chordMidis, COLUMNS, dictationFeedback, hits, judgeDictation, makeBar, makeQuestion, MARK_WORD, MARKS } from "./theory.js";
 
 export * from "./theory.js";
+// Para dibujar compases fuera del juego (las lecciones de Aprende los usan en sus figuras).
+export { barNode, restIcon, tieArc };
 
 const BEAT = 0.6;
 
