@@ -18,7 +18,7 @@
 .lo-screen { position: relative; z-index: 1; display: grid; gap: 1.25rem; }
 /* Marca de agua (O48): una franja fina pegada al borde inferior del marco; su alto se descuenta del relleno de abajo. */
 .lo-game { padding-bottom: calc(clamp(1rem, 3vw, 2rem) + .9rem); }
-.lo-mark { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0; padding: .1rem .6rem; text-align: center; font-size: .62rem; font-weight: 600; line-height: 1.2; letter-spacing: .04em; color: var(--ac-fg-muted); opacity: .85; border-top: 1px solid var(--ac-line); background: var(--ac-surface); }
+.lo-mark { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0; padding: 0 .6rem; text-align: center; font-size: .55rem; font-weight: 500; line-height: 1.2; letter-spacing: .02em; color: var(--ac-fg-muted); opacity: .6; border-top: 1px solid var(--ac-line); background: var(--ac-surface); }
 .lo-mark a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .lo-game h2 { font-family: var(--ac-font-display); font-weight: 400; margin: 0; }
 .lo-label, .lo-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ac-second); margin: 0; }
