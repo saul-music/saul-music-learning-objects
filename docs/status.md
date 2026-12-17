@@ -4,6 +4,7 @@
 
 ## Paso actual
 
+- **Paquete `lo-figures` y marca de agua (O48; en rama local `feat/instruments`, sin push):** figuras de diapositiva como paquete público sin contenido; franja «© Acordia · CC BY 4.0 · uso pedagógico» en el marco de todo juego (`lo-kit` 0.1.3). **Verificado:** 280 pruebas, `artifactory` 0, fit C88 sin cambios por la marca. **Pendiente (no comprobado):** Firefox, celular real; publicar `lo-figures` y `lo-kit` 0.1.3.
 - **«Lee los compases» se dicta de oído (O47, reemplaza a O46; `lo-read-bars` 0.3.0 y `audio` 0.3.0; en rama local `feat/instruments`, sin push):**
   «Dicta el compás» (golpe, sigue o silencio por casilla, con clic y por etapas), casilla que suena con distinta cantidad de golpes y lectura de la
   grilla con sonido. `audio` suma `sustain` (la nota se sostiene y se corta). **Verificado:** 266 pruebas, partidas en Chromium y WebKit, C88.

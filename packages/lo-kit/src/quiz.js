@@ -23,7 +23,11 @@ export function createShell(container, className = "", sampler) {
   const bg = el("div", { class: "lo-bg", "aria-hidden": "true" },
     glyphs.concat(glyphs).map((g, i) => el("span", { style: `--x:${(i * 37) % 100}%;--d:${14 + (i % 5) * 3}s;--delay:${-i * 2.1}s;--s:${0.8 + (i % 4) * 0.35}` }, g)));
   const screen = el("div", { class: "lo-screen" });
-  const root = el("section", { class: `lo-game ${className}`.trim() }, bg, screen);
+  // Marca de agua (O48): quién hizo el juego, con qué licencia y para qué se puede usar. Pegada al borde inferior del marco.
+  const mark = el("p", { class: "lo-mark" }, "© Acordia · ",
+    el("a", { href: "https://creativecommons.org/licenses/by/4.0/deed.es", target: "_blank", rel: "noopener noreferrer" }, "CC BY 4.0"),
+    " · uso pedagógico");
+  const root = el("section", { class: `lo-game ${className}`.trim() }, bg, screen, mark);
   container.replaceChildren(root);
   bindSound(root, sampler);
   return { root, screen };

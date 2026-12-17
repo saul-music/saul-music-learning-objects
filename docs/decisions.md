@@ -706,3 +706,9 @@ la actividad para potenciar el oído, las divisiones y los símbolos. Decidido d
 - **Pendiente (no comprobado):** **oído**: que un silencio y un arco se distingan de verdad al oído en un celular real; celular real y Firefox.
 - **Exporta el dibujo de compases (S183):** `lo-read-bars` exporta `barNode`, `restIcon` y `tieArc` para que Aprende dibuje compases en las lecciones.
 - **IDs:** siguiente libre O48.
+
+## O48 · Paquete `@saul-music/lo-figures` y marca de agua en todos los juegos (2026-12-16)
+
+- **`lo-figures` 0.1.0 (CC BY 4.0):** el sistema de figuras de las diapositivas (teclado y mástil marcados, diagramas de acorde en los tres instrumentos, tablas, nombres, círculo de letras, compases con tiempos y «Oír», `stack`) sale del sitio a un paquete público. Dibuja; **no trae lecciones ni contenido** (las lecciones siguen en el sitio, con derechos reservados, C22). Expone `figureNode`, `FIGURE_TYPES`, `figureProblems` (valida la forma sin dibujar) y `flatFigures`. El enlace de «En un tema» lo da `ctx.hrefOf`; sin él no hay enlace. Clases `lo-fig*`.
+- **Marca de agua en `lo-kit` 0.1.3:** `createShell` dibuja una franja fina pegada al borde inferior del marco, «© Acordia · CC BY 4.0 · uso pedagógico» (enlace a la licencia), siempre visible. Todo juego pasa por ese marco, así que la heredan los 26 paquetes. El relleno inferior del modo ajustado (C88) la descuenta. **Alcance honesto:** CC BY permite reutilizar con crédito; la marca informa y da el crédito, no impide copiar.
+- **Verificado:** 280 pruebas; la medición de C88 con la marca da lo mismo que sin ella en las lecciones medidas (en 360 × 560 siguen sin caber «Eco en el mástil», «Escalera del acorde» y «Acordes de quinta», igual que antes de la marca). Sin comprobar: Firefox y celular real.

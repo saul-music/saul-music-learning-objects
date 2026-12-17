@@ -16,6 +16,10 @@
   animation: lo-drift var(--d) linear var(--delay) infinite;
 }
 .lo-screen { position: relative; z-index: 1; display: grid; gap: 1.25rem; }
+/* Marca de agua (O48): una franja fina pegada al borde inferior del marco; su alto se descuenta del relleno de abajo. */
+.lo-game { padding-bottom: calc(clamp(1rem, 3vw, 2rem) + .9rem); }
+.lo-mark { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0; padding: .1rem .6rem; text-align: center; font-size: .62rem; font-weight: 600; line-height: 1.2; letter-spacing: .04em; color: var(--ac-fg-muted); opacity: .85; border-top: 1px solid var(--ac-line); background: var(--ac-surface); }
+.lo-mark a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .lo-game h2 { font-family: var(--ac-font-display); font-weight: 400; margin: 0; }
 .lo-label, .lo-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ac-second); margin: 0; }
 .lo-subhead { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ac-fg-muted); margin: .5rem 0 0; }
@@ -221,9 +225,9 @@
    cqh) y las figuras se achican desde fit.js. Si aun así no cabe (la excepción), el escenario se desplaza. */
 .lo-game--fit {
   height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  container: lo / size; padding: .6rem .7rem;
+  container: lo / size; padding: .6rem .7rem 1.15rem;
 }
-@media (min-width: 700px) { .lo-game--fit { padding: 1rem 1.25rem; } }
+@media (min-width: 700px) { .lo-game--fit { padding: 1rem 1.25rem 1.5rem; } }
 .lo-game--fit .lo-screen { min-height: 100%; gap: clamp(.45rem, 1.2cqh, .9rem); }
 .lo-game--fit .lo-screen[data-view="question"] { grid-template-rows: auto auto 1fr auto; }
 .lo-game--fit .lo-stage { align-content: center; gap: clamp(.45rem, 1.2cqh, .9rem); }
