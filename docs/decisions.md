@@ -712,3 +712,14 @@ la actividad para potenciar el oído, las divisiones y los símbolos. Decidido d
 - **`lo-figures` 0.1.0 (CC BY 4.0):** el sistema de figuras de las diapositivas (teclado y mástil marcados, diagramas de acorde en los tres instrumentos, tablas, nombres, círculo de letras, compases con tiempos y «Oír», `stack`) sale del sitio a un paquete público. Dibuja; **no trae lecciones ni contenido** (las lecciones siguen en el sitio, con derechos reservados, C22). Expone `figureNode`, `FIGURE_TYPES`, `figureProblems` (valida la forma sin dibujar) y `flatFigures`. El enlace de «En un tema» lo da `ctx.hrefOf`; sin él no hay enlace. Clases `lo-fig*`.
 - **Marca de agua en `lo-kit` 0.1.3:** `createShell` dibuja una franja fina pegada al borde inferior del marco, «© Acordia · CC BY 4.0 · uso pedagógico» (enlace a la licencia), siempre visible. Todo juego pasa por ese marco, así que la heredan los 26 paquetes. El relleno inferior del modo ajustado (C88) la descuenta. **Alcance honesto:** CC BY permite reutilizar con crédito; la marca informa y da el crédito, no impide copiar.
 - **Verificado:** 280 pruebas; la medición de C88 con la marca da lo mismo que sin ella en las lecciones medidas (en 360 × 560 siguen sin caber «Eco en el mástil», «Escalera del acorde» y «Acordes de quinta», igual que antes de la marca). Sin comprobar: Firefox y celular real.
+
+## O49 a O53 · Intermedio: se arma tocando y las figuras tocan cualquier acorde (2026-12-17)
+
+Rama `feat/instruments-intermedio`, commits locales, sin push. Misma estrategia que el Básico (O37 a O48) aplicada al Intermedio (control C92).
+
+- **O49 · `lo-barre-chords`:** las formas E y A suman 7 y m7 con cejilla; el juego pregunta nombre y traste para las cuatro calidades (solo guitarra).
+- **O50 · `instruments`:** pieza común `buildNotesQuiz` («Arma el acorde tocando sus notas»): juzga por clase de nota (acierto, repetida, ajena, «el bajo va primero») y dibuja con `drawInstrument`. `lo-sevenths` mezcla 4 de cada 10 preguntas de armar con las de teoría.
+- **O51 · `lo-maj7-sixths`:** igual, con maj7, 6 y m6.
+- **O52 · `lo-figures`:** `chordMidis` e `isPlayable`: una figura de compases suena con cualquier acorde que `tonal` conozca (maj7, 6, con bajo, dim7, m7b5, sus…), no solo mayor, menor y 7. Suma la dependencia `tonal`.
+- **O53 · `lo-slash-chords`:** «Arma el acorde con bajo»: el bajo se toca primero (`first`).
+- **Verificado:** pruebas de cada paquete en verde; con las lecciones, fit C88 a 360 × 560 en 0/10 en las lecciones 2 a 10 de guitarra. **Pendiente (no comprobado):** versiones nuevas de paquete sin publicar; oído; celular real; Firefox; que la pregunta de armar aparezca en la medición de la lección 4.

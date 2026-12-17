@@ -92,3 +92,27 @@ export function makeQuestion(rng = Math.random) {
   if (r < 0.78) return identifyQuestion(rng);
   return lineQuestion(rng);
 }
+
+const BASS_LABEL = { "3M": "3ª", "3m": "3ª", "5P": "5ª", "7m": "7ª" };
+
+/** «Arma el acorde con bajo»: el bajo primero y luego las notas del acorde, tocando tu instrumento (O53). Datos para `buildNotesQuiz`. */
+export function armQuestion(rng, instrument = "guitar") {
+  const suffix = pick(["", "m"], rng);
+  const interval = pick(suffix === "m" ? ["3m", "5P"] : ["3M", "5P"], rng);
+  const root = pick(SLASH_ROOTS, rng);
+  const bass = noteAt(root, interval);
+  const notes = notesOf(root, suffix);
+  const name = slash(root, suffix, bass);
+  const ordered = [bass, ...notes.filter((n) => n !== bass)];
+  const degreeOf = (n) => (n === bass ? `${BASS_LABEL[interval]} (bajo)` : n === notes[0] ? "raíz" : n === notes[1] ? "3ª" : "5ª");
+  return {
+    type: "arm", instrument, root, suffix, name, bass, first: bass, notes: ordered, degrees: ordered.map(degreeOf),
+    midis: midisOf(root, suffix, { bass }),
+    explain: `${name} = ${nameOf(root, suffix)} (${joinNotes(notes)}) con ${bass} en el bajo, que es su ${BASS_LABEL[interval]}.`,
+  };
+}
+
+/** Una pregunta al azar con el instrumento: armar tocando 40 %, y el resto, las de teoría de siempre. */
+export function makeInstrumentQuestion(rng = Math.random, instrument = "guitar") {
+  return rng() < 0.4 ? armQuestion(rng, instrument) : makeQuestion(rng);
+}

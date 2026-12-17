@@ -50,3 +50,9 @@
 /* Una pregunta de juego que se responde tocando (O37, O38): el mástil a lo ancho del panel. */
 .lo-ins-tap { display: flex; justify-content: center; }
 .lo-ins-tap svg { width: 100%; max-width: 40rem; height: auto; }
+
+/* «Arma el acorde» con las notas (O50): el instrumento y la pista de abajo. */
+.lo-build { display: grid; gap: .75rem; justify-items: stretch; }
+.lo-build__say { margin: 0; text-align: center; font-size: .95rem; color: var(--ac-fg-muted); min-height: 1.4em; }
+.lo-game--fit .lo-build { gap: .25rem; }
+.lo-game--fit .lo-build__say { font-size: .8rem; line-height: 1.2; min-height: 0; }

@@ -53,3 +53,24 @@ export function makeQuestion(rng = Math.random) {
   if (r < 0.9) return earQuestion(rng, POOL);
   return intervalQuestion(rng);
 }
+
+export const ROUNDS = 10;
+const DEGREES = { 7: ["raíz", "3ª", "5ª", "7ª"], m7: ["raíz", "3ª", "5ª", "7ª"] };
+
+/** «Arma el acorde»: el 7 o el m7 con sus cuatro notas, tocando tu instrumento (O50). Datos para `buildNotesQuiz`. */
+export function armQuestion(rng, instrument = "guitar") {
+  const suffix = pick(["7", "m7"], rng);
+  const root = pickRoot(rng, suffix);
+  const notes = notesOf(root, suffix);
+  const name = nameOf(root, suffix);
+  const seventh = notes[3];
+  return {
+    type: "arm", instrument, root, suffix, name, notes, degrees: DEGREES[suffix], midis: midisOf(root, suffix),
+    explain: `${name} = ${joinNotes(notes)}: la triada de siempre y la 7ª menor, ${seventh}.`,
+  };
+}
+
+/** Una pregunta al azar con el instrumento: armar tocando 40 %, y el resto, las de teoría de siempre. */
+export function makeInstrumentQuestion(rng = Math.random, instrument = "guitar") {
+  return rng() < 0.4 ? armQuestion(rng, instrument) : makeQuestion(rng);
+}

@@ -22,7 +22,7 @@ describe("figureProblems", () => {
     expect(figureProblems({ type: "table", head: ["A"], rows: [["1", "2"]] })).toHaveLength(1);
     expect(figureProblems({ type: "chords", items: [{ name: "X", shape: { f: [0], d: [0] } }] })).toHaveLength(1);
     expect(figureProblems({ type: "bars", bars: ["C", "G"], captions: ["solo una"] })).toHaveLength(1);
-    expect(figureProblems({ type: "bars", bars: ["Dmaj7"], play: true })[0]).toMatch(/no se puede tocar/);
+    expect(figureProblems({ type: "bars", bars: ["Dfoo"], play: true })[0]).toMatch(/no se puede tocar/);
     expect(figureProblems({ type: "bars", bars: [[["C", 1], ["G", 2]]] })[0]).toMatch(/suma/);
   });
 
