@@ -26,3 +26,14 @@ describe("«En un tema» (C87)", () => {
     expect(barSeconds({ bpm: 100, meter: [4, 4] })).toBeCloseTo(2.4);
   });
 });
+
+import { chordMidis, isPlayable } from "../src/song.js";
+
+describe("acordes sin forma de guitarra (O52)", () => {
+  it("maj7, 6, con bajo y dim7 se pueden tocar", () => {
+    for (const n of ["Cmaj7", "G6", "Am6", "G/B", "Bdim7", "Bm7b5", "Dsus4", "Cadd9", "Cmaj9"]) expect(isPlayable(n), n).toBe(true);
+    expect(chordMidis("Cmaj7").map((m) => m % 12)).toEqual([0, 4, 7, 11]);
+    expect(chordMidis("G/B")[0] % 12).toBe(11);
+    expect(isPlayable("Hmaj7")).toBe(false);
+  });
+});

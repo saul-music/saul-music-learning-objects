@@ -1,6 +1,6 @@
 // Lógica de «maj7 y acordes de 6». Sin DOM ni audio.
 import { Note } from "tonal";
-import { buildChoices, buildQuestion, differenceQuestion, earQuestion, identifyQuestion, midisOf, nameOf, noteAt, pick, pickRoot } from "@saul-music/chord-core/theory";
+import { buildChoices, buildQuestion, differenceQuestion, earQuestion, identifyQuestion, joinNotes, midisOf, nameOf, noteAt, notesOf, pick, pickRoot } from "@saul-music/chord-core/theory";
 
 export const POOL = ["maj7", "7", "m7", "6", "m6"];
 
@@ -38,4 +38,21 @@ export function makeQuestion(rng = Math.random) {
   if (r < 0.66) return twinQuestion(rng);
   if (r < 0.8) return distanceQuestion(rng);
   return earQuestion(rng, ["", "7", "maj7", "6"]);
+}
+
+const DEGREES = { maj7: ["raíz", "3ª", "5ª", "7ª"], 6: ["raíz", "3ª", "5ª", "6ª"], m6: ["raíz", "3ª", "5ª", "6ª"] };
+
+/** «Arma el acorde»: maj7, 6 o m6 con sus cuatro notas, tocando tu instrumento (O51). Datos para `buildNotesQuiz`. */
+export function armQuestion(rng, instrument = "guitar") {
+  const suffix = pick(["maj7", "6", "m6"], rng);
+  const root = pickRoot(rng, suffix);
+  const notes = notesOf(root, suffix);
+  const name = nameOf(root, suffix);
+  const extra = suffix === "maj7" ? `la 7ª mayor, ${notes[3]}, a solo medio tono de la octava` : `la 6ª, ${notes[3]}, 9 semitonos sobre la raíz`;
+  return { type: "arm", instrument, root, suffix, name, notes, degrees: DEGREES[suffix], midis: midisOf(root, suffix), explain: `${name} = ${joinNotes(notes)}: la triada y ${extra}.` };
+}
+
+/** Una pregunta al azar con el instrumento: armar tocando 40 %, y el resto, las de teoría de siempre. */
+export function makeInstrumentQuestion(rng = Math.random, instrument = "guitar") {
+  return rng() < 0.4 ? armQuestion(rng, instrument) : makeQuestion(rng);
 }

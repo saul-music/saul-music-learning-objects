@@ -2,6 +2,7 @@
 // transcripción de Acordia al escribir la lección (acordes y estructura, nunca letra ni audio de terceros, C55). Se dibujan
 // como la grilla del sitio, suenan con el instrumento elegido y enlazan a la página del tema si sigue publicado.
 import { shapesOf } from "@saul-music/lo-chord-shapes";
+import { Chord, Note } from "tonal";
 import { chordLabel, el } from "@saul-music/lo-kit";
 import { preparingLabel, READY_TIMEOUT_MS, waitReady } from "./ready.js";
 
@@ -16,6 +17,24 @@ export function parseChord(name) {
   const quality = QUALITY[m[2] ?? ""];
   return shapesOf(root, quality)?.[0] ? { root, quality } : null;
 }
+
+/**
+ * Las notas (MIDI) de un acorde que no tiene forma de guitarra en la base: maj7, 6, con bajo, dim7… (O52). `null` si tonal no lo conoce.
+ * La raíz queda en la octava 3; con bajo («G/B»), el bajo va una octava más abajo.
+ */
+export function chordMidis(name) {
+  const [body, bass] = String(name ?? "").split("/");
+  if (bass !== undefined && !/^[A-G][#b]?$/.test(bass)) return null;
+  const c = Chord.get(body);
+  if (c.empty || !c.notes.length) return null;
+  const root = Note.chroma(c.notes[0]);
+  const out = c.notes.map((n) => 48 + root + ((Note.chroma(n) - root + 12) % 12));
+  if (bass !== undefined) out.unshift(36 + Note.chroma(bass));
+  return [...new Set(out)].sort((a, b) => a - b);
+}
+
+/** ¿Se puede tocar el acorde en una figura? Sí si tiene forma de guitarra o tonal lo conoce. */
+export const isPlayable = (name) => Boolean(parseChord(name) || chordMidis(name));
 
 /** La forma de guitarra (la primera posición, abierta si existe) de un acorde. */
 export const chordShape = (name) => {

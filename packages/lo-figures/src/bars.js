@@ -2,7 +2,7 @@
 // gris), con los tiempos debajo y, si se pide, qué pasa en cada uno (golpe, sigue o silencio) y un botón para oírlos.
 import { barNode, hits, makeBar } from "@saul-music/lo-read-bars";
 import { el } from "@saul-music/lo-kit";
-import { chordShape, parseChord } from "./song.js";
+import { chordMidis, chordShape, isPlayable } from "./song.js";
 import { preparingLabel, READY_TIMEOUT_MS, waitReady } from "./ready.js";
 
 const BEAT = 0.6;
@@ -68,7 +68,7 @@ export function barsFigure(f, { sound, voiced, resume = () => {} } = {}) {
         f.captions?.[i] ? el("p", { class: "lo-fig-bars__cap" }, f.captions[i]) : "")))
     : el("div", { class: "lo-rb__grid", style: `--cols:${cols}`, role: "list", "aria-label": f.name }, nodes);
   const head = f.title ? el("p", { class: "lo-rb__title" }, f.title, f.times > 1 ? el("span", { class: "lo-rb__times" }, `× ${f.times}`) : "") : "";
-  const playable = f.play && sound && bars.every((b) => b.slots.every((s) => s.kind !== "chord" || parseChord(s.chord)));
+  const playable = f.play && sound && bars.every((b) => b.slots.every((s) => s.kind !== "chord" || isPlayable(s.chord)));
   const btn = playable ? el("button", { class: "lo-btn lo-btn--ghost lo-btn--sm", type: "button" }, "▶ Oír") : null;
   const root = el("figure", { class: "lo-fig lo-fig-bars" }, el("div", { class: "lo-rb" }, head, body),
     btn ? el("div", { class: "lo-fig-actions" }, btn) : "", f.caption ? el("figcaption", {}, f.caption) : "");
@@ -94,7 +94,7 @@ export function barsFigure(f, { sound, voiced, resume = () => {} } = {}) {
       const { events, beats } = scheduleOf(played);
       const lead = 0.15;
       for (let b = 0; b < beats; b += 1) sound.click({ delay: lead + b * BEAT, accent: b % bars[0].meter === 0 });
-      for (const e of events) sound.chord(voiced(chordShape(e.chord)), { delay: lead + e.at * BEAT, strum: 0.02, duration: e.beats * BEAT * 0.97, sustain: true });
+      for (const e of events) sound.chord(chordShape(e.chord) ? voiced(chordShape(e.chord)) : chordMidis(e.chord), { delay: lead + e.at * BEAT, strum: 0.02, duration: e.beats * BEAT * 0.97, sustain: true });
       let t = 0;
       played.forEach((b, i) => {
         timers.push(setTimeout(() => { if (!root.isConnected) return stop(); nodes.forEach((n, k) => n.classList.toggle("is-now", k === i % bars.length)); }, (lead + t * BEAT) * 1000));
