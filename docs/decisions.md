@@ -723,3 +723,12 @@ Rama `feat/instruments-intermedio`, commits locales, sin push. Misma estrategia 
 - **O52 · `lo-figures`:** `chordMidis` e `isPlayable`: una figura de compases suena con cualquier acorde que `tonal` conozca (maj7, 6, con bajo, dim7, m7b5, sus…), no solo mayor, menor y 7. Suma la dependencia `tonal`.
 - **O53 · `lo-slash-chords`:** «Arma el acorde con bajo»: el bajo se toca primero (`first`).
 - **Verificado:** pruebas de cada paquete en verde; con las lecciones, fit C88 a 360 × 560 en 0/10 en las lecciones 2 a 10 de guitarra. **Pendiente (no comprobado):** versiones nuevas de paquete sin publicar; oído; celular real; Firefox; que la pregunta de armar aparezca en la medición de la lección 4.
+
+## O54 · `lo-advanced`: los diez juegos del Avanzado en un solo paquete (2026-12-17)
+
+Control C93. Un paquete `@saul-music/lo-advanced` con `mountLesson(n)` (un juego por lección) y diez metadatos en `metadata/N.json` (`id: lo-advanced-N`), en vez de diez paquetes casi vacíos: el sitio los registra con una función adaptadora.
+
+- **Bancos:** `theory.js` (L3, L5, L6: «arma el acorde sin la 5ª», con raíz y notas guía en el bajo) y `banks2.js` (L1, L2, L4, L7, L8, L9, L10). Mismo contrato `arm` de `lo-sevenths` (`buildNotesQuiz`), sin cambios en los demás paquetes.
+- **Ejemplos inventados**, ningún tema nombrado; notas en americana.
+- **Verificado:** 13 pruebas (todos los tipos de pregunta, acordes y campo armónico); con la ruta en el sitio, partidas completas en Chromium (guitarra, teclado y bajo a 360 × 560) y WebKit (iPhone 14) con 0 de 10 sin caber en las diez lecciones y sin errores de página.
+- **Pendiente (no comprobado):** oído, celular real, Firefox; el paquete nace **privado**: hay que hacerlo público en la web antes de que el site lo instale.

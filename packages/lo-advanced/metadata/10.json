@@ -1,0 +1,47 @@
+{
+  "id": "lo-advanced-10",
+  "version": "0.1.0",
+  "general": {
+    "title": "Estudia un tema",
+    "subtitle": "Todo junto",
+    "description": "Analiza una progresión inventada: funciones y Simplificada.",
+    "language": "es",
+    "keywords": [
+      "avanzado",
+      "estudia un tema"
+    ]
+  },
+  "educational": {
+    "learningResourceType": [
+      "exercise",
+      "questionnaire"
+    ],
+    "interactivityType": "active",
+    "interactivityLevel": "medium",
+    "intendedEndUserRole": "learner",
+    "difficulty": "difficult",
+    "typicalLearningTime": "PT8M",
+    "instrument": "theory"
+  },
+  "rights": {
+    "cost": "no",
+    "copyrightAndOtherRestrictions": "yes",
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
+  },
+  "relation": [],
+  "pedagogy": {
+    "objective": "Aplicar funciones, cadenas y simplificación a una progresión completa.",
+    "content": [
+      {
+        "title": "Funciones",
+        "text": "Primero la tónica; después ii, V e I."
+      },
+      {
+        "title": "Simplificada",
+        "text": "Quita extensiones y bajos y deja el acorde base."
+      }
+    ],
+    "activity": "Diez preguntas, algunas se arman tocando tu instrumento.",
+    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  }
+}

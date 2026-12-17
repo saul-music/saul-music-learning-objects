@@ -1,0 +1,47 @@
+{
+  "id": "lo-advanced-4",
+  "version": "0.1.0",
+  "general": {
+    "title": "El ii–V–I mayor y menor",
+    "subtitle": "La cadena que vuelve a casa",
+    "description": "Completa la cadena ii–V–I en tonalidades mayores y menores.",
+    "language": "es",
+    "keywords": [
+      "avanzado",
+      "el ii–v–i mayor y menor"
+    ]
+  },
+  "educational": {
+    "learningResourceType": [
+      "exercise",
+      "questionnaire"
+    ],
+    "interactivityType": "active",
+    "interactivityLevel": "medium",
+    "intendedEndUserRole": "learner",
+    "difficulty": "difficult",
+    "typicalLearningTime": "PT8M",
+    "instrument": "theory"
+  },
+  "rights": {
+    "cost": "no",
+    "copyrightAndOtherRestrictions": "yes",
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
+  },
+  "relation": [],
+  "pedagogy": {
+    "objective": "Reconocer y completar la cadena ii–V–I mayor y menor.",
+    "content": [
+      {
+        "title": "Mayor",
+        "text": "ii m7 · V 7 · I maj7."
+      },
+      {
+        "title": "Menor",
+        "text": "ii m7b5 · V 7(b9) · i m7: el semidisminuido y el b9 oscurecen el camino."
+      }
+    ],
+    "activity": "Diez preguntas, algunas se arman tocando tu instrumento.",
+    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  }
+}

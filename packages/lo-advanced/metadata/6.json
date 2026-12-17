@@ -1,0 +1,47 @@
+{
+  "id": "lo-advanced-6",
+  "version": "0.1.0",
+  "general": {
+    "title": "Suspensiones y color lidio",
+    "subtitle": "9sus4, 13sus4, 7sus4(b9) y add#11",
+    "description": "Arma suspensiones y acordes con #11, y decide si resuelven o dan color.",
+    "language": "es",
+    "keywords": [
+      "avanzado",
+      "suspensiones y color lidio"
+    ]
+  },
+  "educational": {
+    "learningResourceType": [
+      "exercise",
+      "questionnaire"
+    ],
+    "interactivityType": "active",
+    "interactivityLevel": "medium",
+    "intendedEndUserRole": "learner",
+    "difficulty": "difficult",
+    "typicalLearningTime": "PT8M",
+    "instrument": "theory"
+  },
+  "rights": {
+    "cost": "no",
+    "copyrightAndOtherRestrictions": "yes",
+    "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
+  },
+  "relation": [],
+  "pedagogy": {
+    "objective": "Armar suspensiones y #11 y distinguir color de paso.",
+    "content": [
+      {
+        "title": "Sin tercera",
+        "text": "El sus reemplaza la 3ª por la 4ª: el acorde queda en suspenso."
+      },
+      {
+        "title": "Lidio",
+        "text": "La #11 es la nota brillante del color lidio."
+      }
+    ],
+    "activity": "Diez preguntas, algunas se arman tocando tu instrumento.",
+    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+  }
+}
