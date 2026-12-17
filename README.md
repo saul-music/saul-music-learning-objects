@@ -15,10 +15,10 @@ actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para ca
 | Paso | Juego | Qué enseña | Antes |
 |---|---|---|---|
 | 1 | [Do es C](packages/lo-american-notation/README.md) | Clave americana y nombres latinos | — |
-| 2 | [El misterio de E#](packages/lo-intervals/README.md) | Intervalos, sostenidos, bemoles y notas raras | Do es C |
-| 3 | [Nombra bien la nota](packages/lo-enharmonic-spelling/README.md) | La letra correcta y cuándo usar sostenido o bemol | El misterio de E# |
-| 4 | [Eco en el mástil](packages/lo-fretboard-notes/README.md) | La misma nota en otra cuerda | Nombra bien la nota |
-| 5 | [Escalera del acorde](packages/lo-arpeggios/README.md) | Arpegios: 1ª, 3ª, 5ª y 8ª | El misterio de E# |
+| 2 | [Ladrillos de la armonía](packages/lo-intervals/README.md) | Medio tono, tono e intervalos, en tu instrumento y de oído | Do es C |
+| 3 | [Enarmonía: mismo sonido, otro nombre](packages/lo-enharmonic-spelling/README.md) | Los dos nombres de cada tecla negra | Ladrillos de la armonía |
+| 4 | [Eco en el mástil](packages/lo-fretboard-notes/README.md) | La misma nota en otra cuerda | Enarmonía |
+| 5 | [Escalera del acorde](packages/lo-arpeggios/README.md) | Arpegios: 1ª, 3ª, 5ª y 8ª | Ladrillos de la armonía |
 | 6 | [Luz y sombra](packages/lo-major-minor-ear/README.md) | Acordes mayores y menores de oído | Escalera del acorde |
 | 7 | [Manos de acorde](packages/lo-chord-shapes/README.md) | Formas de acordes en la guitarra | Escalera del acorde |
 | 8 | [Pulso](packages/lo-strum-rhythm/README.md) | Figuras del rasgueo y la regla del compás | Manos de acorde |
@@ -33,6 +33,8 @@ actividad y su evaluación, más sus metadatos (subconjunto de IEEE LOM) para ca
 - `packages/audio`: sampler sobre Web Audio con las muestras de guitarra de nailon, piano y bajo eléctrico (FluidR3_GM,
   CC BY 3.0; un sonido por instrumento, O30) y
   efectos de sonido sintetizados.
+- `packages/instruments`: el instrumento dibujado y tocable (O35): el mástil de guitarra o bajo con un tramo de trastes,
+  el teclado y la figura de una diapositiva para explorar las notas o pedir una («Escúchala» en Aprende). «Eco en el mástil» dibuja con él.
 - `apps/playground`: la galería (Vite) para desarrollo local, con el selector de instrumento; no se publica (O31).
 
 ## Usar los paquetes

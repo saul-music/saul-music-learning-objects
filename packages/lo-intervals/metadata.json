@@ -1,19 +1,19 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-intervals",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
-    "title": "El misterio de E#",
-    "subtitle": "Intervalos, sostenidos, bemoles y notas raras",
-    "description": "¿Por qué existe E# si suena como F? Medios tonos, enarmonía, intervalos y el secreto de las escalas.",
+    "title": "Ladrillos de la armonía",
+    "subtitle": "Medio tono, tono e intervalos",
+    "description": "Los acordes se arman con distancias fijas entre notas. Aprende a medirlas en tu guitarra: medio tono, tono, 3ª menor y mayor, 5ª justa y octava, también de oído.",
     "language": "es",
     "keywords": [
       "intervalos",
-      "semitono",
-      "sostenido",
-      "bemol",
-      "enarmonía",
-      "E#"
+      "medio tono",
+      "tono",
+      "tercera",
+      "quinta",
+      "octava"
     ]
   },
   "educational": {
@@ -24,9 +24,9 @@
     "interactivityType": "active",
     "interactivityLevel": "medium",
     "intendedEndUserRole": "learner",
-    "difficulty": "medium",
-    "typicalLearningTime": "PT6M",
-    "instrument": "theory"
+    "difficulty": "easy",
+    "typicalLearningTime": "PT5M",
+    "instrument": "guitar"
   },
   "rights": {
     "cost": "no",
@@ -43,30 +43,102 @@
     }
   ],
   "pedagogy": {
-    "objective": "Contar medios tonos, reconocer notas enarmónicas, nombrar intervalos básicos y explicar por qué existen notas como E#, B#, Fb y Cb.",
+    "objective": "Medir distancias entre notas en tu guitarra: tocar medio tono y un tono arriba o abajo, contar medios tonos y reconocer de oído la 3ª menor, la 3ª mayor, la 5ª justa y la octava.",
     "content": [
       {
-        "title": "Medio tono",
-        "text": "Es la distancia más corta: la tecla vecina en el piano o el traste vecino en la guitarra. Dos medios tonos hacen un tono."
+        "title": "Las piezas de un acorde",
+        "text": "C mayor es C, E y G: de C a E hay cuatro medios tonos y de E a G, tres. Esas distancias son los ladrillos de la armonía."
       },
       {
-        "title": "Sin tecla negra",
-        "text": "Entre E y F, y entre B y C, no hay tecla negra: están a medio tono. Por eso E# cae en F, B# en C, Fb en E y Cb en B."
+        "title": "Medio tono y tono",
+        "text": "Medio tono es la distancia más corta: el traste vecino en la guitarra. Dos medios tonos hacen un tono. Entre E y F, y entre B y C, no hay tecla negra: ya están a medio tono."
       },
       {
-        "title": "Dos nombres, un sonido",
-        "text": "C# y Db son la misma tecla: notas enarmónicas. Suenan igual; cambia cómo se escriben."
+        "title": "Contar distancias",
+        "text": "Medio tono (1), tono (2), 3ª menor (3), 3ª mayor (4), 5ª justa (7) y octava (12): se cuentan en medios tonos."
       },
       {
-        "title": "Intervalos",
-        "text": "La distancia entre dos notas: 2ª menor (1 semitono), 2ª mayor (2), 3ª menor (3), 3ª mayor (4), 4ª justa (5), 5ª justa (7), 6ª mayor (9), 8ª (12)."
+        "title": "La 3ª, mayor o menor",
+        "text": "Con 3ª mayor el acorde suena luminoso; con 3ª menor, más oscuro. Es lo que separa un acorde mayor de uno menor."
       },
       {
-        "title": "¿Por qué existen las notas raras?",
-        "text": "En una escala cada letra aparece una sola vez. F# mayor es F# G# A# B C# D# E#: la 7ª tiene que ser una E, y suena en F. Por eso se escribe E#."
+        "title": "La 5ª justa",
+        "text": "Siete medios tonos. En la guitarra: la cuerda siguiente, dos trastes más arriba (entre la 3ª y la 2ª cuerda, tres). Es la base de los acordes de quinta."
       }
     ],
-    "activity": "Diez preguntas de cinco tipos: medio tono arriba o abajo, enarmonía, contar semitonos, nombrar el intervalo y escribir una nota de una escala.",
-    "evaluation": "Retroalimentación inmediata con el teclado, los pasos cromáticos y el sonido; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas de tres tipos: tocar en el mástil medio tono o un tono arriba o abajo de una nota, contar los medios tonos entre dos notas marcadas y nombrar un intervalo de oído.",
+    "evaluation": "Retroalimentación inmediata con las notas en tu guitarra, cada paso contado y el sonido; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "description": "Los acordes se arman con distancias fijas entre notas. Aprende a medirlas en tu teclado: medio tono, tono, 3ª menor y mayor, 5ª justa y octava, también de oído."
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Medir distancias entre notas en tu teclado: tocar medio tono y un tono arriba o abajo, contar medios tonos y reconocer de oído la 3ª menor, la 3ª mayor, la 5ª justa y la octava.",
+        "content": [
+          {
+            "title": "Las piezas de un acorde",
+            "text": "C mayor es C, E y G: de C a E hay cuatro medios tonos y de E a G, tres. Esas distancias son los ladrillos de la armonía."
+          },
+          {
+            "title": "Medio tono y tono",
+            "text": "Medio tono es la distancia más corta: la tecla vecina, blanca o negra. Dos medios tonos hacen un tono. Entre E y F, y entre B y C, no hay tecla negra: ya están a medio tono."
+          },
+          {
+            "title": "Contar distancias",
+            "text": "Medio tono (1), tono (2), 3ª menor (3), 3ª mayor (4), 5ª justa (7) y octava (12): se cuentan en medios tonos."
+          },
+          {
+            "title": "La 3ª, mayor o menor",
+            "text": "Con 3ª mayor el acorde suena luminoso; con 3ª menor, más oscuro. Es lo que separa un acorde mayor de uno menor."
+          },
+          {
+            "title": "La 5ª justa",
+            "text": "Siete medios tonos, contando las teclas negras: de C a G. Es la base de los acordes de quinta."
+          }
+        ],
+        "activity": "Diez preguntas de tres tipos: tocar en el teclado medio tono o un tono arriba o abajo de una nota, contar los medios tonos entre dos notas marcadas y nombrar un intervalo de oído.",
+        "evaluation": "Retroalimentación inmediata con las notas en tu teclado, cada paso contado y el sonido; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores."
+      }
+    },
+    "bass": {
+      "general": {
+        "description": "Los acordes se arman con distancias fijas entre notas. Aprende a medirlas en tu bajo: medio tono, tono, 3ª menor y mayor, 5ª justa y octava, también de oído."
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Medir distancias entre notas en tu bajo: tocar medio tono y un tono arriba o abajo, contar medios tonos y reconocer de oído la 3ª menor, la 3ª mayor, la 5ª justa y la octava.",
+        "content": [
+          {
+            "title": "Las piezas de un acorde",
+            "text": "C mayor es C, E y G: de C a E hay cuatro medios tonos y de E a G, tres. Esas distancias son los ladrillos de la armonía."
+          },
+          {
+            "title": "Medio tono y tono",
+            "text": "Medio tono es la distancia más corta: el traste vecino en el bajo. Dos medios tonos hacen un tono. Entre E y F, y entre B y C, no hay tecla negra: ya están a medio tono."
+          },
+          {
+            "title": "Contar distancias",
+            "text": "Medio tono (1), tono (2), 3ª menor (3), 3ª mayor (4), 5ª justa (7) y octava (12): se cuentan en medios tonos."
+          },
+          {
+            "title": "La 3ª, mayor o menor",
+            "text": "Con 3ª mayor el acorde suena luminoso; con 3ª menor, más oscuro. Es lo que separa un acorde mayor de uno menor."
+          },
+          {
+            "title": "La 5ª justa",
+            "text": "Siete medios tonos. En el bajo: la cuerda siguiente, dos trastes más arriba. Es el salto de la raíz a la quinta que más vas a tocar."
+          }
+        ],
+        "activity": "Diez preguntas de tres tipos: tocar en el mástil medio tono o un tono arriba o abajo de una nota, contar los medios tonos entre dos notas marcadas y nombrar un intervalo de oído.",
+        "evaluation": "Retroalimentación inmediata con las notas en tu bajo, cada paso contado y el sonido; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores."
+      }
+    }
   }
 }

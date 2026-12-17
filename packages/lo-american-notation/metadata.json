@@ -5,7 +5,7 @@
   "general": {
     "title": "Do es C",
     "subtitle": "Clave americana y nombres latinos",
-    "description": "Las notas se escriben con letras en todo el mundo. Aprende a pasar de C D E a Do Re Mi y de vuelta.",
+    "description": "Las notas se escriben con letras en todo el mundo. Aprende a pasar de C D E a Do Re Mi y de vuelta, y a encontrarlas en tu guitarra.",
     "language": "es",
     "keywords": [
       "clave americana",
@@ -25,7 +25,7 @@
     "intendedEndUserRole": "learner",
     "difficulty": "easy",
     "typicalLearningTime": "PT4M",
-    "instrument": "theory"
+    "instrument": "guitar"
   },
   "rights": {
     "cost": "no",
@@ -34,7 +34,7 @@
   },
   "relation": [],
   "pedagogy": {
-    "objective": "Leer y escribir las notas en clave americana (C, D, E, F, G, A, B, con # y b) y decir su nombre latino.",
+    "objective": "Leer y escribir las notas en clave americana (C, D, E, F, G, A, B, con # y b), decir su nombre latino y encontrarlas en tu guitarra.",
     "content": [
       {
         "title": "Siete letras",
@@ -52,9 +52,87 @@
       {
         "title": "Se escribe en letras, se dice en español",
         "text": "En Acordia siempre escribimos en clave americana. Al hablar, puedes decirla con su nombre latino."
+      },
+      {
+        "title": "En tu guitarra",
+        "text": "Del traste 0 al 3 están las siete notas, en las seis cuerdas. Al aire suenan E A D G B E, de la 6ª a la 1ª; C está en la 5ª cuerda, traste 3, y en la 2ª, traste 1."
       }
     ],
-    "activity": "Diez preguntas: de letra a nombre latino, de nombre a letra y qué letra viene antes o después.",
-    "evaluation": "Retroalimentación inmediata con la nota en el teclado y su sonido; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas: encontrar la nota en el mástil, pasar de letra a nombre latino y de nombre a letra, y qué letra viene antes o después.",
+    "evaluation": "Retroalimentación inmediata con la nota en tu guitarra y su sonido; si tocas otra, te dice cuál tocaste y dónde estaba. Al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "description": "Las notas se escriben con letras en todo el mundo. Aprende a pasar de C D E a Do Re Mi y de vuelta, y a encontrarlas en tu teclado."
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Leer y escribir las notas en clave americana (C, D, E, F, G, A, B, con # y b), decir su nombre latino y encontrarlas en tu teclado.",
+        "content": [
+          {
+            "title": "Siete letras",
+            "figure": "notes",
+            "text": "C D E F G A B se dicen Do Re Mi Fa Sol La Si. Es la notación que se usa en todo el mundo: cifrados, canciones, apps."
+          },
+          {
+            "title": "Sostenido y bemol",
+            "text": "# se dice sostenido y sube medio tono (C# = Do sostenido). b se dice bemol y baja medio tono (Bb = Si bemol)."
+          },
+          {
+            "title": "Un círculo de siete",
+            "text": "Después de G vuelve A, y antes de A viene G: el alfabeto musical tiene solo siete letras y da la vuelta."
+          },
+          {
+            "title": "Se escribe en letras, se dice en español",
+            "text": "En Acordia siempre escribimos en clave americana. Al hablar, puedes decirla con su nombre latino."
+          },
+          {
+            "title": "En tu teclado",
+            "text": "Las siete notas son las teclas blancas. C es la blanca justo a la izquierda del grupo de dos negras; desde ahí siguen D E F G A B."
+          }
+        ],
+        "activity": "Diez preguntas: encontrar la nota en el teclado, pasar de letra a nombre latino y de nombre a letra, y qué letra viene antes o después.",
+        "evaluation": "Retroalimentación inmediata con la nota en tu teclado y su sonido; si tocas otra, te dice cuál tocaste y dónde estaba. Al final, el puntaje y un repaso de los errores."
+      }
+    },
+    "bass": {
+      "general": {
+        "description": "Las notas se escriben con letras en todo el mundo. Aprende a pasar de C D E a Do Re Mi y de vuelta, y a encontrarlas en tu bajo."
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Leer y escribir las notas en clave americana (C, D, E, F, G, A, B, con # y b), decir su nombre latino y encontrarlas en tu bajo.",
+        "content": [
+          {
+            "title": "Siete letras",
+            "figure": "notes",
+            "text": "C D E F G A B se dicen Do Re Mi Fa Sol La Si. Es la notación que se usa en todo el mundo: cifrados, canciones, apps."
+          },
+          {
+            "title": "Sostenido y bemol",
+            "text": "# se dice sostenido y sube medio tono (C# = Do sostenido). b se dice bemol y baja medio tono (Bb = Si bemol)."
+          },
+          {
+            "title": "Un círculo de siete",
+            "text": "Después de G vuelve A, y antes de A viene G: el alfabeto musical tiene solo siete letras y da la vuelta."
+          },
+          {
+            "title": "Se escribe en letras, se dice en español",
+            "text": "En Acordia siempre escribimos en clave americana. Al hablar, puedes decirla con su nombre latino."
+          },
+          {
+            "title": "En tu bajo",
+            "text": "Del traste 0 al 3 están las siete notas, en las cuatro cuerdas. Al aire suenan E A D G, de la 4ª a la 1ª; C está en la 3ª cuerda, traste 3."
+          }
+        ],
+        "activity": "Diez preguntas: encontrar la nota en el mástil, pasar de letra a nombre latino y de nombre a letra, y qué letra viene antes o después.",
+        "evaluation": "Retroalimentación inmediata con la nota en tu bajo y su sonido; si tocas otra, te dice cuál tocaste y dónde estaba. Al final, el puntaje y un repaso de los errores."
+      }
+    }
   }
 }

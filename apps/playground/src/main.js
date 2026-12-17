@@ -4,6 +4,7 @@
 import "@saul-music/theme/acordia.css";
 import "@saul-music/theme/base.css";
 import "@saul-music/lo-kit/kit.css";
+import "@saul-music/instruments/style.css";
 import "./playground.css";
 import { createInstrumentSound, currentAudioContext, createSfx, installGestureUnlock, resumeAudio } from "@saul-music/audio";
 import { forInstrument, gameInstrument, INSTRUMENT_IDS, INSTRUMENT_LABEL, INSTRUMENT_SLUG, instrumentId, instrumentOf, levelOf, loadBest, minutesOf, richText, starIcon } from "@saul-music/lo-kit";

@@ -1,11 +1,11 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-dim-aug",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Disminuidos y aumentados",
     "subtitle": "Tríadas con la 5ª alterada",
-    "description": "Si la 5ª de un acorde baja medio tono, es disminuido (dim); si sube, aumentado (aug). Aprende cómo se forman a partir del menor y del mayor.",
+    "description": "Si la 5ª de un acorde baja medio tono, es disminuido (dim); si sube, aumentado (aug). Mueve la 5ª en tu instrumento, reconócelos por su forma y por el oído.",
     "language": "es",
     "keywords": [
       "disminuido",
@@ -26,7 +26,7 @@
     "intendedEndUserRole": "learner",
     "difficulty": "hard",
     "typicalLearningTime": "PT5M",
-    "instrument": "theory"
+    "instrument": "guitar"
   },
   "rights": {
     "cost": "no",
@@ -43,7 +43,7 @@
     }
   ],
   "pedagogy": {
-    "objective": "Formar los acordes disminuidos y aumentados alterando la 5ª del menor y del mayor, y reconocerlos por sus notas.",
+    "objective": "Formar los acordes disminuidos y aumentados moviendo la 5ª del menor y del mayor en el instrumento, y reconocerlos por su forma y por el oído.",
     "content": [
       {
         "title": "Disminuido",
@@ -62,7 +62,50 @@
         "text": "Algunas notas llevan nombres menos comunes (E aug es E – G♯ – B♯): la letra sigue el orden 1ª, 3ª, 5ª."
       }
     ],
-    "activity": "Diez preguntas: reconocer el acorde por sus notas, decir la 5ª de un dim o un aug y qué cambia al pasar del mayor al aumentado o del menor al disminuido.",
-    "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas por etapas (disminuido contra menor, aumentado contra mayor y los cuatro mezclados): mover la 5ª tocando en tu instrumento, decir qué acorde es una forma y oír cuál suena. Las 12 raíces.",
+    "evaluation": "Retroalimentación inmediata: cada toque suena y el acorde suena junto y nota por nota; al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "subtitle": "Tríadas con la 5ª alterada",
+        "description": "Si la 5ª baja medio tono, el acorde es disminuido; si sube, aumentado. Mueve la 5ª en las teclas, reconócelos por su forma y por el oído.",
+        "keywords": [
+          "disminuido",
+          "aumentado",
+          "teclado",
+          "piano",
+          "5ª"
+        ]
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Formar los acordes disminuidos y aumentados moviendo la 5ª del menor y del mayor en el teclado, y reconocerlos por su forma y por el oído.",
+        "activity": "Diez preguntas por etapas: mover la 5ª tocando una tecla, decir qué acorde es un dibujo de teclas y oír cuál suena. Las 12 raíces.",
+        "evaluation": "Retroalimentación inmediata: cada tecla suena y el acorde suena junto y nota por nota; al final, el puntaje y un repaso de los errores."
+      }
+    },
+    "bass": {
+      "general": {
+        "subtitle": "Tríadas con la 5ª alterada",
+        "description": "Si la 5ª baja medio tono, el acorde es disminuido; si sube, aumentado. Mueve la 5ª en el arpegio del bajo, reconócelos por su forma y por el oído.",
+        "keywords": [
+          "disminuido",
+          "aumentado",
+          "bajo",
+          "5ª"
+        ]
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Formar los acordes disminuidos y aumentados moviendo la 5ª del arpegio del menor y del mayor en el bajo, y reconocerlos por su forma y por el oído.",
+        "activity": "Diez preguntas por etapas: mover la 5ª en el arpegio, decir qué acorde es un arpegio y oír cuál suena. Las 12 raíces.",
+        "evaluation": "Retroalimentación inmediata: cada nota suena y el acorde suena nota por nota; al final, el puntaje y un repaso de los errores."
+      }
+    }
   }
 }

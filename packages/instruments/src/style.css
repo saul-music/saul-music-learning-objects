@@ -1,0 +1,52 @@
+/* @saul-music/instruments (O35): el mástil y la figura que se toca en una diapositiva. Tokens de @saul-music/theme.
+   Las reglas del mástil son las mismas de «Eco en el mástil» (lo-fn__board), que las conserva con su propio nombre. */
+.lo-board { display: block; width: 100%; height: auto; }
+.lo-board .string { stroke: var(--ac-fg-muted); }
+.lo-board .string--target { stroke: var(--ac-accent); stroke-width: 4; }
+.lo-board .fret { stroke: var(--ac-line); stroke-width: 2; }
+.lo-board .nut { stroke: var(--ac-fg); stroke-width: 6; }
+.lo-board .inlay { fill: var(--ac-line); }
+.lo-board text { font-family: var(--ac-font-text); text-anchor: middle; }
+.lo-board .fret-num { fill: var(--ac-fg-muted); font-size: 17px; }
+.lo-board .string-num { fill: var(--ac-fg-muted); font-size: 17px; text-anchor: start; }
+.lo-board .string-num--target { fill: var(--ac-accent); font-weight: 600; }
+.lo-board .string-num--top { text-anchor: middle; }
+.lo-board .target { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
+.lo-board .target:hover, .lo-board .target:focus-visible { stroke: var(--ac-accent); stroke-width: 3; fill: rgba(var(--ac-accent-rgb), .25); outline: none; }
+.lo-board .mark text { font-family: var(--ac-font-music); font-size: 20px; pointer-events: none; }
+.lo-board .mark circle { pointer-events: none; } /* el toque llega al lugar de debajo */
+.lo-board .mark .dot { transform-box: fill-box; transform-origin: center; }
+.lo-board .mark--source .dot, .lo-board .mark--note .dot { fill: var(--ac-fill); }
+.lo-board .mark--source text, .lo-board .mark--note text { fill: var(--ac-on-fill); }
+.lo-board .mark--touch .dot { fill: var(--ac-surface); stroke: var(--ac-accent); stroke-width: 4; }
+.lo-board .mark--touch text { fill: var(--ac-fg); }
+.lo-board .mark--answer .dot { fill: var(--ac-win); }
+.lo-board .mark--answer text { fill: var(--ac-on-win); }
+.lo-board .mark--miss .dot { fill: var(--ac-lose); stroke: var(--ac-lose-deep); stroke-width: 2; }
+.lo-board .mark--miss text { fill: var(--ac-on-lose); }
+.lo-board .mark--answer .dot, .lo-board .mark--miss .dot, .lo-board .mark--touch .dot { animation: lo-pop .45s cubic-bezier(.2, .8, .2, 1.3) both; }
+/* Cejilla (O43): una barra clara debajo de las notas, como el índice que aprieta varias cuerdas. */
+.lo-board .barre { fill: color-mix(in srgb, var(--ac-fg) 22%, transparent); stroke: var(--ac-fg); stroke-width: 2; pointer-events: none; }
+.lo-board .pulse { fill: none; stroke: var(--ac-fill); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: lo-ins-ripple 1.6s ease-out infinite; }
+.lo-board--vertical { max-width: 330px; margin: 0 auto; }
+
+/* La figura de una diapositiva: el tamaño sigue al tramo (--span: trastes o teclas). */
+.lo-ins { display: grid; gap: .6rem; justify-items: center; margin: 0; }
+.lo-ins__board { width: 100%; max-width: calc(var(--span, 5) * 5.6rem + 5rem); }
+.lo-ins--keyboard .lo-ins__board { max-width: calc(var(--span, 12) * 2.3rem); }
+.lo-ins__board .lo-keyboard { max-width: 100%; }
+.lo-ins .target:focus:not(:focus-visible), .lo-ins .lo-keyboard rect:focus:not(:focus-visible) { outline: none; }
+.lo-ins__foot { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: center; text-align: center; }
+.lo-ins__say { min-height: 1.5em; font-size: 1.05rem; color: var(--ac-fg-muted); }
+.lo-ins.is-solved .lo-ins__say { color: var(--ac-win); font-weight: 700; }
+
+@keyframes lo-ins-ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lo-board .pulse { display: none; }
+  .lo-board * { animation: none !important; }
+}
+
+/* Una pregunta de juego que se responde tocando (O37, O38): el mástil a lo ancho del panel. */
+.lo-ins-tap { display: flex; justify-content: center; }
+.lo-ins-tap svg { width: 100%; max-width: 40rem; height: auto; }

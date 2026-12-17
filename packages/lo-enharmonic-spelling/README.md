@@ -1,34 +1,35 @@
-# Nombra bien la nota
+# Enarmonía: mismo sonido, otro nombre
 
-![Portada de «Nombra bien la nota»](cover.svg)
+![Portada de «Enarmonía: mismo sonido, otro nombre»](cover.svg)
 
-**Por qué casi nunca ves E#, B#, Fb ni Cb, y cuándo usar bemoles** · paso 3 del recorrido · teoría · 6 min · dificultad media
+**Sostenido o bemol: los dos nombres de cada tecla negra** · paso 3 del recorrido · guitarra, teclado o bajo · 5 min · dificultad baja
 
-Cada letra una sola vez: escribe las notas como las escribiría un músico y elige sostenido o bemol con criterio.
+Eb y D# suenan igual: son el mismo lugar en tu guitarra con dos nombres. Aprende a reconocer los dos y por qué un tema usa uno u otro.
 
 ## Objetivo
 
-Escribir las notas de una tonalidad mayor con la letra correcta, elegir entre sostenido y bemol con un criterio simple y explicar por qué casi nunca se usan E#, B#, Fb y Cb.
+Reconocer los dos nombres de cada tecla negra (C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb), encontrarlos en tu guitarra y saber que la tonalidad del tema decide cuál se escribe.
 
 ## Contenido
 
-1. **Cada letra, una vez.** Una escala mayor usa las siete letras, cada una una sola vez y en orden. En F mayor la cuarta nota es una B: se escribe Bb, no A#, porque la A ya está usada.
-2. **El nombre sigue a la tonalidad.** Las tonalidades con sostenidos (G, D, A) usan sostenidos y las de bemoles (F, Bb, Eb) usan bemoles. Si dudas, el bemol suele ser la opción más cómoda: Bb, Eb y Ab son muy comunes.
-3. **Las notas raras.** E# suena como F, B# como C, Fb como E y Cb como B. Solo aparecen cuando la tonalidad las pide: E# en F# mayor, Cb en Gb mayor, B# en C# mayor y Fb en Cb mayor.
-4. **Elige el nombre simple.** Fuera de esas tonalidades, entre E y F y entre B y C no hay tecla negra: la nota que sigue es F o C, no E# ni B#.
-5. **Los acordes también.** Un acorde mayor usa letras alternadas: Bb mayor es Bb D F, no A# D F. Si el acorde suena bien pero se ve raro, probablemente esté mal escrito.
+1. **Una tecla, dos nombres.** La nota entre C y D es C subida medio tono (C#) o D bajada medio tono (Db). Suenan igual: se llaman notas enarmónicas.
+2. **Las cinco teclas negras.** C# o Db, D# o Eb, F# o Gb, G# o Ab, A# o Bb. Del traste 0 al 4 están las cinco teclas negras, en las seis cuerdas.
+3. **¿Quién elige el nombre?.** La tonalidad del tema. Un tema en E mayor escribe sostenidos (F#m, G#m); uno en Eb mayor, bemoles (Bb, Ab). Un mismo tema no mezcla los dos.
+4. **Curiosidad: E# y B#.** Existen E# (suena como F), B# (como C), Fb (como E) y Cb (como B). Aparecen en teoría y en algunas partituras, pero no en los temas de la Biblioteca.
+
+En teclado y bajo, los metadatos traen su variante (`variants.keyboard` y `variants.bass`).
 
 ## Actividad
 
-Diez preguntas de cuatro tipos: escribir la nota de una escala, elegir el nombre simple al subir o bajar medio tono, encontrar la tonalidad de una nota rara y escribir un acorde.
+Diez preguntas: tocar en el mástil una nota escrita con sostenido o con bemol, y decir el otro nombre de una tecla negra.
 
 ## Evaluación
 
-Retroalimentación inmediata con la escala dibujada y el sonido; la explicación dice qué letra estaba ya usada. Al final, puntaje y repaso de errores.
+Retroalimentación inmediata con la nota en tu guitarra, sus dos nombres y su sonido; si tocas otra, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores.
 
 ## Prerrequisitos
 
-- [El misterio de E#](../lo-intervals/README.md): medios tonos, sostenidos y por qué existen notas como E#.
+- [Ladrillos de la armonía](../lo-intervals/README.md): medio tono y tono en tu instrumento.
 
 Prepara para: [Eco en el mástil](../lo-fretboard-notes/README.md).
 
@@ -37,19 +38,22 @@ Prepara para: [Eco en el mástil](../lo-fretboard-notes/README.md).
 ```js
 import { mount } from "@saul-music/lo-enharmonic-spelling";
 import metadata from "@saul-music/lo-enharmonic-spelling/metadata.json";
+import { forInstrument } from "@saul-music/lo-kit";
 import "@saul-music/lo-kit/kit.css";
+import "@saul-music/instruments/style.css";
 import "@saul-music/lo-enharmonic-spelling/style.css";
 
-const unmount = mount(document.getElementById("juego"), { sampler, sfx, metadata, cover, next });
+const unmount = mount(document.getElementById("juego"), { sampler, sfx, metadata: forInstrument(metadata, "bass"), cover, next, instrument: "bass" });
 ```
 
-Todo es opcional salvo `metadata` (ver [El misterio de E#](../lo-intervals/README.md#uso) para el detalle de `sampler`, `sfx`, `cover` y `next`).
+Todo es opcional salvo `metadata`. `instrument` es `guitar` (por omisión), `keyboard` o `bass`. Ver [Ladrillos de la armonía](../lo-intervals/README.md#uso) para el detalle de `sampler`, `sfx`, `cover` y `next`.
 
 ## Estructura
 
-- `metadata.json`: metadatos (subconjunto de IEEE LOM) y componentes pedagógicos.
+- `metadata.json`: metadatos (subconjunto de IEEE LOM) y componentes pedagógicos, con sus variantes por instrumento.
 - `src/theory.js`: lógica pura de las preguntas, probada en `test/` con Vitest.
-- `src/index.js`: la vista (tarjeta, escala y sonido) sobre el cuestionario de `@saul-music/lo-kit`.
+- `src/index.js`: la vista (tarjeta, instrumento y sonido) sobre el cuestionario de `@saul-music/lo-kit`; las preguntas que se
+  tocan usan `tapAnswer` de `@saul-music/instruments`.
 - `cover.svg`: portada de la galería.
 
 ## Licencia

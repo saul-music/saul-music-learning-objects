@@ -1,11 +1,11 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-arpeggios",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Escalera del acorde",
-    "subtitle": "Arpegios: 1ª, 3ª, 5ª y 8ª",
-    "description": "Un acorde es una escalera de cuatro peldaños: 1ª, 3ª, 5ª y la octava. Sube por ella en acordes mayores y menores.",
+    "subtitle": "Arpegios: 1ª, 3ª, 5ª y 8ª, en tu instrumento",
+    "description": "Un acorde es una escalera de cuatro peldaños: 1ª, 3ª, 5ª y la octava. Ármala en tu guitarra con los acordes que más usan los temas, mayores y menores.",
     "language": "es",
     "keywords": [
       "arpegio",
@@ -26,7 +26,7 @@
     "intendedEndUserRole": "learner",
     "difficulty": "medium",
     "typicalLearningTime": "PT5M",
-    "instrument": "theory"
+    "instrument": "guitar"
   },
   "rights": {
     "cost": "no",
@@ -38,12 +38,12 @@
       "kind": "requires",
       "resource": {
         "identifier": "lo-intervals",
-        "description": "El misterio de E#: medios tonos e intervalos (3ª mayor, 3ª menor, 5ª justa)."
+        "description": "Ladrillos de la armonía: medios tonos e intervalos (3ª mayor, 3ª menor, 5ª justa)."
       }
     }
   ],
   "pedagogy": {
-    "objective": "Construir el arpegio 1ª – 3ª – 5ª – 8ª de acordes mayores y menores y reconocer qué paso ocupa cada nota.",
+    "objective": "Armar en tu guitarra el arpegio 1ª – 3ª – 5ª – 8ª de los acordes mayores y menores más usados, y reconocer qué paso ocupa cada nota.",
     "content": [
       {
         "title": "La 1ª",
@@ -51,18 +51,94 @@
       },
       {
         "title": "La 3ª",
-        "text": "Decide el color: a 4 semitonos de la raíz es mayor (D – F#); a 3 es menor (D – F)."
+        "text": "Decide el color: a 4 medios tonos de la raíz es mayor (D – F#); a 3 es menor (D – F)."
       },
       {
         "title": "La 5ª",
-        "text": "Está a 7 semitonos de la raíz (5ª justa) y es igual en mayor y en menor: en D, es A."
+        "text": "Está a 7 medios tonos de la raíz (5ª justa) y es igual en mayor y en menor: en D, es A."
       },
       {
         "title": "La 8ª",
-        "text": "La octava es la raíz otra vez, 12 semitonos más arriba. Mismo nombre, más aguda."
+        "text": "La octava es la raíz otra vez, 12 medios tonos más arriba. Mismo nombre, más aguda."
+      },
+      {
+        "title": "La escalera en tu guitarra",
+        "text": "De grave a agudo, dentro de una octava. D mayor: D en la 4ª cuerda al aire, F# en el traste 4, A en la 3ª cuerda, traste 2, y D en la 2ª, traste 3."
       }
     ],
-    "activity": "Diez preguntas: completar la nota que falta, decir cuál es un paso del arpegio y qué paso ocupa una nota.",
-    "evaluation": "Retroalimentación inmediata con la escalera, el teclado y el arpegio sonando; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas de tres tipos en el mástil: armar el arpegio tocando la 1ª, la 3ª, la 5ª y la 8ª en orden; tocar la 3ª, la 5ª o la 8ª de una raíz marcada; y decir qué paso es una nota marcada (o si no es del acorde). Los acordes van de los que más usan los temas (G, A, D, C, E, Em, Am) a los que menos (F#m, C#m, Bb, F#).",
+    "evaluation": "Retroalimentación inmediata: la escalera se llena con cada acierto, la respuesta se marca en tu guitarra y suenan el arpegio y el acorde; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "description": "Un acorde es una escalera de cuatro peldaños: 1ª, 3ª, 5ª y la octava. Ármala en tu teclado con los acordes que más usan los temas, mayores y menores."
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Armar en tu teclado el arpegio 1ª – 3ª – 5ª – 8ª de los acordes mayores y menores más usados, y reconocer qué paso ocupa cada nota.",
+        "content": [
+          {
+            "title": "La 1ª",
+            "text": "Es la raíz: la nota que le da nombre al acorde. En D mayor, la 1ª es D."
+          },
+          {
+            "title": "La 3ª",
+            "text": "Decide el color: a 4 medios tonos de la raíz es mayor (D – F#); a 3 es menor (D – F)."
+          },
+          {
+            "title": "La 5ª",
+            "text": "Está a 7 medios tonos de la raíz (5ª justa) y es igual en mayor y en menor: en D, es A."
+          },
+          {
+            "title": "La 8ª",
+            "text": "La octava es la raíz otra vez, 12 medios tonos más arriba. Mismo nombre, más aguda."
+          },
+          {
+            "title": "La escalera en tu teclado",
+            "text": "De grave a agudo, dentro de una octava. D mayor: D, F# (la negra cuatro teclas más arriba), A y la D siguiente."
+          }
+        ],
+        "activity": "Diez preguntas de tres tipos en el teclado: armar el arpegio tocando la 1ª, la 3ª, la 5ª y la 8ª en orden; tocar la 3ª, la 5ª o la 8ª de una raíz marcada; y decir qué paso es una nota marcada (o si no es del acorde). Los acordes van de los que más usan los temas (G, A, D, C, E, Em, Am) a los que menos (F#m, C#m, Bb, F#).",
+        "evaluation": "Retroalimentación inmediata: la escalera se llena con cada acierto, la respuesta se marca en tu teclado y suenan el arpegio y el acorde; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores."
+      }
+    },
+    "bass": {
+      "general": {
+        "description": "Un acorde es una escalera de cuatro peldaños: 1ª, 3ª, 5ª y la octava. Ármala en tu bajo con los acordes que más usan los temas, mayores y menores."
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Armar en tu bajo el arpegio 1ª – 3ª – 5ª – 8ª de los acordes mayores y menores más usados, y reconocer qué paso ocupa cada nota.",
+        "content": [
+          {
+            "title": "La 1ª",
+            "text": "Es la raíz: la nota que le da nombre al acorde. En D mayor, la 1ª es D."
+          },
+          {
+            "title": "La 3ª",
+            "text": "Decide el color: a 4 medios tonos de la raíz es mayor (D – F#); a 3 es menor (D – F)."
+          },
+          {
+            "title": "La 5ª",
+            "text": "Está a 7 medios tonos de la raíz (5ª justa) y es igual en mayor y en menor: en D, es A."
+          },
+          {
+            "title": "La 8ª",
+            "text": "La octava es la raíz otra vez, 12 medios tonos más arriba. Mismo nombre, más aguda."
+          },
+          {
+            "title": "La escalera en tu bajo",
+            "text": "De grave a agudo, dentro de una octava: es lo que el bajo toca en cada acorde. D mayor: D en la 2ª cuerda al aire, F# en el traste 4, A en la 1ª cuerda, traste 2, y D en el traste 7."
+          }
+        ],
+        "activity": "Diez preguntas de tres tipos en el mástil: armar el arpegio tocando la 1ª, la 3ª, la 5ª y la 8ª en orden; tocar la 3ª, la 5ª o la 8ª de una raíz marcada; y decir qué paso es una nota marcada (o si no es del acorde). Los acordes van de los que más usan los temas (G, A, D, C, E, Em, Am) a los que menos (F#m, C#m, Bb, F#).",
+        "evaluation": "Retroalimentación inmediata: la escalera se llena con cada acierto, la respuesta se marca en tu bajo y suenan el arpegio y el acorde; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores."
+      }
+    }
   }
 }

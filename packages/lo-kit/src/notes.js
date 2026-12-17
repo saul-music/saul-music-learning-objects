@@ -41,13 +41,15 @@ export function noteLabel(name, { cls = "" } = {}) {
 export const chordLabel = (symbol) => noteLabel(symbol, { cls: "lo-note--chord" });
 
 // Notas dentro de un texto: una letra A–G sola, con alteración o cifrado (C♯, B♭, Am, G7, F♯m7).
-const TOKEN = /(^|[^A-Za-z0-9])([A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?)(?![A-Za-z0-9])/g;
+// Una letra con tilde también es parte de una palabra: la «C» de «¿Cómo…?» no es nota (O37).
+const TOKEN = /(^|[^A-Za-z0-9áéíóúüñÁÉÍÓÚÜÑ])([A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?)(?![A-Za-z0-9áéíóúüñÁÉÍÓÚÜÑ])/g;
 const LIST_MARK = /[–→(·]/;
 
 /**
  * ¿Es una nota este token? Con alteración o cifrado, sí. Una letra mayúscula suelta también, salvo
  * «A» y «E», que además son palabras («¿A qué…?», «e incluso») cuando abren una oración: ahí cuentan si
- * van en una lista de notas («A – C – E»), si es «E» (salvo ante «i»/«hi») o si la «A» va ante «mayor»,
+ * van en una lista de notas («A – C – E», «A C E»), si después no viene una palabra (el texto termina o sigue un signo:
+ * la celda «A» de una tabla, «A, en movimiento»), si es «E» (salvo ante «i»/«hi») o si la «A» va ante «mayor»,
  * «menor», «lleva»… A mitad de oración siempre son notas
  * («en F mayor… es una B», «De A a C#»), porque la preposición va en minúscula.
  */
@@ -58,12 +60,15 @@ function isNoteToken(text, start, token) {
   const opensSentence = before === "" || /[.:;!?¿¡«"]/.test(before);
   if (!opensSentence) return true;
   const rest = text.slice(start + 1);
-  // En una lista: «A – C – E», «E, Em y E7».
-  if (/^\s*[–→·,]\s*[A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?(?![A-Za-z0-9áéíóúñ])/.test(rest)) return true;
-  // «E menor», «A mayor lleva…»: la «E» conjunción solo va ante «i»/«hi», y la «A» preposición ante otras palabras.
+  // La preposición siempre va seguida de una palabra: si el texto termina o sigue un signo, es nota.
+  if (/^\s*([.,;:)!?»"]|$)/.test(rest)) return true;
+  // En una lista: «A – C – E», «A C E», «E, Em y E7».
+  if (/^\s*(?:[–→·,]\s*|\s+)[A-G](?:##|#|bb|b)?(?:maj7|m7|m|7)?(?![A-Za-z0-9áéíóúñ])/.test(rest)) return true;
+  // «E menor», «A mayor lleva…», «A se dice La», «A (La)»: la «E» conjunción solo va ante «i»/«hi», y la «A» preposición
+  // ante otras palabras. Sin `\b`, que no ve el final de «está» (la «á» no cuenta como letra para él).
   return token === "E"
     ? !/^\s+[iíIÍhH]/.test(rest)
-    : /^\s+(mayor|menor|sostenido|bemol|lleva|suena|es|está|vale)\b/.test(rest);
+    : /^\s*\(|^\s+(mayor|menor|sostenido|bemol|lleva|suena|es|está|vale|se dice)(?![A-Za-z0-9áéíóúñ])/.test(rest);
 }
 
 /** Notas que hay en un texto, con su posición (lógica pura). */

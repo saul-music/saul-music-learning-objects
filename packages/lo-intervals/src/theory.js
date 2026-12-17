@@ -1,120 +1,117 @@
-// Lógica de «El misterio de E#»: medios tonos, sostenidos y bemoles, enarmonía, intervalos
-// y por qué existen notas raras como E# o Cb. Sin DOM ni audio.
-import { buildChoices, LETTERS, pick } from "@saul-music/lo-kit";
-import { Note, Scale } from "tonal";
+// Lógica de «Ladrillos de la armonía» (O38): medio tono, tono e intervalos, en tu instrumento y de oído. Sin DOM ni audio.
+// Las notas de partida son naturales; las que no lo son se escriben con sostenido (el otro nombre llega en «Enarmonía»).
+import { keysIn, noteName, positionsIn, TUNINGS } from "@saul-music/instruments";
+import { buildChoices, pick } from "@saul-music/lo-kit";
 
-export const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-export const FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
-const RARE = ["E#", "B#", "Fb", "Cb"];
+/** Los trastes del juego (guitarra y bajo) y el teclado: de C4 a C5, para que quepa la octava. */
+export const FRETS = [0, 5];
+export const KEYS = [60, 72];
 
-/** Intervalos que se enseñan, con su nombre y sus semitonos. */
+/** Las distancias de la lección: los ladrillos con que se arman los acordes. */
 export const INTERVALS = [
-  { ivl: "2m", name: "2ª menor", semis: 1 },
-  { ivl: "2M", name: "2ª mayor", semis: 2 },
-  { ivl: "3m", name: "3ª menor", semis: 3 },
-  { ivl: "3M", name: "3ª mayor", semis: 4 },
-  { ivl: "4P", name: "4ª justa", semis: 5 },
-  { ivl: "5P", name: "5ª justa", semis: 7 },
-  { ivl: "6M", name: "6ª mayor", semis: 9 },
-  { ivl: "8P", name: "8ª (octava)", semis: 12 },
+  { id: "half", name: "medio tono", semis: 1 },
+  { id: "whole", name: "tono", semis: 2 },
+  { id: "m3", name: "3ª menor", semis: 3 },
+  { id: "M3", name: "3ª mayor", semis: 4 },
+  { id: "P5", name: "5ª justa", semis: 7 },
+  { id: "P8", name: "octava", semis: 12 },
 ];
+/** Las que se reconocen de oído, siempre en este orden (las teclas 1 a 4 no cambian de sentido). */
+export const EAR = INTERVALS.filter((i) => ["m3", "M3", "P5", "P8"].includes(i.id));
 
-const chroma = (n) => Note.chroma(n);
-const familyOf = (name) => (name.includes("b") ? FLAT_NAMES : SHARP_NAMES);
-const ordinal = (n) => `${n}ª`;
+const NATURAL = new Set([0, 2, 4, 5, 7, 9, 11]);
+const isNatural = (midi) => NATURAL.has(((midi % 12) + 12) % 12);
 
-/** Nombres a ±1 y ±2 semitonos, escritos como la respuesta (sin dos nombres para el mismo sonido). */
-function neighbors(answer, extra = []) {
-  const fam = familyOf(answer);
-  const c = chroma(answer);
-  return [...extra, ...[-2, -1, 1, 2].map((d) => fam[(c + d + 12) % 12])].filter((n) => chroma(n) !== c);
+/** Todos los lugares del instrumento en el tramo del juego: { string, fret, midi } en el mástil, { midi } en el teclado. */
+export function placesIn(instrument) {
+  if (instrument === "keyboard") return keysIn(KEYS).map((midi) => ({ midi }));
+  return positionsIn(TUNINGS[instrument] ?? TUNINGS.guitar, FRETS);
 }
 
-/** Los pasos cromáticos de `from` a `to` subiendo: «A → A# → B → C → C#». */
-export function chromaticSteps(from, semis) {
-  const fam = familyOf(from);
-  const start = chroma(from);
-  return [from, ...Array.from({ length: semis }, (_, i) => fam[(start + i + 1) % 12])];
+/** Los pasos cromáticos de un sonido a otro: «A → A# → B». */
+export function chromaticSteps(from, to) {
+  const dir = to >= from ? 1 : -1;
+  return Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => noteName(from + i * dir));
 }
 
-/** «¿Qué nota está medio tono arriba de E?» → F. */
-export function halfStepQuestion(rng) {
-  const from = pick(SHARP_NAMES, rng);
-  const up = rng() < 0.5;
-  const answer = SHARP_NAMES[(chroma(from) + (up ? 1 : 11)) % 12];
-  const { choices, correct } = buildChoices(answer, neighbors(answer, [from]), rng);
-  const noBlack = (up && (from === "E" || from === "B")) || (!up && (from === "F" || from === "C"));
-  const explain = noBlack
-    ? `Entre ${up ? from : answer} y ${up ? answer : from} no hay tecla negra: están a medio tono.`
-    : `Medio tono es la tecla (o el traste) vecina: ${up ? `${from} → ${answer}` : `${answer} ← ${from}`}.`;
-  return { type: "halfStep", from, up, answer, choices, correct, explain, semis: up ? 1 : -1 };
+/** El lugar vecino en el mástil: la misma cuerda, tantos trastes más allá; en el teclado, la tecla. */
+function shifted(place, semis) {
+  return place.string ? { string: place.string, fret: place.fret + semis, midi: place.midi + semis } : { midi: place.midi + semis };
+}
+const inRange = (place) => (place.string ? place.fret >= FRETS[0] && place.fret <= FRETS[1] : place.midi >= KEYS[0] && place.midi <= KEYS[1]);
+const unit = (instrument) => (instrument === "keyboard" ? "la tecla vecina" : "el traste vecino");
+
+/**
+ * «Toca medio tono arriba de E» → F, en el instrumento. La partida es un lugar marcado y vale el mismo sonido (la misma
+ * altura) en cualquier lugar; en el mástil siempre hay uno en la misma cuerda.
+ */
+export function stepQuestion(rng, instrument) {
+  const semis = rng() < 0.6 ? 1 : 2;
+  const up = rng() < 0.6;
+  const all = placesIn(instrument);
+  const d = up ? semis : -semis;
+  const start = pick(all.filter((p) => isNatural(p.midi) && inRange(shifted(p, d))), rng);
+  const target = start.midi + d;
+  const from = noteName(start.midi);
+  const to = noteName(target);
+  const size = semis === 1 ? "Medio tono" : "Un tono";
+  const where = up ? "arriba" : "abajo";
+  // Medio tono entre dos naturales: E-F o B-C, donde no hay tecla negra.
+  const noBlack = semis === 1 && isNatural(target);
+  const explain = semis === 1
+    ? `${size} ${where} de ${from} es ${to}: ${unit(instrument)}.${noBlack ? ` Entre ${up ? from : to} y ${up ? to : from} no hay tecla negra.` : ""}`
+    : `${size} ${where} de ${from} es ${to}: dos medios tonos (${chromaticSteps(start.midi, target).join(" → ")}).`;
+  return {
+    type: "step", instrument, semis, up, start, from, to, target,
+    answers: all.filter((p) => p.midi === target),
+    explain,
+  };
 }
 
-/** «E# suena igual que…» → F. También C# = Db. */
-export function enharmonicQuestion(rng) {
-  const from = rng() < 0.5 ? pick(RARE, rng) : pick([...SHARP_NAMES, ...FLAT_NAMES].filter((n) => n.length === 2), rng);
-  const answer = RARE.includes(from) ? SHARP_NAMES[chroma(from)] : Note.enharmonic(from);
-  const { choices, correct } = buildChoices(answer, neighbors(answer, [from[0]]), rng);
-  let explain;
-  if (RARE.includes(from)) {
-    const raised = from.includes("#");
-    explain = `${from} es ${from[0]} ${raised ? "subida" : "bajada"} medio tono. Entre ${raised ? `${from[0]} y ${answer}` : `${answer} y ${from[0]}`} no hay tecla negra, así que ${from} cae en la tecla de ${answer}: suenan igual (enarmonía).`;
-  } else {
-    explain = `${from} y ${answer} son la misma tecla negra: dos nombres para el mismo sonido (enarmonía).`;
-  }
-  return { type: "enharmonic", from, answer, choices, correct, explain };
-}
-
-/** «¿Cuántos semitonos hay de A a C#?» → 4. */
-export function semitonesQuestion(rng) {
-  const from = pick(SHARP_NAMES, rng);
-  const { semis } = pick(INTERVALS.filter((i) => i.semis < 12), rng);
-  const to = SHARP_NAMES[(chroma(from) + semis) % 12];
+/** «¿Cuántos medios tonos hay de A a C#?» → 4, con las dos notas marcadas (en el mástil, en la misma cuerda). */
+export function countQuestion(rng, instrument) {
+  const semis = 1 + Math.floor(rng() * 5);
+  const start = pick(placesIn(instrument).filter((p) => isNatural(p.midi) && inRange(shifted(p, semis))), rng);
+  const end = shifted(start, semis);
+  const steps = chromaticSteps(start.midi, end.midi);
   const answer = String(semis);
-  const others = [semis - 2, semis - 1, semis + 1, semis + 2].filter((n) => n >= 1 && n <= 11).map(String);
+  // Las tres cuentas más cercanas, entre 1 y 7: siempre cuatro alternativas.
+  const others = [1, 2, 3, 4, 5, 6, 7].filter((n) => n !== semis).sort((a, b) => Math.abs(a - semis) - Math.abs(b - semis) || a - b).slice(0, 3).map(String);
   const { choices, correct } = buildChoices(answer, others, rng);
-  const steps = chromaticSteps(from, semis);
-  return { type: "semitones", from, to, semis, answer, choices, correct, explain: `De ${from} a ${to} hay ${semis} semitonos: ${steps.join(" → ")}.` };
+  const along = instrument === "keyboard" ? "cuenta cada tecla, blanca o negra" : "un traste es medio tono";
+  return {
+    type: "count", instrument, semis, start, end, from: steps[0], to: steps.at(-1), steps, answer, choices, correct,
+    explain: `De ${steps[0]} a ${steps.at(-1)} hay ${semis} ${semis === 1 ? "medio tono" : "medios tonos"} (${along}): ${steps.join(" → ")}.`,
+  };
 }
 
-/** «¿Qué intervalo hay de E a G#?» → 3ª mayor. */
-export function intervalNameQuestion(rng) {
-  const from = pick(LETTERS, rng);
-  const it = pick(INTERVALS, rng);
-  const to = Note.pitchClass(Note.transpose(from, it.ivl));
-  const { choices, correct } = buildChoices(it.name, INTERVALS.map((i) => i.name), rng);
-  const explain = `De ${from} a ${to} hay ${it.semis} semitonos: es una ${it.name}.`;
-  return { type: "intervalName", from, to, semis: it.semis, answer: it.name, choices, correct, explain };
+/** De todos los lugares con ese sonido, el más cercano a la partida (el que la mano alcanza). */
+function nearest(start, candidates) {
+  if (!start.string) return candidates[0];
+  const dist = (q) => Math.abs(q.fret - start.fret) * 2 + Math.abs(q.string - start.string);
+  return [...candidates].sort((a, b) => dist(a) - dist(b))[0];
 }
 
-/** «En la escala de F# mayor, ¿cómo se escribe la 7ª nota?» → E#. Explica por qué existen las notas raras. */
-export function scaleSpellingQuestion(rng) {
-  const key = pick(["G", "D", "A", "E", "B", "F#", "C#", "F#", "C#"], rng);
-  const notes = Scale.get(`${key} major`).notes;
-  // En F# y C# se pregunta de preferencia por la nota rara (E#, B#): es el punto del juego.
-  const rareIdx = notes.map((n, i) => (RARE.includes(n) ? i : -1)).filter((i) => i >= 0);
-  const idx = rareIdx.length && rng() < 0.7 ? pick(rareIdx, rng) : 1 + Math.floor(rng() * 6);
-  const answer = notes[idx];
-  const enh = Note.enharmonic(answer);
-  const distractors = [enh, answer[0], ...neighbors(answer)].filter((n) => n !== answer);
-  const { choices, correct } = buildChoices(answer, distractors, rng);
-  const why = enh !== answer && enh[0] !== answer[0]
-    ? ` Por eso se escribe ${answer} y no ${enh}: ${enh[0]} ya está usada en la escala.`
-    : "";
-  const explain = `La escala de ${key} mayor es ${notes.join(" ")}. Cada letra aparece una sola vez.${why}`;
-  return { type: "scaleSpelling", key, notes, degree: idx + 1, answer, choices, correct, explain };
+/** «¿Qué intervalo suena?» → 3ª mayor. Las dos notas son naturales; al responder se ven en el instrumento. */
+export function earQuestion(rng, instrument) {
+  const it = pick(EAR, rng);
+  const all = placesIn(instrument);
+  const has = (midi) => all.some((q) => q.midi === midi);
+  const start = pick(all.filter((p) => isNatural(p.midi) && isNatural(p.midi + it.semis) && has(p.midi + it.semis)), rng);
+  const end = nearest(start, all.filter((q) => q.midi === start.midi + it.semis));
+  const from = noteName(start.midi);
+  const to = noteName(end.midi);
+  return {
+    type: "ear", instrument, interval: it.id, semis: it.semis, start, end, from, to,
+    answer: it.name, choices: EAR.map((i) => i.name), correct: EAR.indexOf(it),
+    explain: `De ${from} a ${to} hay ${it.semis} medios tonos: es una ${it.name}.`,
+  };
 }
 
-export const QUESTION_TYPES = [halfStepQuestion, enharmonicQuestion, semitonesQuestion, intervalNameQuestion, scaleSpellingQuestion];
-
-/** Una pregunta al azar de cualquiera de los cinco tipos. */
-export function makeQuestion(rng = Math.random) {
-  return pick(QUESTION_TYPES, rng)(rng);
+/** Una pregunta al azar: 4 de cada 10 se tocan, 3 cuentan y 3 son de oído. */
+export function makeQuestion(rng = Math.random, instrument = "guitar") {
+  const r = rng();
+  if (r < 0.4) return stepQuestion(rng, instrument);
+  if (r < 0.7) return countQuestion(rng, instrument);
+  return earQuestion(rng, instrument);
 }
-
-/** Etiqueta del grado para el enunciado. */
-export const degreeLabel = (d) => ordinal(d);
-
-/** Semitonos (0–11) que separan dos notas, subiendo. Útil para dibujarlas. */
-export const semitonesUp = (from, to) => (chroma(to) - chroma(from) + 12) % 12;
-

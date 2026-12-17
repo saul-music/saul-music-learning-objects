@@ -85,7 +85,7 @@ export function createInstrumentSound(instrument, { baseUrl, factory = createSam
     // La guitarra y la raíz del bajo se piden en el mismo instante: parten juntas (O34).
     chord: (midis, o = {}) => Promise.all([
       guitar.chord(midis, o),
-      bass.play(bassRoot(midis), { delay: o.delay ?? 0, duration: o.duration ?? 2.4, gain: 0.85 }),
+      bass.play(bassRoot(midis), { delay: o.delay ?? 0, duration: o.duration ?? 2.4, gain: 0.85, sustain: o.sustain }),
     ]).then(([t]) => t),
     click: (o) => bass.click(o),
     isSounding: () => bass.isSounding() || guitar.isSounding(),

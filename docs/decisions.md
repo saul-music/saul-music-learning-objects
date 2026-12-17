@@ -371,3 +371,344 @@ Sale del análisis de Aprende del control (`docs/analisis-aprende.md`, sección 
 - `@saul-music/audio` 0.2.0; `lo-fretboard-notes` 0.1.1 solo por el rango de su dependencia. Cuándo se bajan las muestras lo
   decide Aprende (S169 del site).
 
+## O35 · El instrumento dibujado y tocable, en un paquete propio (2026-12-15)
+
+Paso 2 de las correcciones de Aprende (C87 del control): las diapositivas suman el instrumento elegido para tocarlo.
+
+- **`@saul-music/instruments` 0.1.0**, paquete nuevo (no es un juego: sin `metadata.json` ni `mount`). Un paquete aparte y no
+  `lo-kit`, porque cambiar el kit obligaría a republicar los 23 paquetes que lo usan.
+- **El mástil** sale de «Eco en el mástil» (`lo-fretboard-notes` 0.1.2) y suma un **tramo de trastes** (`frets`, por ejemplo 0 a 3):
+  un tramo corto conserva el ancho de cada traste, y uno que no parte en 0 no dibuja la cejuela. Los lugares que se tocan son
+  `{ string, fret }` en cualquier cuerda; con `roving`, un solo lugar entra en el orden de tabulación y las flechas recorren el
+  mástil (para no sumar 24 paradas de Tab). El juego le pone sus clases (`lo-fn__board`) y su estilo no cambia: el SVG y las
+  capturas en guitarra y bajo, a 1.280 y 390 px (ejemplo, pregunta y respuesta), salen idénticos a los de antes, en el
+  playground y dentro de Aprende.
+- **`instrumentFigure()`**, la figura de una diapositiva, escrita con notas y no con posiciones (vale en guitarra, bajo y teclado):
+  - `explore`: las notas van marcadas; tocar cualquier lugar lo hace sonar y dice su nombre y dónde está («C · se dice Do (5ª
+    cuerda, traste 3)»).
+  - `try` («Escúchala» en Aprende; primero se llamó «Pruébalo», que en Chile no suena bien): pide una nota, sin puntaje ni
+    marcas. Un error dice qué se tocó y deja intentarlo otra vez; el acierto se marca en verde con todos sus lugares del tramo;
+    «Ver la respuesta» los muestra. En el teclado, en este modo las teclas dicen su lugar («Tecla 3 de 12») y no su nombre, que
+    sería la respuesta.
+  - Cada sonido se escribe como lo pide la lección (Bb sigue siendo Bb y no A#); lo que no pidió, con sostenido.
+  - El foco vuelve al lugar tocado solo si se tocó con el teclado.
+- **Fuera de este paso:** dibujar la forma de un acorde en el mástil, cuerda por cuerda (lo pedirá «Manos de acorde»).
+
+## O36 · La «A» de una tabla es nota, y un arreglo del kit no obliga a republicar todo (2026-12-15)
+
+Pedido del usuario al revisar la lección piloto de C87: en la tabla de equivalencias de «Do es C», la «A» salía como texto y las
+demás letras como notas.
+
+- **Causa:** `notesIn` (`lo-kit`, `notes.js`) toma una «A» mayúscula que abre el texto o una oración por la preposición del
+  español («A veces…», «A 4 medios tonos…») salvo que le siga una lista con guion, flecha, punto medio o coma, o una palabra como
+  «mayor». Cada celda de una tabla es un texto aparte, así que la celda «A» no tenía nada después y quedaba como preposición. Lo
+  mismo pasaba con listas separadas solo por espacios («A C E», «…que Am7: A C E G.») y con «A, en movimiento». Medido en las 709
+  frases de las lecciones de Aprende: 10 lugares, todos de ese tipo.
+- **Regla nueva:** la preposición siempre va seguida de una palabra. Si tras la «A» el texto termina o viene un signo, es nota, y
+  una lista también puede separarse solo con espacios. En las 709 frases corrige los 10 lugares y no cambia ningún otro («A
+  veces», «A 4 medios tonos» y «Aísla» siguen como texto). `lo-kit` 0.1.1.
+- **Versiones internas:** hasta ahora cada paquete debía pedir exactamente `^` y la versión actual de otro paquete del repo, así
+  que un arreglo del kit obligaba a publicar de nuevo los 25 paquetes que lo usan. Desde aquí basta un rango `^` que **incluya** la
+  versión actual (en 0.x, el mismo número del medio): `^0.1.0` acepta `lo-kit` 0.1.1. Un cambio que rompa la compatibilidad sigue
+  subiendo el número del medio y obliga a mover los rangos.
+
+## O37 · «Do es C» se juega en tu instrumento (2026-12-16)
+
+Segundo arreglo del recorrido Básico de C87, con el plan aprobado por el usuario: el juego de «Do es C» dibujaba siempre un
+teclado, aunque se aprendiera en guitarra o en bajo, y no usaba el instrumento elegido.
+
+- **Pregunta nueva, «Encuentra la nota» (4 de cada 10):** «Toca C» en tu instrumento. En guitarra y bajo, todas las cuerdas del
+  traste 0 al 3, donde están las siete notas naturales; en el teclado, una octava sin letras. Solo se piden naturales. Cuenta el
+  primer toque y suena lo que se toca. Al acertar se marcan todos los lugares de la nota; al fallar, el mensaje dice qué se tocó
+  y dónde («Esa es E (1ª cuerda, al aire). D está en los lugares marcados.»).
+- **Las preguntas de letra y de nombre (2 de cada 10 cada una)** muestran la nota marcada en tu instrumento, del traste 0 al 4 en
+  el mástil (ahí están las doce); antes de responder, la marca dice «?» si delataría la respuesta. **Antes y después (2 de 10)**
+  conserva su anillo de letras. La portada del juego muestra las siete notas en tu instrumento. Los metadatos traen variantes
+  por instrumento (O30): la etiqueta pasa de «Teoría» a «Guitarra», «Teclado» o «Bajo», y el objetivo, la actividad, la
+  evaluación y un quinto contenido («En tu guitarra…») hablan del instrumento.
+- **Responder tocando una figura (`lo-kit` 0.1.2):** el cuestionario de alternativas acepta `answerOn` en lugar de `choices`: una
+  figura que se toca y llama a `answer(ok, { text })` una vez. Un Enter que ya atendió la figura (sobre un traste) no pasa a la
+  pregunta siguiente. Los otros 11 juegos de alternativas no cambian (mismo dibujo, comparado antes y después).
+- **El instrumento para los juegos (`instruments` 0.1.1):** `drawInstrument` dibuja el instrumento elegido con su tramo, marcas y
+  lugares tocables (lo usan la figura de las diapositivas y este juego), más `placeName` («5ª cuerda, traste 3») y `focusPlace`.
+  Las figuras de la lección piloto salen idénticas. El playground carga `instruments/style.css`, como Aprende.
+- **Arreglos del kit vistos al probarlo (`lo-kit` 0.1.2):**
+  - La «C» de «¿Cómo…?» salía como nota (ya anotado en el site): la regla no sabía que una letra con tilde es parte de la
+    palabra. Ahora sí; en los 1.316 textos de lecciones y metadatos cambian 21, todos arreglos («Cómo», «Básico», «Dónde»,
+    «Fíjate», «Fórmula»).
+  - «A se dice La», «A está…» y «A (La)» salían como texto: la regla ya listaba «está», pero `\b` no ve el final de una palabra
+    que termina en tilde. Ninguno de los 1.316 textos cambia; «A sentir», «A estas alturas» y «A esa nota» siguen como texto.
+  - En el teclado, la marca de error se pintaba roja con la letra también roja (no se leía): pasaba en «Eco en el teclado» (su
+    «✕») y en «Escúchala» de la lección. Ahora la tecla y el círculo van en rojo y la letra oscura encima, como en el mástil.
+- **Versiones:** `lo-kit` 0.1.2, `instruments` 0.1.1 y `lo-american-notation` 0.1.1, sin publicar: la rama acumula los arreglos
+  de los diez juegos de Básico antes de un solo PR (C87).
+
+## O38 · Lecciones 2 y 3 del Básico: «Ladrillos de la armonía» y «Enarmonía» (2026-12-16)
+
+Tercer arreglo del recorrido Básico de C87. El usuario decidió de a una: dos lecciones con un objetivo cada una, los nombres, E#
+solo como curiosidad y reconocer los dos nombres de cada tecla negra con una sola regla (la tonalidad decide).
+
+- **`lo-intervals` 0.2.0, «Ladrillos de la armonía»** (antes «El misterio de E#»; el id del paquete no cambia): tres preguntas en
+  tu instrumento.
+  - **Toca la distancia (4 de cada 10):** «Medio tono arriba de E» (o un tono, arriba o abajo) con la nota de partida marcada. Vale
+    cualquier lugar con esa altura exacta; si se toca la nota correcta en otra octava, el mensaje lo dice.
+  - **Cuenta los medios tonos (3 de 10):** dos notas marcadas en una cuerda o en el teclado (de 1 a 5 medios tonos) y cuatro
+    alternativas; al responder se numeran los pasos.
+  - **De oído (3 de 10):** suenan dos notas, una tras otra y juntas; se elige entre 3ª menor, 3ª mayor, 5ª justa y octava.
+  - Sale `tonal`: la teoría usa la de `instruments`.
+- **`lo-enharmonic-spelling` 0.2.0, «Enarmonía: mismo sonido, otro nombre»** (antes «Nombra bien la nota»): mitad «Toca Eb»
+  (o D#: el mismo lugar) y mitad «¿Qué otro nombre tiene?» con la tecla marcada. Ya no pregunta por E#, B#, Cb ni Fb; quedan en
+  los metadatos como curiosidad. Se retira «subiendo #, bajando b».
+- **`instruments` 0.1.1, «toca la nota» compartido:** `tapAnswer` (el dibujo que se toca para responder, con las marcas de
+  acierto y de error) pasa de «Do es C» a la librería y lo usan los tres juegos; «Do es C» sale idéntico (60 de 60 rondas). La
+  figura de las diapositivas suma `given` (notas de partida marcadas) y `prompt` (una consigna que no nombra la nota pedida).
+- **`lo-kit` 0.1.2:** una marca del teclado puede llevar los dos nombres de una tecla («C#/Db»), uno sobre el otro.
+- **Portadas y metadatos nuevos** en los dos juegos, con variantes de teclado y bajo (O30). `lo-arpeggios` pasa a 0.1.1 y
+  `lo-fretboard-notes` (0.1.2, ya sin publicar) solo cambian el nombre de su prerrequisito.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+
+## O39 · Lección 4 del Básico: «Eco en el mástil» por todo el mástil y en tres preguntas (2026-12-16)
+
+Cuarto arreglo del recorrido Básico de C87. El usuario decidió de a una: todo el mástil por etapas (no solo las cuerdas 6 y 5) y
+tres tipos de pregunta mezclados.
+
+- **`lo-fretboard-notes` 0.2.0, «Eco en el mástil»** (en teclado «Eco en el teclado»; el id del paquete no cambia): diez preguntas
+  en tres etapas.
+  - **Etapas:** rondas 1 a 4 con notas naturales hasta el traste 5; 5 a 7, naturales hasta el 12; 8 a 10, con sostenidos y
+    bemoles (la mitad de las veces). En el teclado: blancas de una octava, después dos octavas y al final las negras.
+  - **Toca la nota (4 de 10):** «Toca G en la 4ª cuerda», con la cuerda destacada. La misma nota en otra cuerda es un error que lo
+    dice («Esa es G, pero en la 6ª cuerda»). En el teclado, «en la 2ª octava» desde la etapa 2.
+  - **¿Qué nota es? (3 de 10):** un traste o una tecla marcada y cuatro alternativas, cercanas a la respuesta y escritas con el
+    mismo signo que la pregunta: nunca aparecen los dos nombres de una tecla negra.
+  - **El eco (3 de 10):** una nota marcada sin nombre, para tocarla en la cuerda destacada o en la otra octava; al responder se ve
+    su nombre y su relación de octava. Tocar la marcada solo la hace sonar. En el teclado no hay eco en la etapa 1 (una octava).
+  - **La explicación** recorre la cuerda desde el aire («En la 4ª cuerda, desde D al aire: E en el 2, F en el 3 y G en el 5») o,
+    en el teclado, ubica la tecla por los grupos de negras («F# es la 1ª negra del grupo de tres»).
+  - Sale `tonal`: la teoría usa la de `instruments`.
+- **`lo-kit` 0.1.2:** el motor de preguntas le pasa a cada una su ronda (`makeQuestion(rng, { round, rounds })`), para las etapas.
+- **`instruments` 0.1.1:** el dibujo destaca una cuerda (`highlight`) o un tramo del teclado (`zone`); `tapAnswer` los recibe,
+  acepta las marcas de partida como función del estado (el «?» que se vuelve nombre) y lugares que solo suenan (`listenOnly`). La
+  figura de las diapositivas acota sus marcas a unas cuerdas (`onStrings`) o unos trastes (`atFrets`), y destaca la cuerda si es
+  una sola.
+- **Metadatos y README** del juego nuevos, con variantes de teclado y bajo (O30); el ejemplo de la intro no cambia.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+
+## O40 · Cada pregunta de un juego cabe en la pantalla (2026-12-16)
+
+Pedido del usuario al aprobar la lección 4 (C88): «en cada pregunta todo el contenido, el botón continuar, las opciones debe por
+defecto caber en toda la pantalla sin scroll; el scroll solo debe usarse en casos excepcionales». Medido antes de tocar nada, en
+Aprende, ninguna de las 200 preguntas de los 20 juegos cabía en un celular de 390 × 664 ni en un notebook de 1366 × 768. El usuario
+decidió pantalla completa al jugar (en el site, S174), el comentario y «Siguiente» en una barra fija abajo y las figuras que se
+achican hasta caber.
+
+- **`lo-kit` 0.1.2, modo ajustado:** quien aloja el juego pone `data-lo-fit` en el contenedor y le da un alto fijo; el juego toma
+  ese alto (`.lo-game--fit`, contenedor de consultas `lo`) y la pregunta se reparte en cuatro filas: marcador, tarjeta, figura con
+  alternativas (la fila que cede) y la barra. Los tamaños de la tarjeta, las alternativas y el comentario siguen al alto del juego
+  (unidades `cqh`). Sin el atributo, el juego se ve como antes (el playground).
+- **`fit.js`:** tras dibujar cada pregunta, si no cabe, achica las figuras de la pregunta y de las alternativas (`max-height`, sin
+  deformarlas) en proporción a su alto. Una figura que se toca no baja de lugares de 24 px (WCAG 2.5.8; un lugar chico cuenta por
+  la distancia a su vecino, hasta 1,5 veces su lado); una que solo se mira, del 40 % o 64 px. Si aun así no cabe, el juego se
+  desplaza: esa es la excepción. Antes de eso hay un paso intermedio: si las figuras ya no ceden (un comentario largo tras
+  responder, una figura que no se achica), la pregunta se aprieta (`.is-tight`: tarjeta, alternativas, comentario y espacios más
+  chicos, sin el rótulo del marcador) y las figuras se ajustan de nuevo. Se vuelve a ajustar al cambiar el alto (girar el
+  teléfono) y al llegar las fuentes.
+- **La barra de abajo:** el comentario arriba y, abajo, los botones para oír, «Reproduciendo…» y «Siguiente» a la derecha, en
+  verde o rojo al responder. Queda fija abajo (`sticky`): si una pregunta no cabe, lo de arriba se desplaza y «Siguiente» sigue a
+  la vista. «Reproduciendo…» va dentro de la barra, en un lugar reservado (en el teléfono, solo las barras animadas): aparece un
+  instante después de dibujar la pregunta y no la mueve ni tapa «Siguiente»; en la portada y el resultado flota como antes. Si la
+  pantalla crece después de ajustarla, se vuelve a ajustar.
+- **Pantallas bajas (menos de 620 px de juego):** el resultado se compacta (sin «Resultado», estrellas y puntos más chicos) para
+  que sus botones quepan, y la explicación apretada usa letra más chica.
+- **El marcador en una fila** también en el teléfono (antes la pista bajaba a otra fila); el combo vacío no ocupa lugar.
+- **Salir:** con `data-lo-exit="…"`, una ✕ en el marcador y «✕ Volver a la lección» en la portada y el resultado; avisan con el
+  evento `lo:exit` y quien aloja el juego decide adónde ir.
+- **`instruments` 0.1.1:** el mástil vertical de guitarra tiene trastes de 44 unidades, como la distancia entre cuerdas (antes 55):
+  cada lugar queda cuadrado y el mástil completo mide 633 en vez de 760, lo que deja tocar los 12 trastes en el teléfono.
+- **`lo-arpeggios` 0.1.1, «Escalera del acorde»:** la escalera es HTML de alto fijo (no un dibujo que se achique); en el modo
+  ajustado sus peldaños siguen al alto del juego.
+- **Los demás juegos no cambian ni se republican:** todo está en `lo-kit` e `instruments` (O36).
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+
+## O41 · Lección 5 del Básico: «Escalera del acorde» en tu instrumento (2026-12-16)
+
+Quinto arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta mezclados, en tu instrumento, y los
+acordes que más usan los temas, por etapas (medido en los 100 temas de la publicación `20261216-030649-f8ec`, versión
+Simplificada; el repo público solo guarda los nombres de los acordes y los conteos, nunca un tema).
+
+- **`lo-arpeggios` 0.2.0:** diez preguntas en guitarra, bajo o teclado, en vez de un teclado para todos.
+  - **Arma el arpegio (4 de 10):** la escalera vacía y el instrumento sin marcas; se toca la 1ª, la 3ª, la 5ª y la 8ª en orden y
+    cada acierto suena y llena su peldaño. La escalera sube dentro de una octava desde la 1ª tocada. El primer error (otra nota)
+    cierra la pregunta y marca lo que faltaba. No cuentan como error, solo avisan: una raíz tan aguda que la escalera no cabe
+    arriba («busca una más grave»), la nota pedida en otra octava y volver a tocar una nota de la escalera.
+  - **Toca la 3ª (3 de 10):** la raíz marcada en su lugar más grave con sitio para la escalera; la 3ª, la 5ª o la 8ª valen en
+    cualquier lugar más agudo que ella. Tocar la raíz solo la hace sonar.
+  - **¿Qué paso es? (3 de 10):** la raíz y otra nota marcadas, con cuatro alternativas fijas: 3ª, 5ª, 8ª y «No es del acorde» (una
+    de cada cuatro veces la nota es una 2ª, una 4ª o una 6ª).
+  - **Acordes por etapas:** rondas 1 a 4, G, A, D, C, E, Em y Am; 5 a 7, también F, B, Bm y Dm; 8 a 10, también F#m, C#m, Bb y F#
+    (en las etapas 2 y 3, la mitad de las veces uno de los nuevos). Ya no salen Db, G#m ni las demás raíces que la Biblioteca casi
+    no usa.
+  - **Tramos:** guitarra hasta el traste 5, bajo hasta el 7 (la 8ª de D no cabe antes; en celular el mástil va vertical) y
+    teclado de C3 a B4. En los tres, cada acorde de las etapas tiene una raíz desde la que cabe la escalera entera (probado).
+  - Al responder suenan el arpegio y el acorde en tu instrumento; «Oír el arpegio» queda en la barra.
+  - Los varios toques en orden viven en el juego: si «Arma el acorde» de la lección 7 los necesita, se mueven a `instruments`.
+- **`instruments` 0.1.1:** la figura de las diapositivas acota sus marcas a lugares exactos (`places: [[cuerda, traste], …]`), para
+  dibujar una escalera en una sola posición; con cuerdas y trastes por separado aparecían notas de más.
+- **Metadatos y README** nuevos, con variantes de teclado y bajo (O30); la portada muestra el arpegio de C en tu instrumento.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+## O42 · Lección 6 del Básico: «Luz y sombra» con el oído y tu instrumento (2026-12-16)
+
+Sexto arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta mezclados (de oído, en una
+progresión y tocando la 3ª en tu instrumento) y por etapas, como la lección 5, con los mismos acordes (medidos en la publicación
+`20261216-030649-f8ec`; el repo público solo guarda nombres de acordes y conteos, nunca un tema).
+
+- **`lo-major-minor-ear` 0.2.0:** diez preguntas en guitarra, bajo o teclado, en vez de raíces al azar en un teclado.
+  - **¿Mayor o menor? (4 de 10):** suena un acorde, junto y después en arpegio. Al responder se ve en tu instrumento, con la 3ª
+    destacada, y suena el acorde opuesto para comparar.
+  - **En una progresión (3 de 10):** suenan cuatro acordes y la casilla que suena se ilumina; hay que decir si el marcado («G?»)
+    es mayor o menor. Las progresiones son sintéticas, de grados comunes en tono mayor (I–V–vi–IV, I–vi–IV–V, vi–IV–I–V,
+    I–IV–V–I, I–ii–V–I, I–IV–vi–V, I–iii–IV–V), en los tonos cuyos acordes caben en la etapa. Solo se marca un acorde que no se
+    repite: en I–IV–V–I, la otra casilla diría la respuesta. La mitad de las veces se pregunta por un menor.
+  - **Toca la 3ª que oíste (3 de 10):** suena un acorde con su raíz marcada; vale su 3ª en cualquier lugar más agudo que la
+    raíz. La otra 3ª se explica («Esa es F, la 3ª menor: el acorde sonaba mayor, con F#»); tocar la raíz solo la hace sonar.
+  - **Por etapas:** rondas 1 a 4, G, A, D, C, E, Em y Am en su forma abierta; 5 a 7, los mismos en otra posición; 8 a 10, también
+    F, B, Bm, Dm, F#m, C#m, Bb y F# (la mitad de las veces uno de los nuevos, en su forma de siempre).
+  - **Otra posición, por instrumento:** en guitarra, con cejilla, la forma de E o de A de traste más bajo (G: 3 5 5 4 3 3; D:
+    x 5 7 7 7 5); en teclado, invertido (la 3ª o la 5ª abajo); en bajo, la 5ª, la 8ª y la 3ª una octava más aguda, para que el
+    color quede arriba. La forma abierta es la primera de `lo-chord-shapes` (chords-db), la misma de «Manos de acorde».
+  - En el bajo suena el acorde de guitarra con la raíz en el bajo, como en el sitio, y después el arpegio del bajo.
+  - Un solo botón para volver a oír (C88): la comparación suena sola al responder.
+- **Metadatos y README** nuevos, con variantes de teclado y bajo (O30). Dependencias nuevas: `instruments`, `lo-chord-shapes`.
+- **Sin publicar:** la rama acumula los arreglos de los diez juegos de Básico antes de un solo PR (C87).
+
+## O43 · Lección 7 del Básico: «Manos de acorde» se arma en tu instrumento y con cejilla (2026-12-16)
+
+Séptimo arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta mezclados y, por etapas, los
+abiertos y al final F y Bm con cejilla (en la publicación `20261216-030649-f8ec`, F aparece en 41 temas y Bm en 40; el repo
+público solo guarda nombres de acordes y conteos, nunca un tema).
+
+- **`lo-chord-shapes` 0.2.0:** diez preguntas, sin séptimas ni las 12 raíces de antes. Las formas de guitarra son la primera de
+  chords-db, la misma que muestra el sitio.
+  - **Arma el acorde (4 de 10):** el nombre y el mástil vacío (trastes 0 a 4): se toca cada cuerda que suena en su traste, en
+    cualquier orden; cada toque suena. Una cuerda que lleva × cierra la pregunta («La 6ª cuerda no se toca»), otro traste en una
+    cuerda también; repetir un toque solo suena. Al revelar, se marcan las cuerdas que faltaban, con la cejilla en F y Bm. En la
+    etapa 1 de la guitarra, el diagrama queda al lado del mástil. Teclado: sus tres teclas en cualquier orden y octava. Bajo: la
+    raíz va marcada (la más grave que deje lugar a la 8ª) y se toca la 3ª, la 5ª y la 8ª; una nota del acorde en otra octava
+    no cuenta como error y lo dice.
+  - **¿Qué acorde es? (3 de 10):** el diagrama (en el teclado, las teclas; en el bajo, el arpegio con sus grados) y cuatro
+    alternativas que siempre traen el mismo acorde en la otra calidad (E y Em) si es de la ruta. El mensaje de error dice
+    «Era X» una sola vez y da sus notas.
+  - **¿Qué nota suena aquí? (3 de 10):** la forma con un lugar marcado «?»; al responder se ven todas sus notas. Sin dos
+    alternativas que suenen igual.
+  - **Etapas:** rondas 1 a 4, G, C, D, Em y Am; 5 a 7, también A, E y Dm; 8 a 10, también F y Bm (la mitad de las veces uno de los
+    nuevos).
+- **`instruments` (sin cambio de versión):** `drawFretboard` y `drawInstrument` aceptan `barres` (una barra a lo ancho del
+  mástil, con su estilo); `chord-core` pasa a 0.1.1 solo por la dependencia nueva.
+- **Sin «rasgueado»** en el código, los metadatos ni el README.
+- **Metadatos y README** nuevos, con variantes de teclado y bajo. Dependencias nuevas: `instruments`; `lo-kit` ^0.1.2.
+- **Sin publicar:** la rama acumula los arreglos de Básico antes de un solo PR (C87).
+
+## O44 · Lección 8 del Básico: «Acordes de quinta» se arma en tu instrumento (2026-12-16)
+
+Octavo arreglo del recorrido Básico de C87. El usuario decidió de a una: tres tipos de pregunta con «Arma» y las 12 raíces desde
+el inicio, sin etapas (Claude recomendaba abiertos primero). El análisis de Aprende anotó que el juego se resolvía contando notas
+(2 notas = X5), que «¿qué desaparece?» siempre respondía la 3ª y que era siempre en teclado.
+
+- **`lo-power-chords` 0.2.0:** diez preguntas, las doce raíces en todas.
+  - **Arma el acorde (4 de 10):** el nombre y el instrumento vacío. Guitarra: se toca la raíz y la 5ª en su lugar (la raíz en la
+    6ª o la 5ª cuerda, la 5ª en la cuerda de al lado dos trastes arriba; trastes 0 a 9); la raíz de arriba suena pero no cuenta; la
+    misma nota en otro lugar avisa y no penaliza; una nota que no es del acorde cierra la pregunta. Teclado: las dos teclas en
+    cualquier octava. Bajo: la raíz viene marcada y se toca su 5ª.
+  - **¿Es X, Xm o X5? (3 de 10):** la forma (diagrama de guitarra, teclas o arpegio) y siempre las tres calidades de la misma raíz.
+    Las formas mayor y menor son las de chords-db de «Manos de acorde» (dependencia de `lo-chord-shapes` ^0.2.0).
+  - **¿Tiene 3ª? (3 de 10):** suena un acorde; «Sí, mayor», «Sí, menor» o «No, de quinta». Al responder se ve en el instrumento.
+  - **Lo que se desvió del análisis:** no se muestran las notas sueltas como antes; la pregunta «qué nota desaparece» se cambió por
+    la de oído.
+- **Bajo:** con la raíz más aguda (Eb) la 8ª no cabe en el tramo y se omite.
+- **Verificado:** 255 pruebas de la librería (11 nuevas del juego) y build del playground; partidas completas en Chromium (390 y
+  1.280 px; playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 medido en
+  móvil 390 × 664, pequeño 360 × 560 y laptop (0 de 10 sin caber; al principio fallaron 4 de 10 a 360 × 560 en guitarra por el
+  texto de ayuda de «Arma» y se acortó); lugar más chico que se toca: 22 px en teclado en el móvil (20 px a 360 × 560), 24 en guitarra.
+- **Pendiente (no comprobado):** oído, celular real y Firefox.
+- **IDs:** O45 es la lección 9 (abajo).
+
+## O45 · Lección 9 del Básico: «Disminuidos y aumentados» se mueve en tu instrumento (2026-12-16)
+
+Noveno arreglo del recorrido Básico de C87. El usuario decidió de a una: la lección se queda en el Básico (que tiene que tener diez), tres
+tipos de pregunta con «Mueve la 5ª» y etapas (disminuido contra menor, aumentado contra mayor y los cuatro mezclados). El juego anterior
+solo contaba notas en un teclado.
+
+- **`lo-dim-aug` 0.2.0:** diez preguntas, las doce raíces (sin dobles alteraciones) en todas las etapas (<0,4 de la partida: etapa 1; <0,7:
+  etapa 2; después: etapa 3).
+  - **Mueve la 5ª (4 de 10):** se ve el acorde menor o mayor armado en tu instrumento y se toca dónde queda la 5ª al bajarla (dim) o
+    subirla (aug) medio tono; en guitarra y bajo vale cualquier lugar de esa nota del tramo, en el teclado cualquier octava. La 5ª sin
+    mover, la raíz y la 3ª avisan sin penalizar; mover la 5ª al lado contrario o tocar otra nota cierra la pregunta y lo explica.
+  - **¿Qué acorde es? (3 de 10):** la forma en el instrumento y los cuatro tipos de la misma raíz.
+  - **¿Cuál suena? (3 de 10):** de oído; mayor, menor, disminuido o aumentado; al responder se ve en el instrumento.
+- **Formas:** chords-db no trae dim ni aug, así que la guitarra usa una tríada móvil de tres cuerdas seguidas, calculada (la más cerca de
+  la cejuela, abierta a cuatro trastes como mucho): el dim y el aug mueven un traste la 5ª de la forma del menor y del mayor. Pedido del
+  usuario (los ejemplos graves no se distinguían bien): la mitad de las formas va en las tres cuerdas más agudas (si una raíz no cabe, usa las graves). Teclado:
+  raíz entre C3 y B3. Bajo: arpegio raíz, 3ª y 5ª.
+- **Verificado:** 261 pruebas de la librería (9 del juego, las doce raíces en los tres instrumentos) y build del playground; partidas completas
+  en Chromium (390 y 1.280 px; playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 medido
+  en móvil 390 × 664, pequeño 360 × 560 y laptop (al principio fallaron 6 de 10 a 360 × 560 en guitarra por el texto de «Mueve la 5ª» y se
+  acortó); lugar más chico que se toca: 22 px en teclado en el móvil, 24 en guitarra.
+- **Pendiente (no comprobado):** oído, celular real y Firefox.
+- **IDs:** O46 es la lección 10 (abajo).
+
+## O46 · Lección 10 del Básico: «Lee los compases» se toca en tu instrumento (2026-12-16; **reemplazada por O47**)
+
+Décimo y último arreglo del recorrido Básico de C87. El usuario decidió de a una: preguntas más «Toca el compás» (en lugar de solo
+preguntas o dejarla como estaba) y comprobarlo tocando cada acorde en su tiempo, sin cronómetro.
+
+- **`lo-read-bars` 0.2.0:** diez preguntas.
+  - **Lee la grilla (4 de 10):** las de siempre (tiempos de un acorde, orden, qué viene después, símbolos, × 2, clave de tiempo).
+  - **Toca el compás (4 de 10):** una casilla de 2 a 4 partes que se toca parte por parte: la raíz de cada acorde en tu instrumento (cualquier
+    octava en el teclado; en guitarra y bajo, cualquier lugar de esa nota del tramo) y los botones «Sigue sonando» y «Silencio» donde la
+    casilla lo pide. La parte de turno se resalta; un error cierra la pregunta y dice qué iba en esa parte. Al terminar suena el compás
+    entero. Etapas: 1) dos o tres partes, 2) cuatro partes con arcos y silencios, 3) todo, también 3/4.
+  - **De oído (2 de 10):** la casilla que suena (la de siempre).
+- **Distinto del plan:** se toca la **raíz** de cada acorde, no el acorde entero (armar varios acordes por casilla era demasiado largo), y las
+  preguntas de leer la grilla no muestran la forma del acorde en el instrumento (solo las nuevas usan el instrumento).
+- **C88:** al medir, «Toca el compás» no cabía a 360 × 560 en guitarra (64 px de sobra) y bajo; se acortó el tramo a los 5 primeros trastes y
+  se compactaron las casillas en el modo ajustado; la explicación del orden de lectura también se acortó (sobraban 11 px).
+- **Verificado:** 264 pruebas de la librería (las nuevas del juego) y build del playground; partidas completas en Chromium (390 y 1.280 px;
+  playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 en móvil, pequeño y laptop (0 sin
+  caber; lugar más chico que se toca: 20 px en teclado a 360 × 560, 22 en guitarra).
+- **Pendiente (no comprobado):** oído, celular real y Firefox.
+- **IDs:** O47 reemplaza la actividad de esta lección (abajo).
+
+## O47 · Lección 10 del Básico: «Lee los compases» se dicta de oído, y reemplaza a O46 (2026-12-16)
+
+El usuario, al revisar O46, encontró varios errores: en una pregunta de oído («un compás de 4/4 con G y uno con G y silencio») sonaban ambos
+con G; «Toca el compás» pedía la raíz de acordes aunque la casilla hablara de «sigue» y «silencio» y no se entendía; y pidió replantear
+la actividad para potenciar el oído, las divisiones y los símbolos. Decidido de a una: «Dicta el compás» como actividad central, por etapas.
+
+- **Causa del fallo de oído:** el sampler apagaba cada nota con una rampa exponencial hasta el final de su duración; un acorde de 4 tiempos
+  y uno de 2 tiempos más silencio sonaban casi igual. **`audio` 0.3.0:** opción `sustain` en `play` y `chord`: la nota se sostiene y se corta
+  al final de su duración (el bajo del acorde también). Las dependencias de `audio` pasan a ^0.3.0.
+- **`lo-read-bars` 0.3.0** (sin instrumento: el sonido es el del instrumento elegido, pero no hay que tocar nada):
+  - **Dicta el compás (5 de 10):** suena un compás con el clic y un compás de cuenta, y se marca cada casilla (una por tiempo o por mitad)
+    como golpe, sigue o silencio; «Comprobar» se activa con todo marcado; se puede repetir; al comprobar se ve el compás real y cada marca en
+    verde o rojo, con el texto de qué era. Etapas: 1) dos mitades, 2) cuatro tiempos con arcos y silencios, 3) también 3/4.
+  - **¿Qué casilla suena? (2 de 10):** las tres casillas tienen siempre distinta cantidad de golpes. Como el compás suena dos veces, la pregunta
+    muestra el nombre de una sección con su × 2 («Estrofa × 2», «Intro × 2»…), como se ve en un tema real.
+  - **Lee la grilla (3 de 10):** las de siempre; los símbolos suenan al responder (el arco mantiene el acorde del compás anterior).
+  - Se quita «Toca el compás» (y con él `instruments` de sus dependencias).
+- **Lección (S182):** «Escucha las divisiones» (uno, dos y cuatro golpes), «El arco y el silencio también se oyen» y «Dicta lo que oyes»; las
+  grillas se conservan. Los botones de oír de la lección aceptan `rhythm` (clic + golpes sostenidos).
+- **Verificado:** 266 pruebas de la librería (dictado y oído nuevos) y build; partidas en Chromium (390 y 1.280 px; playground y Aprende) y
+  WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas, comprobando que el resultado y las marcas rojas coinciden con
+  la solución; que el envolvente sostenido llega al `AudioParam` (rampas de sostén en «Golpe y silencio»); C88 en móvil, pequeño y laptop.
+- **Pendiente (no comprobado):** **oído**: que un silencio y un arco se distingan de verdad al oído en un celular real; celular real y Firefox.
+- **Exporta el dibujo de compases (S183):** `lo-read-bars` exporta `barNode`, `restIcon` y `tieArc` para que Aprende dibuje compases en las lecciones.
+- **IDs:** siguiente libre O48.
+
+## O48 · Paquete `@saul-music/lo-figures` y marca de agua en todos los juegos (2026-12-16)
+
+- **`lo-figures` 0.1.0 (CC BY 4.0):** el sistema de figuras de las diapositivas (teclado y mástil marcados, diagramas de acorde en los tres instrumentos, tablas, nombres, círculo de letras, compases con tiempos y «Oír», `stack`) sale del sitio a un paquete público. Dibuja; **no trae lecciones ni contenido** (las lecciones siguen en el sitio, con derechos reservados, C22). Expone `figureNode`, `FIGURE_TYPES`, `figureProblems` (valida la forma sin dibujar) y `flatFigures`. El enlace de «En un tema» lo da `ctx.hrefOf`; sin él no hay enlace. Clases `lo-fig*`.
+- **Marca de agua en `lo-kit` 0.1.3:** `createShell` dibuja una franja fina pegada al borde inferior del marco, «© Acordia · CC BY 4.0 · uso pedagógico» (enlace a la licencia), siempre visible. Todo juego pasa por ese marco, así que la heredan los 26 paquetes. El relleno inferior del modo ajustado (C88) la descuenta. **Alcance honesto:** CC BY permite reutilizar con crédito; la marca informa y da el crédito, no impide copiar.
+- **Verificado:** 280 pruebas; la medición de C88 con la marca da lo mismo que sin ella en las lecciones medidas (en 360 × 560 siguen sin caber «Eco en el mástil», «Escalera del acorde» y «Acordes de quinta», igual que antes de la marca). Sin comprobar: Firefox y celular real.

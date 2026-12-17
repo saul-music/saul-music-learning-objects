@@ -2,7 +2,7 @@
 // y «Cómo se juega» (ejemplo y contenido). Todo sale de metadata.json (componentes internos del OA).
 import { el } from "./dom.js";
 import { LETTERS, noteLabel, spoken } from "./notes.js";
-import { rich, starIcon } from "./quiz.js";
+import { exitButton, rich, starIcon } from "./quiz.js";
 
 const LEVEL = { easy: "Fácil", medium: "Media", difficult: "Difícil" };
 const INSTRUMENT = { guitar: "Guitarra", keyboard: "Teclado", bass: "Bajo", theory: "Teoría", ear: "Oído", piano: "Piano" };
@@ -27,8 +27,9 @@ function notesFigure() {
  * @param {{node: Element, caption: string, onReplay?: () => void, replayLabel?: string}} [o.demo]
  * @param {() => void} o.onStart
  * @param {string} [o.hint]  consejo junto al botón final
+ * @param {{ label: string, go: () => void }} [o.exit]  salir del juego (quien lo aloja lo pide, C88)
  */
-export function renderIntro(screen, { metadata, rounds, cover, best, demo, onStart, hint }) {
+export function renderIntro(screen, { metadata, rounds, cover, best, demo, onStart, hint, exit }) {
   const p = metadata.pedagogy;
   const e = metadata.educational;
   const stagger = (i) => `--i:${i}`;
@@ -44,6 +45,7 @@ export function renderIntro(screen, { metadata, rounds, cover, best, demo, onSta
   const play = el("button", { class: "lo-btn lo-btn--play", onclick: onStart }, el("span", { class: "lo-btn--play__icon", "aria-hidden": "true" }, "▶"), "Jugar");
 
   screen.replaceChildren(el("div", { class: "lo-intro" },
+    exit ? el("div", { class: "lo-exit-row" }, exitButton(exit)) : "",
     el("header", { class: "lo-title", style: stagger(0) },
       cover ? el("div", { class: "lo-title__art" }, el("img", { src: cover, alt: "" })) : "",
       el("div", { class: "lo-title__text" },

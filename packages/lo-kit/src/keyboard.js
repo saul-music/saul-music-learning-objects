@@ -15,7 +15,8 @@ const isWhite = (midi) => WHITE_PCS.includes(((midi % 12) + 12) % 12);
  * @param {object} o
  * @param {number} [o.from]   primera tecla (MIDI, debe ser blanca); por defecto C3
  * @param {number} [o.to]     última tecla (MIDI, blanca); por defecto B4
- * @param {{midi: number, kind: "source"|"answer"|"miss"|"hint", label?: string}[]} [o.marks]
+ * @param {{midi: number, kind: "source"|"answer"|"miss"|"hint", label?: string}[]} [o.marks]  `label` es una nota, otro
+ *   texto corto («1ª», «?») o los dos nombres de una tecla negra («C#/Db»)
  * @param {boolean} [o.letters] escribe la letra en cada tecla blanca
  * @param {string} [o.label]  nombre accesible
  * @param {number[]} [o.targets]  teclas que se pueden tocar (juegos); al tocar una se llama a `onPick(midi)`
@@ -74,6 +75,15 @@ export function drawKeyboard({ from = 48, to = 71, marks = [], letters = false, 
       if (!b) continue;
       cx = b[1] + BW / 2;
       cy = BH - 20;
+    }
+    // Dos nombres de una misma tecla («C#/Db», notas enarmónicas): uno sobre el otro, en un círculo algo mayor (O38).
+    const pair = /^([A-G](?:#|b)?)\/([A-G](?:#|b)?)$/.exec(k.label);
+    if (pair) {
+      root.append(svg("circle", { cx, cy, r: 19, class: `key-mark is-${k.kind}` }));
+      const text = svg("text", { x: cx, y: cy - 2, class: `key-mark-text is-${k.kind} is-pair`, "aria-label": `${pair[1]} o ${pair[2]}` });
+      text.append(svg("tspan", { x: cx }, pretty(pair[1])), svg("tspan", { x: cx, dy: 13 }, pretty(pair[2])));
+      root.append(text);
+      continue;
     }
     root.append(svg("circle", { cx, cy, r: 15, class: `key-mark is-${k.kind}` }));
     // Las notas van con ♯/♭ reales en tipografía musical; lo demás («1ª», «?») en la del marcador.

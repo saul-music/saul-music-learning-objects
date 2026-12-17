@@ -1,18 +1,18 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-chord-shapes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Manos de acorde",
     "subtitle": "Formas de acordes en la guitarra",
-    "description": "Cada acorde tiene su forma en el mástil. Reconoce las formas de los acordes mayores, menores y de séptima, y qué nota suena en cada cuerda.",
+    "description": "Cada acorde tiene su forma en el mástil. Arma los acordes que más se usan, reconócelos por su forma y di qué nota suena en cada cuerda; al final, F y Bm con cejilla.",
     "language": "es",
     "keywords": [
       "acordes",
       "guitarra",
       "diagrama",
       "formas",
-      "séptima"
+      "cejilla"
     ]
   },
   "educational": {
@@ -42,105 +42,95 @@
     }
   ],
   "pedagogy": {
-    "objective": "Reconocer las formas de guitarra de los acordes mayores, menores y de séptima, y decir qué nota del acorde suena en cada cuerda.",
+    "objective": "Tocar en el mástil y reconocer las formas de los acordes mayores y menores que más se usan (G, C, D, Em, Am, A, E, Dm, y F y Bm con cejilla), y decir qué nota del acorde suena en cada cuerda.",
     "content": [
       {
         "title": "Cómo se lee un diagrama",
-        "text": "Las líneas verticales son las cuerdas (la 6ª a la izquierda) y las horizontales, los trastes. Los puntos son los dedos; ○ es cuerda al aire y × no se toca."
+        "text": "Las líneas verticales son las cuerdas (la 6ª, la más grave, a la izquierda) y las horizontales, los trastes. Los puntos son los dedos; ○ es cuerda al aire (traste 0) y × no se toca."
+      },
+      {
+        "title": "Del diagrama al mástil",
+        "text": "Cada punto del diagrama es un lugar del mástil: la misma cuerda y el mismo traste. Se toca cuerda por cuerda para oír que todas suenan."
       },
       {
         "title": "Una forma, tres notas",
-        "text": "Toda forma de acorde repite, en distintas cuerdas, solo las notas del acorde: la 1ª, la 3ª y la 5ª (y la 7ª en los de séptima)."
+        "text": "Toda forma repite, en distintas cuerdas, solo las notas del acorde: la 1ª, la 3ª y la 5ª."
       },
       {
-        "title": "Un dedo cambia el color",
-        "text": "De E a Em solo cambia la 3ª: G# baja a G. De E a E7 se suma la 7ª: aparece D."
-      },
-      {
-        "title": "Cejilla",
-        "text": "Una barra sobre varias cuerdas es una cejilla: el índice las aprieta todas en el mismo traste. Así una misma forma sirve para varios acordes."
+        "title": "La cejilla",
+        "text": "En F y Bm el índice aprieta todas las cuerdas en un mismo traste: es la cejilla. Los otros dedos arman la forma encima."
       }
     ],
-    "activity": "Diez preguntas: qué acorde es una forma, cuál es la forma de un acorde y qué nota suena en una cuerda marcada.",
-    "evaluation": "Retroalimentación inmediata con las notas del acorde y su sonido rasgueado; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas por etapas: armar un acorde tocando cada cuerda en su traste, decir qué acorde es un diagrama y qué nota suena en una cuerda marcada. Primero G, C, D, Em y Am; después A, E y Dm; al final, F y Bm.",
+    "evaluation": "Retroalimentación inmediata: cada toque suena y el acorde suena cuerda por cuerda y junto; un error muestra la forma completa. Al final, el puntaje y un repaso de los errores."
   },
   "variants": {
     "keyboard": {
       "general": {
         "subtitle": "Acordes en el teclado",
-        "description": "Cada acorde tiene su dibujo en las teclas. Reconoce los acordes mayores, menores y de séptima, y qué nota es cada tecla.",
+        "description": "Cada acorde tiene su dibujo en las teclas. Arma los acordes que más se usan, reconócelos por sus teclas y di qué nota es cada tecla.",
         "keywords": [
           "acordes",
           "teclado",
           "piano",
-          "formas",
-          "séptima"
+          "formas"
         ]
       },
       "educational": {
         "instrument": "keyboard"
       },
       "pedagogy": {
-        "objective": "Reconocer en el teclado los acordes mayores, menores y de séptima, y decir qué nota del acorde es cada tecla.",
+        "objective": "Tocar y reconocer en el teclado los acordes mayores y menores que más se usan (G, C, D, Em, Am, A, E, Dm, F y Bm), y decir qué nota del acorde es cada tecla.",
         "content": [
           {
-            "title": "Cómo se lee",
-            "text": "Las teclas marcadas suenan juntas. La más grave, a la izquierda, es la raíz: le da el nombre al acorde."
+            "title": "Tres teclas",
+            "text": "Un acorde mayor o menor tiene tres notas: la 1ª, la 3ª y la 5ª. En el teclado se tocan juntas; la más grave, a la izquierda, es la raíz."
           },
           {
-            "title": "Una forma, tres notas",
-            "text": "Un acorde mayor tiene la 1ª, la 3ª y la 5ª: de la 1ª a la 3ª hay 4 medios tonos (cuatro teclas, contando las negras) y de la 3ª a la 5ª, 3. El de séptima suma la 7ª."
+            "title": "Las distancias",
+            "text": "En un mayor, de la 1ª a la 3ª hay 4 medios tonos y de la 3ª a la 5ª, 3. En un menor, al revés: 3 y 4."
           },
           {
-            "title": "Una tecla cambia el color",
-            "text": "De C a Cm solo cambia la 3ª: E baja a Eb. De C a C7 se suma la 7ª: aparece Bb."
-          },
-          {
-            "title": "El mismo dibujo en cada raíz",
-            "text": "C, F y G se tocan solo con blancas; D, E y A llevan una negra al medio. Lo que no cambia son las distancias entre las teclas."
+            "title": "Blancas y negras",
+            "text": "C, F y G mayores y Dm, Em y Am se tocan solo con blancas; D, E y A llevan una negra al medio y Bm, una negra arriba."
           }
         ],
-        "activity": "Diez preguntas: qué acorde muestran las teclas, cuáles son las teclas de un acorde y qué nota es una tecla marcada.",
-        "evaluation": "Retroalimentación inmediata con las notas del acorde y su sonido; al final, el puntaje y un repaso de los errores."
+        "activity": "Diez preguntas por etapas: armar un acorde tocando sus tres teclas, decir qué acorde muestran las teclas y qué nota es una tecla marcada.",
+        "evaluation": "Retroalimentación inmediata: cada tecla suena y el acorde suena nota por nota y junto. Al final, el puntaje y un repaso de los errores."
       }
     },
     "bass": {
       "general": {
         "subtitle": "Arpegios en el bajo",
-        "description": "En el bajo, el acorde se toca nota por nota: es un arpegio. Reconoce los arpegios mayores, menores y de séptima, y qué nota suena en cada punto.",
+        "description": "En el bajo, el acorde se toca nota por nota: es un arpegio. Arma los arpegios de los acordes que más se usan, reconócelos y di qué nota suena en cada lugar.",
         "keywords": [
           "acordes",
           "bajo",
           "arpegios",
-          "formas",
-          "séptima"
+          "formas"
         ]
       },
       "educational": {
         "instrument": "bass"
       },
       "pedagogy": {
-        "objective": "Reconocer en el mástil del bajo los arpegios de acordes mayores, menores y de séptima, y decir qué nota del acorde suena en cada punto.",
+        "objective": "Tocar y reconocer en el mástil del bajo los arpegios de los acordes mayores y menores que más se usan (G, C, D, Em, Am, A, E, Dm, F y Bm), y decir qué nota del acorde suena en cada lugar.",
         "content": [
           {
-            "title": "Cómo se lee un diagrama",
-            "text": "Las líneas verticales son las cuerdas (la 4ª, la más grave, a la izquierda) y las horizontales, los trastes. El punto de otro color es la raíz y el número a la izquierda dice en qué traste empieza."
+            "title": "Un arpegio, cuatro notas",
+            "text": "El arpegio toca las notas del acorde una tras otra: la 1ª, la 3ª, la 5ª y la 1ª otra vez, una octava arriba (la 8ª)."
           },
           {
-            "title": "Un arpegio, tres notas",
-            "text": "El arpegio toca solo las notas del acorde: la 1ª, la 3ª y la 5ª, y vuelve a la 1ª una octava arriba. En el de séptima, la 7ª toma el lugar de esa octava."
+            "title": "Desde la raíz",
+            "text": "La raíz va en la cuerda más grave que se pueda; las demás notas suben, en la misma cuerda o en la siguiente."
           },
           {
-            "title": "Un dedo cambia el color",
-            "text": "De mayor a menor solo cambia la 3ª: baja un traste en la misma cuerda. En el de séptima, la octava baja dos trastes y se vuelve la 7ª."
-          },
-          {
-            "title": "Una forma que se mueve",
-            "text": "Con la raíz en la 4ª o la 3ª cuerda, el mismo dibujo sirve para cualquier acorde: lo mueves por el mástil y cambia el nombre."
+            "title": "Mayor y menor",
+            "text": "De mayor a menor solo cambia la 3ª: baja un traste."
           }
         ],
-        "activity": "Diez preguntas: qué acorde es un arpegio, cuál es el arpegio de un acorde y qué nota suena en un punto marcado.",
-        "evaluation": "Retroalimentación inmediata con las notas del acorde y su sonido nota por nota; al final, el puntaje y un repaso de los errores."
+        "activity": "Diez preguntas por etapas: armar el arpegio de un acorde desde su raíz, decir qué acorde es un arpegio y qué nota suena en un lugar marcado.",
+        "evaluation": "Retroalimentación inmediata: cada nota suena y el arpegio suena entero. Al final, el puntaje y un repaso de los errores."
       }
     }
   }

@@ -1,58 +1,60 @@
-# El misterio de E#
+# Ladrillos de la armonía
 
-![Portada de «El misterio de E#»](cover.svg)
+![Portada de «Ladrillos de la armonía»](cover.svg)
 
-**Intervalos, sostenidos, bemoles y notas raras** · paso 2 del recorrido · teoría · 6 min · dificultad media
+**Medio tono, tono e intervalos** · paso 2 del recorrido · guitarra, teclado o bajo · 5 min · dificultad baja
 
-¿Por qué existe E# si suena como F? Medios tonos, enarmonía, intervalos y el secreto de las escalas.
+Los acordes se arman con distancias fijas entre notas. Aprende a medirlas en tu guitarra: medio tono, tono, 3ª menor y mayor, 5ª justa y octava, también de oído.
 
 ## Objetivo
 
-Contar medios tonos, reconocer notas enarmónicas, nombrar intervalos básicos y explicar por qué existen notas como E#, B#, Fb y Cb.
+Medir distancias entre notas en tu guitarra: tocar medio tono y un tono arriba o abajo, contar medios tonos y reconocer de oído la 3ª menor, la 3ª mayor, la 5ª justa y la octava.
 
 ## Contenido
 
-1. **Medio tono.** Es la distancia más corta: la tecla vecina en el piano o el traste vecino en la guitarra. Dos medios tonos hacen un tono.
-2. **Sin tecla negra.** Entre E y F, y entre B y C, no hay tecla negra: están a medio tono. Por eso E# cae en F, B# en C, Fb en E y Cb en B.
-3. **Dos nombres, un sonido.** C# y Db son la misma tecla: notas enarmónicas. Suenan igual; cambia cómo se escriben.
-4. **Intervalos.** La distancia entre dos notas: 2ª menor (1 semitono), 2ª mayor (2), 3ª menor (3), 3ª mayor (4), 4ª justa (5), 5ª justa (7), 6ª mayor (9), 8ª (12).
-5. **¿Por qué existen las notas raras?** En una escala cada letra aparece una sola vez. F# mayor es F# G# A# B C# D# E#: la 7ª tiene que ser una E, y suena en F. Por eso se escribe E#.
+1. **Las piezas de un acorde.** C mayor es C, E y G: de C a E hay cuatro medios tonos y de E a G, tres. Esas distancias son los ladrillos de la armonía.
+2. **Medio tono y tono.** Medio tono es la distancia más corta: el traste vecino en la guitarra. Dos medios tonos hacen un tono. Entre E y F, y entre B y C, no hay tecla negra: ya están a medio tono.
+3. **Contar distancias.** Medio tono (1), tono (2), 3ª menor (3), 3ª mayor (4), 5ª justa (7) y octava (12): se cuentan en medios tonos.
+4. **La 3ª, mayor o menor.** Con 3ª mayor el acorde suena luminoso; con 3ª menor, más oscuro. Es lo que separa un acorde mayor de uno menor.
+5. **La 5ª justa.** Siete medios tonos. En la guitarra: la cuerda siguiente, dos trastes más arriba (entre la 3ª y la 2ª cuerda, tres). Es la base de los acordes de quinta.
+
+En teclado y bajo, los metadatos traen su variante (`variants.keyboard` y `variants.bass`).
 
 ## Actividad
 
-Diez preguntas de cinco tipos: medio tono arriba o abajo, enarmonía, contar semitonos, nombrar el intervalo y escribir una nota de una escala.
+Diez preguntas de tres tipos: tocar en el mástil medio tono o un tono arriba o abajo de una nota, contar los medios tonos entre dos notas marcadas y nombrar un intervalo de oído.
 
 ## Evaluación
 
-Retroalimentación inmediata con el teclado, los pasos cromáticos y el sonido; al final, el puntaje y un repaso de los errores.
+Retroalimentación inmediata con las notas en tu guitarra, cada paso contado y el sonido; si tocas otra nota, te dice cuál tocaste. Al final, el puntaje y un repaso de los errores.
 
 ## Prerrequisitos
 
 - [Do es C](../lo-american-notation/README.md): leer las notas en clave americana, con # y b.
 
-Prepara para: [Nombra bien la nota](../lo-enharmonic-spelling/README.md), [Escalera del acorde](../lo-arpeggios/README.md).
+Prepara para: [Enarmonía: mismo sonido, otro nombre](../lo-enharmonic-spelling/README.md), [Escalera del acorde](../lo-arpeggios/README.md).
 
 ## Uso
 
 ```js
 import { mount } from "@saul-music/lo-intervals";
 import metadata from "@saul-music/lo-intervals/metadata.json";
+import { forInstrument } from "@saul-music/lo-kit";
 import "@saul-music/lo-kit/kit.css";
+import "@saul-music/instruments/style.css";
 import "@saul-music/lo-intervals/style.css";
 
-const unmount = mount(document.getElementById("juego"), { sampler, sfx, metadata, cover, next });
+const unmount = mount(document.getElementById("juego"), { sampler, sfx, metadata: forInstrument(metadata, "bass"), cover, next, instrument: "bass" });
 ```
 
-Todo es opcional salvo `metadata`: `sampler` es la música (sin él, el juego funciona en silencio; el
-playground usa `createSampler` de `@saul-music/audio` con las muestras de guitarra de nailon), `sfx` los efectos
-de juego (`createSfx`), `cover` la portada de la pantalla de título y `next` (`{ title, go }`) el botón «Siguiente»
-de la pantalla de resultados. El récord y las estrellas se guardan en el navegador (`localStorage`).
+Todo es opcional salvo `metadata`. `instrument` es `guitar` (por omisión), `keyboard` o `bass`. `sampler` es la música (sin él, el juego funciona en silencio; el playground usa `createSampler` de `@saul-music/audio`), `sfx` los efectos de juego (`createSfx`), `cover` la portada de la pantalla de título y `next` (`{ title, go }`) el botón «Siguiente» de la pantalla de resultados. El récord y las estrellas se guardan en el navegador (`localStorage`).
 
 ## Estructura
 
-- `metadata.json`: metadatos (subconjunto de IEEE LOM) y componentes pedagógicos.
+- `metadata.json`: metadatos (subconjunto de IEEE LOM) y componentes pedagógicos, con sus variantes por instrumento.
 - `src/theory.js`: lógica pura de las preguntas, probada en `test/` con Vitest.
-- `src/index.js`: la vista (tarjeta, figura y sonido) sobre el cuestionario de `@saul-music/lo-kit`.
+- `src/index.js`: la vista (tarjeta, instrumento y sonido) sobre el cuestionario de `@saul-music/lo-kit`; las preguntas que se
+  tocan usan `tapAnswer` de `@saul-music/instruments`.
 - `cover.svg`: portada de la galería.
 
 ## Licencia

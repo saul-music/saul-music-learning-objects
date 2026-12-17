@@ -1,0 +1,23 @@
+{
+  "name": "@saul-music/instruments",
+  "version": "0.1.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./style.css": "./src/style.css"
+  },
+  "dependencies": {
+    "@saul-music/lo-kit": "^0.1.0",
+    "@saul-music/theme": "^0.1.0"
+  },
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saul-music/saul-music-learning-objects.git",
+    "directory": "packages/instruments"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
+}

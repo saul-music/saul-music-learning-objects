@@ -1,110 +1,153 @@
 import { describe, expect, it } from "vitest";
+import { chroma, isNote, positionsIn } from "@saul-music/instruments";
 import {
-  isCorrect,
-  makeQuestion,
-  midiAt,
-  noteName,
-  spokenName,
-  octaveRelation,
-  positionsOf,
+  FRETS, fretsText, KEYS, landmark, makeQuestion, octaveOf, octaveRelation, OPEN_STRINGS, spell, stageOf, TUNINGS, twinOf, walk,
 } from "../src/theory.js";
 
-describe("mástil", () => {
-  it("A en la 6ª cuerda, traste 5, es la misma nota que la 4ª cuerda, traste 7", () => {
-    expect(noteName(midiAt(6, 5))).toBe("A");
-    expect(positionsOf(midiAt(6, 5), 4)).toEqual([7]);
-    expect(octaveRelation(midiAt(6, 5), midiAt(4, 7))).toBe("la misma nota, una octava más aguda");
+/** Generador con semilla, para repetir las partidas. */
+function seeded(seed) {
+  let s = seed;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+const BLACK = [1, 3, 6, 8, 10];
+const INSTRUMENTS = ["guitar", "bass", "keyboard"];
+
+/** Muchas preguntas de una ronda, para revisar sus reglas. */
+function many(instrument, round, n = 300) {
+  const rng = seeded(round * 101 + instrument.length);
+  return Array.from({ length: n }, () => makeQuestion(rng, instrument, { round, rounds: 10 }));
+}
+
+describe("etapas de la partida", () => {
+  it("las rondas 1 a 4 son la etapa 1, de 5 a 7 la 2 y de 8 a 10 la 3", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => stageOf(r, 10))).toEqual([1, 1, 1, 1, 2, 2, 2, 3, 3, 3]);
   });
 
-  it("la regla del traste 5: 6ª/5 suena igual que la 5ª al aire", () => {
-    expect(midiAt(6, 5)).toBe(midiAt(5, 0));
-    expect(octaveRelation(midiAt(6, 5), midiAt(5, 0))).toBe("el mismo sonido exacto (unísono)");
+  it("la etapa 1 son naturales hasta el traste 5 (en el teclado, una octava); la 2, naturales hasta el 12 (dos octavas)", () => {
+    for (const inst of INSTRUMENTS) {
+      for (const round of [1, 5]) {
+        for (const q of many(inst, round)) {
+          const places = [q.place, ...(q.answers ?? [])].filter(Boolean);
+          for (const p of places) {
+            expect(BLACK.includes(chroma(p.midi)), `${inst} ronda ${round}: ${q.name}`).toBe(false);
+            if (inst === "keyboard") expect(p.midi >= KEYS[q.stage][0] && p.midi <= KEYS[q.stage][1]).toBe(true);
+            else expect(p.fret >= 0 && p.fret <= FRETS[q.stage][1]).toBe(true);
+          }
+        }
+      }
+    }
   });
 
-  it("la excepción del traste 4: 3ª/4 suena igual que la 2ª al aire", () => {
-    expect(midiAt(3, 4)).toBe(midiAt(2, 0));
+  it("la etapa 3 trae sostenidos y bemoles, escritos de las dos formas", () => {
+    for (const inst of INSTRUMENTS) {
+      const names = many(inst, 9).map((q) => q.name);
+      expect(names.some((n) => n.endsWith("#")), inst).toBe(true);
+      expect(names.some((n) => n.endsWith("b")), inst).toBe(true);
+      expect(names.some((n) => n.length === 1), inst).toBe(true);
+    }
   });
 
-  it("entre 0 y 12 una nota puede aparecer dos veces en la misma cuerda", () => {
-    expect(positionsOf(midiAt(1, 0), 6)).toEqual([0, 12]);
-  });
-
-  it("nombra en clave americana y da la forma latina solo para decirla", () => {
-    expect(noteName(61)).toBe("C#");
-    expect(noteName(57)).toBe("A");
-    expect(spokenName(61)).toBe("Do sostenido");
-    expect(spokenName(71)).toBe("Si");
-  });
-
-  it("acepta cualquier octava de la nota en la cuerda pedida", () => {
-    const q = { source: 1, fret: 0, midi: midiAt(1, 0), target: 6 };
-    expect(isCorrect(q, 0)).toBe(true);
-    expect(isCorrect(q, 12)).toBe(true);
-    expect(isCorrect(q, 5)).toBe(false);
+  it("mezcla los tres tipos; el teclado de una octava no tiene eco", () => {
+    for (const inst of ["guitar", "bass"]) {
+      const types = new Set(many(inst, 2).map((q) => q.type));
+      expect([...types].sort(), inst).toEqual(["echo", "name", "tap"]);
+    }
+    expect([...new Set(many("keyboard", 2).map((q) => q.type))].sort()).toEqual(["name", "tap"]);
+    expect([...new Set(many("keyboard", 6).map((q) => q.type))].sort()).toEqual(["echo", "name", "tap"]);
   });
 });
 
-describe("preguntas", () => {
-  // Generador determinista (LCG) para que las pruebas no dependan del azar.
-  const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32);
-
-  it("siempre tienen respuesta y la cuerda pedida es otra", () => {
-    const rng = seeded(42);
-    for (let i = 0; i < 500; i++) {
-      const q = makeQuestion(rng);
-      expect(q.target).not.toBe(q.source);
-      expect(q.answers.length).toBeGreaterThan(0);
-      for (const f of q.answers) expect(isCorrect(q, f)).toBe(true);
+describe("las preguntas", () => {
+  it("«toca G en la 4ª cuerda»: las respuestas son esa nota y en esa cuerda (o en la octava pedida)", () => {
+    for (const inst of INSTRUMENTS) {
+      for (const round of [1, 5, 9]) {
+        for (const q of many(inst, round).filter((x) => x.type === "tap")) {
+          expect(q.answers.length, `${inst} ${q.name}`).toBeGreaterThan(0);
+          for (const p of q.answers) {
+            expect(isNote(q.name, p.midi)).toBe(true);
+            if (inst !== "keyboard") expect(p.string).toBe(q.string);
+            else if (q.octave) expect(octaveOf(p.midi, q.keys)).toBe(q.octave);
+          }
+          // En el mástil están todos los lugares de la nota en esa cuerda (el 0 y el 12, por ejemplo).
+          if (inst !== "keyboard") {
+            const all = positionsIn(TUNINGS[inst], q.frets).filter((p) => p.string === q.string && isNote(q.name, p.midi));
+            expect(q.answers.map((p) => p.fret)).toEqual(all.map((p) => p.fret));
+          }
+        }
+      }
     }
   });
 
-  it("usan las 12 notas, sostenidos incluidos", () => {
-    const rng = seeded(7);
-    const names = new Set(Array.from({ length: 600 }, () => noteName(makeQuestion(rng).midi)));
-    expect(names.size).toBe(12);
+  it("«¿qué nota es?»: cuatro nombres distintos, la respuesta entre ellos y nunca su otro nombre", () => {
+    for (const inst of INSTRUMENTS) {
+      for (const round of [1, 5, 9]) {
+        for (const q of many(inst, round).filter((x) => x.type === "name")) {
+          expect(q.choices).toHaveLength(4);
+          expect(new Set(q.choices).size).toBe(4);
+          expect(q.choices[q.correct]).toBe(q.name);
+          expect(isNote(q.name, q.place.midi)).toBe(true);
+          if (twinOf(q.name)) expect(q.choices).not.toContain(twinOf(q.name));
+          if (q.stage < 3) for (const c of q.choices) expect(c, `${inst} ${q.name}: ${c}`).toMatch(/^[A-G]$/);
+        }
+      }
+    }
+  });
+
+  it("el eco: la misma nota en otra cuerda (u otra octava), dentro del tramo", () => {
+    for (const inst of INSTRUMENTS) {
+      for (const round of [1, 5, 9]) {
+        for (const q of many(inst, round).filter((x) => x.type === "echo")) {
+          expect(q.answers.length).toBeGreaterThan(0);
+          for (const p of q.answers) {
+            expect(isNote(q.name, p.midi)).toBe(true);
+            if (inst === "keyboard") {
+              expect(Math.abs(p.midi - q.place.midi)).toBe(12);
+              expect(octaveOf(p.midi, q.keys)).toBe(q.octave);
+            } else {
+              expect(q.string).not.toBe(q.place.string);
+              expect(p.string).toBe(q.string);
+              expect(p.fret <= q.frets[1]).toBe(true);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("cada pregunta explica dónde está, sin otro nombre que el pedido", () => {
+    for (const inst of INSTRUMENTS) {
+      for (const q of many(inst, 9, 100)) {
+        expect(q.explain.length, `${inst} ${q.type}`).toBeGreaterThan(10);
+        if (twinOf(q.name)) expect(q.explain).not.toContain(twinOf(q.name));
+      }
+    }
   });
 });
 
-describe("con el instrumento (O30)", () => {
-  const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
-
-  it("sin instrumento, la guitarra de siempre", () => {
-    const q = makeQuestion(seq(0.5, 0.2));
-    expect(q.instrument).toBe("guitar");
-    expect([1, 2, 3, 4, 5, 6]).toContain(q.source);
+describe("textos", () => {
+  it("el camino por la cuerda, de natural en natural", () => {
+    expect(walk(OPEN_STRINGS, 4, 5, "G")).toBe("En la 4ª cuerda, desde D al aire: E en el 2, F en el 3 y G en el 5");
+    expect(walk(OPEN_STRINGS, 6, 0, "E")).toBe("E es la 6ª cuerda al aire");
+    expect(walk(OPEN_STRINGS, 5, 1, "Bb")).toBe("En la 5ª cuerda, desde A al aire: Bb en el 1, un traste después de A");
+    expect(walk(OPEN_STRINGS, 2, 9, "Ab")).toMatch(/G en el 8 y Ab en el 9, un traste después de G$/);
   });
 
-  it("bajo: cuatro cuerdas E A D G y las mismas reglas", async () => {
-    const { TUNINGS } = await import("../src/theory.js");
-    const t = TUNINGS.bass;
-    expect(noteName(midiAt(4, 5, t))).toBe("A");
-    expect(midiAt(4, 5, t)).toBe(midiAt(3, 0, t)); // traste 5 = cuerda vecina al aire, sin excepción
-    expect(midiAt(2, 5, t)).toBe(midiAt(1, 0, t));
-    expect(positionsOf(midiAt(4, 5, t), 2, 12, t)).toEqual([7]);
-    for (let i = 0; i < 50; i++) {
-      const q = makeQuestion(Math.random, { instrument: "bass" });
-      expect([1, 2, 3, 4]).toContain(q.source);
-      expect([1, 2, 3, 4]).toContain(q.target);
-      expect(q.target).not.toBe(q.source);
-      for (const f of q.answers) expect(isCorrect(q, f)).toBe(true);
-      expect(q.answers.length).toBeGreaterThan(0);
-    }
+  it("los nombres de las teclas negras, sus dos formas y dónde están en el teclado", () => {
+    expect(spell(61)).toBe("C#");
+    expect(spell(61, true)).toBe("Db");
+    expect(spell(60, true)).toBe("C");
+    expect(twinOf("Gb")).toBe("F#");
+    expect(twinOf("G")).toBeNull();
+    expect(landmark(60)).toBe("está justo a la izquierda del grupo de dos negras");
+    expect(landmark(66)).toBe("es la 1ª negra del grupo de tres");
   });
 
-  it("teclado: la misma nota en la otra octava, doce teclas arriba o abajo", async () => {
-    const { KEYS, octaveOf } = await import("../src/theory.js");
-    for (let i = 0; i < 80; i++) {
-      const q = makeQuestion(Math.random, { instrument: "keyboard" });
-      expect(q.midi).toBeGreaterThanOrEqual(KEYS.from);
-      expect(q.midi).toBeLessThanOrEqual(KEYS.to);
-      expect(q.target).not.toBe(q.source);
-      const [a] = q.answers;
-      expect(Math.abs(a - q.midi)).toBe(12);
-      expect(octaveOf(a)).toBe(q.target);
-      expect(a).toBeGreaterThanOrEqual(q.zone[0]);
-      expect(a).toBeLessThanOrEqual(q.zone[1]);
-      expect(isCorrect(q, a)).toBe(true);
-      expect(isCorrect(q, a + 1)).toBe(false);
-    }
+  it("los trastes y la octava, en palabras", () => {
+    expect(fretsText([0, 12])).toBe("al aire y en el traste 12");
+    expect(fretsText([5])).toBe("en el traste 5");
+    expect(fretsText([3, 15])).toBe("en los trastes 3 y 15");
+    expect(octaveRelation(45, 45)).toBe("el mismo sonido exacto (unísono)");
+    expect(octaveRelation(45, 57)).toBe("la misma nota, una octava más aguda");
+    expect(octaveRelation(57, 33)).toBe("la misma nota, 2 octavas más grave");
   });
 });

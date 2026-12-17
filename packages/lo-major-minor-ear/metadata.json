@@ -1,18 +1,19 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-major-minor-ear",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Luz y sombra",
-    "subtitle": "Acordes mayores y menores de oído",
-    "description": "Escucha un acorde y decide: ¿luz o sombra? Entrena el oído para distinguir mayores y menores.",
+    "subtitle": "Acordes mayores y menores de oído, en tu instrumento",
+    "description": "Escucha un acorde y decide: ¿luz o sombra? Solo, en una progresión y tocando su 3ª en tu guitarra, con los acordes que más usan los temas.",
     "language": "es",
     "keywords": [
       "oído",
       "acordes",
       "mayor",
       "menor",
-      "tercera"
+      "tercera",
+      "progresión"
     ]
   },
   "educational": {
@@ -25,7 +26,7 @@
     "intendedEndUserRole": "learner",
     "difficulty": "medium",
     "typicalLearningTime": "PT5M",
-    "instrument": "ear"
+    "instrument": "guitar"
   },
   "rights": {
     "cost": "no",
@@ -42,26 +43,102 @@
     }
   ],
   "pedagogy": {
-    "objective": "Reconocer de oído si un acorde es mayor o menor, atendiendo a su 3ª.",
+    "objective": "Reconocer de oído si un acorde es mayor o menor, solo y dentro de una progresión, y encontrar en tu guitarra la 3ª que se oyó.",
     "content": [
       {
         "title": "Una sola nota cambia",
-        "text": "Mayor y menor comparten la 1ª y la 5ª. Solo cambia la 3ª: 4 semitonos en mayor, 3 en menor."
+        "text": "Mayor y menor comparten la 1ª y la 5ª. Solo cambia la 3ª: 4 medios tonos sobre la raíz en el mayor, 3 en el menor."
       },
       {
         "title": "Luz y sombra",
-        "text": "Muchos oyen el mayor más abierto o luminoso y el menor más oscuro o melancólico. Usa la imagen que te sirva."
+        "text": "Muchas personas oyen el mayor más abierto o luminoso y el menor más oscuro o melancólico. Usa la imagen que te sirva."
+      },
+      {
+        "title": "En tu guitarra",
+        "text": "De mayor a menor, un solo dedo baja un traste: en E, la 3ª cuerda pasa del traste 1 al aire; en A y en D, la 2ª y la 1ª cuerda pasan del traste 2 al 1."
       },
       {
         "title": "Escucha la 3ª",
-        "text": "Cada acorde suena completo y luego en arpegio: fíjate en la segunda nota del arpegio, es la 3ª."
+        "text": "Cada acorde suena junto y después en arpegio (1ª, 3ª, 5ª): la segunda nota del arpegio es la 3ª, y ahí está la respuesta."
       },
       {
-        "title": "Compara",
-        "text": "Al responder puedes oír el mismo acorde en mayor y en menor, uno tras otro."
+        "title": "En una progresión",
+        "text": "Dentro de una progresión, el acorde menor se oye como una sombra entre los mayores. Fíjate en la casilla que se ilumina cuando suena."
       }
     ],
-    "activity": "Diez acordes con raíces al azar: decide si cada uno es mayor o menor.",
-    "evaluation": "Retroalimentación inmediata con el nombre del acorde, sus notas en el teclado y la comparación mayor/menor; al final, el puntaje y un repaso de los errores."
+    "activity": "Diez preguntas en tres tipos: ¿mayor o menor?, el acorde marcado de una progresión y tocar en tu guitarra la 3ª que se oyó. Por etapas: primero G, A, D, C, E, Em y Am; después esos mismos en otra posición del mástil, con cejilla; al final también F, B, Bm, Dm, F#m, C#m, Bb y F#.",
+    "evaluation": "Retroalimentación inmediata con el nombre del acorde, sus notas en el mástil (la 3ª destacada) y el acorde opuesto para comparar; al final, el puntaje y un repaso de los errores."
+  },
+  "variants": {
+    "keyboard": {
+      "general": {
+        "description": "Escucha un acorde y decide: ¿luz o sombra? Solo, en una progresión y tocando su 3ª en tu teclado, con los acordes que más usan los temas."
+      },
+      "educational": {
+        "instrument": "keyboard"
+      },
+      "pedagogy": {
+        "objective": "Reconocer de oído si un acorde es mayor o menor, solo y dentro de una progresión, y encontrar en tu teclado la 3ª que se oyó.",
+        "content": [
+          {
+            "title": "Una sola nota cambia",
+            "text": "Mayor y menor comparten la 1ª y la 5ª. Solo cambia la 3ª: 4 medios tonos sobre la raíz en el mayor, 3 en el menor."
+          },
+          {
+            "title": "Luz y sombra",
+            "text": "Muchas personas oyen el mayor más abierto o luminoso y el menor más oscuro o melancólico. Usa la imagen que te sirva."
+          },
+          {
+            "title": "En tu teclado",
+            "text": "De mayor a menor, la tecla del medio baja una a la izquierda: C – E – G pasa a C – Eb – G."
+          },
+          {
+            "title": "Escucha la 3ª",
+            "text": "Cada acorde suena junto y después en arpegio (1ª, 3ª, 5ª): la segunda nota del arpegio es la 3ª, y ahí está la respuesta."
+          },
+          {
+            "title": "En una progresión",
+            "text": "Dentro de una progresión, el acorde menor se oye como una sombra entre los mayores. Fíjate en la casilla que se ilumina cuando suena."
+          }
+        ],
+        "activity": "Diez preguntas en tres tipos: ¿mayor o menor?, el acorde marcado de una progresión y tocar en tu teclado la 3ª que se oyó. Por etapas: primero G, A, D, C, E, Em y Am; después esos mismos invertidos (la 3ª abajo o la raíz arriba); al final también F, B, Bm, Dm, F#m, C#m, Bb y F#.",
+        "evaluation": "Retroalimentación inmediata con el nombre del acorde, sus notas en el teclado (la 3ª destacada) y el acorde opuesto para comparar; al final, el puntaje y un repaso de los errores."
+      }
+    },
+    "bass": {
+      "general": {
+        "description": "Escucha un acorde y decide: ¿luz o sombra? Solo, en una progresión y tocando su 3ª en tu bajo, con los acordes que más usan los temas."
+      },
+      "educational": {
+        "instrument": "bass"
+      },
+      "pedagogy": {
+        "objective": "Reconocer de oído si un acorde es mayor o menor, solo y dentro de una progresión, y encontrar en tu bajo la 3ª que se oyó.",
+        "content": [
+          {
+            "title": "Una sola nota cambia",
+            "text": "Mayor y menor comparten la 1ª y la 5ª. Solo cambia la 3ª: 4 medios tonos sobre la raíz en el mayor, 3 en el menor."
+          },
+          {
+            "title": "Luz y sombra",
+            "text": "Muchas personas oyen el mayor más abierto o luminoso y el menor más oscuro o melancólico. Usa la imagen que te sirva."
+          },
+          {
+            "title": "En tu bajo",
+            "text": "En el arpegio del bajo, la 3ª menor queda un traste antes que la mayor: D – F# – A pasa a D – F – A."
+          },
+          {
+            "title": "Escucha la 3ª",
+            "text": "Cada acorde suena junto y después en arpegio (1ª, 3ª, 5ª): la segunda nota del arpegio es la 3ª, y ahí está la respuesta."
+          },
+          {
+            "title": "En una progresión",
+            "text": "Dentro de una progresión, el acorde menor se oye como una sombra entre los mayores. Fíjate en la casilla que se ilumina cuando suena."
+          }
+        ],
+        "activity": "Diez preguntas en tres tipos: ¿mayor o menor?, el acorde marcado de una progresión y tocar en tu bajo la 3ª que se oyó. Por etapas: primero G, A, D, C, E, Em y Am; después esos mismos con la 3ª arriba (5ª, 8ª y la 3ª una octava más aguda); al final también F, B, Bm, Dm, F#m, C#m, Bb y F#.",
+        "evaluation": "Retroalimentación inmediata con el nombre del acorde, sus notas en el mástil (la 3ª destacada) y el acorde opuesto para comparar; al final, el puntaje y un repaso de los errores."
+      }
+    }
   }
 }

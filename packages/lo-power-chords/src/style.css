@@ -1,3 +1,15 @@
-/* OA «Acordes de quinta». */
+/* OA «Acordes de quinta» (O44): la forma de cada instrumento, «Arma el acorde» y la pregunta de oído. */
 .lo-pw { display: grid; gap: .6rem; justify-items: center; overflow-x: auto; }
 .lo-pw__hint { margin: 0; font-weight: 700; color: var(--ac-fg-muted); font-size: 1.2rem; }
+.lo-pw--keys { overflow-x: visible; }
+.lo-pw__box { width: 100%; max-width: 190px; margin: 0 auto; }
+.lo-pw__box svg { display: block; width: 100%; height: auto; }
+.lo-power--bass .lo-pw__box { max-width: 150px; }
+.lo-pw__build { display: grid; gap: .75rem; justify-items: stretch; }
+.lo-pw__say { margin: 0; text-align: center; font-size: .95rem; color: var(--ac-fg-muted); min-height: 1.4em; }
+/* Con la pregunta ajustada a la pantalla (C88, O40). */
+.lo-game--fit .lo-pw__build { gap: .25rem; }
+.lo-game--fit .lo-pw__say { font-size: .8rem; line-height: 1.2; min-height: 0; }
+.lo-game--fit .lo-pw__hint { font-size: 1rem; }
+.lo-game--fit .lo-pw__box { max-width: none; display: flex; justify-content: center; }
+.lo-game--fit .lo-pw__box svg { width: auto; max-width: 190px; }

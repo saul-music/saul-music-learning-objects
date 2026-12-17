@@ -1,6 +1,8 @@
 // Un solo sonido a la vez: mientras algo suena, los botones «Oír…» (clase `lo-listen`) quedan
 // bloqueados y aparece «Reproduciendo…». Funciona con cualquier sampler que ofrezca
 // `isSounding()` y `onSounding(fn)` (ver @saul-music/audio).
+// En una pregunta, «Reproduciendo…» va dentro de la barra de abajo (`.lo-bar__sound`), junto a los botones, y nunca tapa
+// «Siguiente» (C88); en la portada y el resultado flota abajo, como antes.
 import { el } from "./dom.js";
 
 export const LISTEN = "lo-listen";
@@ -18,6 +20,10 @@ export function bindSound(root, sampler) {
   root.append(badge);
 
   const sync = () => {
+    // El lugar del aviso: el de la barra de la pregunta en pantalla, o el escenario. Moverlo también avisa al observador,
+    // que vuelve aquí y ya lo encuentra en su lugar.
+    const slot = root.querySelector(".lo-bar__sound") ?? root;
+    if (badge.parentNode !== slot) slot.append(badge);
     const on = sampler.isSounding();
     root.classList.toggle("is-sounding", on);
     badge.hidden = !on;

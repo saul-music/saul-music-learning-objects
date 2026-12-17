@@ -42,3 +42,14 @@
   .lo-chord-shapes--keyboard .lo-tiles--figures .lo-tile svg,
   .lo-cs__option--keys { max-width: 320px; }
 }
+/* O43: «Arma el acorde». El instrumento, en la etapa 1 con el diagrama al lado, y una línea que dice qué sigue. */
+.lo-cs__build { display: grid; gap: .75rem; justify-items: stretch; }
+.lo-cs__work { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.lo-cs__work > .lo-ins-tap, .lo-cs__work > svg { flex: 1 1 auto; min-width: 0; }
+.lo-cs__hint { flex: 0 0 auto; width: clamp(84px, 26%, 130px); }
+.lo-cs__say { margin: 0; text-align: center; font-size: .95rem; color: var(--ac-fg-muted); min-height: 1.4em; }
+.lo-cs__demo-item .lo-board, .lo-cs__demo-item .lo-keyboard { width: 100%; height: auto; }
+.lo-game--fit .lo-cs__build { gap: clamp(.3rem, 1cqh, .75rem); }
+.lo-game--fit .lo-cs__say { font-size: .85rem; }
+.lo-game--fit .lo-cs__single { max-width: none; display: flex; justify-content: center; }
+.lo-game--fit .lo-cs__single .lo-cs__box { width: auto; max-width: 220px; }
