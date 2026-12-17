@@ -105,6 +105,7 @@ describe("Lee los compases", () => {
       const q = earQuestion(rng);
       const strikes = q.bars.map((b) => hits(b).length);
       expect(new Set(strikes).size).toBe(3);
+      expect(["Intro", "Estrofa", "Coro", "Puente"]).toContain(q.section);
     }
   });
 });

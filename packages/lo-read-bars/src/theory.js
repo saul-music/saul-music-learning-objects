@@ -198,7 +198,7 @@ export function earQuestion(rng) {
   const bars = chosen.map((p) => p.make(chords));
   const correct = Math.floor(rng() * 3);
   return {
-    type: "ear", bars, choices: bars.map((_, i) => `Casilla ${i + 1}`), correct, answer: `Casilla ${correct + 1}`,
+    type: "ear", section: pick(["Intro", "Estrofa", "Coro", "Puente"], rng), bars, choices: bars.map((_, i) => `Casilla ${i + 1}`), correct, answer: `Casilla ${correct + 1}`,
     explain: `Sonaba ${chosen[correct].label}: así se dibuja ese compás.`,
   };
 }
