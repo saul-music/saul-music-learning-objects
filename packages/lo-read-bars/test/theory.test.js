@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barBeats, chordBeats, chordMidis, COLUMNS, hits, makeBar, makeQuestion, restBeats } from "../src/theory.js";
+import { barBeats, chordBeats, chordMidis, COLUMNS, hits, judgeStep, makeBar, makeQuestion, playQuestion, restBeats, rootOf, stageOf } from "../src/theory.js";
 
 const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32);
 
@@ -35,8 +35,10 @@ describe("Lee los compases", () => {
     const rng = seeded(11);
     const seen = new Set();
     for (let i = 0; i < 1500; i++) {
-      const q = makeQuestion(rng);
+      const q = makeQuestion(rng, "guitar", { round: 1 + (i % 10), rounds: 10 });
       seen.add(q.type);
+      expect(q.explain.length).toBeGreaterThan(10);
+      if (q.type === "play") continue;
       expect(new Set(q.choices).size).toBe(q.choices.length);
       expect(q.choices[q.correct]).toBe(q.answer);
       expect(q.explain.length).toBeGreaterThan(10);
@@ -50,7 +52,7 @@ describe("Lee los compases", () => {
       if (q.type === "meter") expect(q.answer).toBe(String(q.bar.meter));
       if (q.type === "ear") expect(q.bars).toHaveLength(3);
     }
-    expect([...seen].sort()).toEqual(["ear", "meter", "next", "order", "section", "split", "symbol"]);
+    expect([...seen].sort()).toEqual(["ear", "meter", "next", "order", "play", "section", "split", "symbol"]);
   });
   it("sin texto de partitura: nada de %, _ ni guiones en lo que ve el usuario", () => {
     const rng = seeded(5);
@@ -58,5 +60,37 @@ describe("Lee los compases", () => {
       const q = makeQuestion(rng);
       expect(q.explain).not.toMatch(/ % |\bx2\b/);
     }
+  });
+
+  it("Toca el compás: cada parte pide su acción y los ligados y silencios solo salen en las etapas 2 y 3", () => {
+    expect(stageOf(1, 10)).toBe(1);
+    expect(stageOf(5, 10)).toBe(2);
+    expect(stageOf(8, 10)).toBe(3);
+    expect(rootOf("Am")).toBe("A");
+    expect(rootOf("F")).toBe("F");
+    const rng = seeded(21);
+    const kinds = { 1: new Set(), 2: new Set(), 3: new Set() };
+    for (let i = 0; i < 600; i++) {
+      const stage = 1 + (i % 3);
+      const q = playQuestion(rng, "guitar", stage);
+      expect(q.steps).toHaveLength(q.bar.slots.length);
+      expect(q.steps.reduce((n, x) => n + x.beats, 0)).toBe(q.bar.meter);
+      expect(q.steps[0].kind).toBe("chord");
+      q.steps.forEach((x) => kinds[stage].add(x.kind));
+      for (const x of q.steps) expect(x.kind === "chord" ? x.root : null).toBe(x.kind === "chord" ? rootOf(x.chord) : null);
+    }
+    expect(kinds[1].has("rest")).toBe(false);
+    expect(kinds[2].has("rest") && kinds[2].has("tie")).toBe(true);
+  });
+
+  it("juzgar una parte: la raíz del acorde, el ligado o el silencio", () => {
+    const chord = { kind: "chord", chord: "Am", root: "A", beats: 2 };
+    expect(judgeStep(chord, { kind: "chord", chroma: 9 })).toBe("right");
+    expect(judgeStep(chord, { kind: "chord", chroma: 7 })).toBe("wrongNote");
+    expect(judgeStep(chord, { kind: "tie" })).toBe("wrongKind");
+    expect(judgeStep({ kind: "tie", beats: 1 }, { kind: "tie" })).toBe("right");
+    expect(judgeStep({ kind: "tie", beats: 1 }, { kind: "rest" })).toBe("wrongKind");
+    expect(judgeStep({ kind: "rest", beats: 1 }, { kind: "rest" })).toBe("right");
+    expect(judgeStep({ kind: "rest", beats: 1 }, { kind: "chord", chroma: 0 })).toBe("wrongKind");
   });
 });

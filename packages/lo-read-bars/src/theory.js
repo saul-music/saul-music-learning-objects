@@ -3,6 +3,13 @@
 import { buildChoices, pick, shuffle } from "@saul-music/lo-kit";
 import { Note } from "tonal";
 
+export const ROUNDS = 10;
+/** Etapa de una pregunta: 1 (dos o tres partes), 2 (cuatro partes con ligados y silencios) y 3 (todo, también 3/4). */
+export function stageOf(round = 1, rounds = ROUNDS) {
+  const at = (round - 1) / rounds;
+  return at < 0.4 ? 1 : at < 0.7 ? 2 : 3;
+}
+
 export const POOL = ["C", "G", "Am", "F", "Em", "Dm", "D", "A", "E"];
 export const COLUMNS = 4; // la grilla del tema tiene 4 casillas por fila
 const BEAT = 0.6;
@@ -98,7 +105,7 @@ export function orderQuestion(rng) {
   const { choices, correct } = buildChoices(String(answer), [String(byColumns), String(answer - 1), String(answer + 1), String(col + 1), String(row + 1)], rng);
   return {
     type: "order", bars, marked, choices, correct, answer: String(answer),
-    explain: `Se lee por filas, de izquierda a derecha, y al terminar una fila se sigue con la de abajo: la primera fila trae 4 compases, así que esta casilla es el compás ${answer}.`,
+    explain: `Se lee por filas: la primera trae 4 compases, así que esta casilla es el compás ${answer}.`,
   };
 }
 
@@ -184,13 +191,54 @@ export function earQuestion(rng) {
   };
 }
 
-export function makeQuestion(rng = Math.random) {
+/** Letra de la raíz de un acorde de la lista: «Am» → «A». */
+export const rootOf = (name) => (name.endsWith("m") ? name.slice(0, -1) : name);
+
+/**
+ * «Toca el compás»: una casilla que se toca parte por parte. Cada parte pide su acción: tocar la raíz del acorde, «sigue» (ligado)
+ * o «silencio». `steps` trae, de cada parte, qué hay y cuántos tiempos dura.
+ */
+export function playQuestion(rng, instrument = "guitar", stage = 1) {
+  const [a, b, c, d] = chordsOf(rng, 4);
+  const patterns = {
+    1: [() => makeBar([a, b]), () => makeBar([a, "_"]), () => makeBar([[a, 2], b, c])],
+    2: [() => makeBar([a, "_", b, "."]), () => makeBar([a, ".", b, c]), () => makeBar([a, b, "_", "_"]), () => makeBar([a, b, c, "."]), () => makeBar([[a, 3], b])],
+    3: [() => makeBar([a, b, c], { meter: 3 }), () => makeBar([a, "_", b], { meter: 3 }), () => makeBar([a, "_", b, "."]), () => makeBar([a, b, c, d]), () => makeBar([a, ".", "_", b])],
+  };
+  const bar = pick(patterns[stage] ?? patterns[3], rng)();
+  const steps = bar.slots.map((s) => ({ kind: s.kind, chord: s.chord, root: s.chord ? rootOf(s.chord) : null, beats: s.beats }));
+  const chords = steps.filter((x) => x.chord).map((x) => x.chord);
+  return {
+    type: "play", instrument, stage, bar, steps,
+    explain: `Cada parte dura lo que mide su ancho: ${steps.map((x, i) => `${i + 1}) ${x.kind === "chord" ? x.chord : x.kind === "tie" ? "sigue" : "silencio"} (${x.beats} ${x.beats === 1 ? "tiempo" : "tiempos"})`).join(", ")}. ${chords.length ? `Se tocan ${chords.join(" y ")}.` : ""}`,
+  };
+}
+
+/** ¿Es la acción del jugador la que pide la parte? `action`: «chord» con la nota tocada (0 a 11), «tie» o «rest». */
+export function judgeStep(step, action) {
+  if (step.kind === "chord") {
+    if (action.kind !== "chord") return "wrongKind";
+    return action.chroma === Note.chroma(step.root) ? "right" : "wrongNote";
+  }
+  return action.kind === step.kind ? "right" : "wrongKind";
+}
+
+/** Una pregunta al azar: leer la grilla 40 %, tocar el compás 40 %, oído 20 %. */
+export function makeQuestion(rng = Math.random, instrument = "guitar", at = {}) {
+  const stage = stageOf(at.round, at.rounds);
   const r = rng();
-  if (r < 0.2) return splitQuestion(rng);
-  if (r < 0.34) return orderQuestion(rng);
-  if (r < 0.44) return nextQuestion(rng);
-  if (r < 0.66) return symbolQuestion(rng);
-  if (r < 0.78) return sectionQuestion(rng);
-  if (r < 0.88) return meterQuestion(rng);
+  if (r < 0.4) return readQuestion(rng);
+  if (r < 0.8) return playQuestion(rng, instrument, stage);
   return earQuestion(rng);
+}
+
+/** Las preguntas de leer la grilla (las de siempre, sin el oído). */
+export function readQuestion(rng = Math.random) {
+  const r = rng();
+  if (r < 0.34) return splitQuestion(rng);
+  if (r < 0.56) return orderQuestion(rng);
+  if (r < 0.66) return nextQuestion(rng);
+  if (r < 0.84) return symbolQuestion(rng);
+  if (r < 0.92) return sectionQuestion(rng);
+  return meterQuestion(rng);
 }

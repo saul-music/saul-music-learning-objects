@@ -1,10 +1,13 @@
 // OA «Lee los compases»: cómo se lee la grilla de acordes de un tema (para quien toca, no para quien escribe).
-import { chordLabel, el, mountChoiceQuiz, svg } from "@saul-music/lo-kit";
-import { chordMidis, COLUMNS, hits, makeBar, makeQuestion } from "./theory.js";
+import { drawInstrument, IN_YOUR, placeSuffix } from "@saul-music/instruments";
+import { chordLabel, el, forInstrument, instrumentId, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
+import { chordMidis, COLUMNS, hits, judgeStep, makeBar, makeQuestion } from "./theory.js";
 
 export * from "./theory.js";
 
 const BEAT = 0.6;
+const FRETS = { guitar: [0, 5], bass: [0, 5] }; // las raíces de la lista caben en los primeros cinco trastes
+const KEYS = [48, 71];
 
 const restIcon = () => {
   const s = svg("svg", { viewBox: "0 0 24 28", width: 14, height: 22, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
@@ -47,7 +50,68 @@ function playBar(bar) {
   };
 }
 
-function toQuiz(t) {
+const WHAT = { chord: "el acorde", tie: "el arco (sigue sonando)", rest: "el silencio" };
+const count = (n) => `${n} ${n === 1 ? "tiempo" : "tiempos"}`;
+
+/** «Toca el compás»: la casilla se toca parte por parte; cada acorde, con su raíz en tu instrumento; el arco y el silencio, con su botón. */
+function playQuiz(t, sampler) {
+  const noun = t.instrument === "keyboard" ? "tecla" : "nota";
+  return {
+    eyebrow: "Toca el compás",
+    big: "♪",
+    ask: "Toca el compás, parte por parte",
+    explain: t.explain,
+    recap: t.explain,
+    replay: { label: "▶ Oír el compás", play: playBar(t.bar) },
+    onAnswer: (s, ok) => playBar(t.bar)(s),
+    answerOn: ({ answer, answered }) => {
+      const box = el("div", { class: "lo-rb__play" });
+      let at = 0;
+      const mark = [];
+      const draw = () => {
+        const bar = barNode(t.bar, { clef: true });
+        bar.querySelectorAll(".lo-rb__part").forEach((n, i) => n.classList.toggle("is-done", i < at));
+        bar.querySelectorAll(".lo-rb__part").forEach((n, i) => n.classList.toggle("is-now", !answered && i === at));
+        const step = t.steps[at];
+        const say = answered ? "" : `Parte ${at + 1} de ${t.steps.length} · dura ${count(step.beats)}. ${step.kind === "chord" ? `Toca la raíz de ${t.steps[at].chord}.` : step.kind === "tie" ? "Es un arco: el acorde sigue sonando." : "Es un silencio."}`;
+        const board = drawInstrument({
+          instrument: t.instrument, frets: FRETS[t.instrument], keys: KEYS,
+          marks: mark.map((p) => ({ ...p, kind: "answer", label: pretty(p.label) })),
+          label: `${IN_YOUR[t.instrument]}: toca la raíz`,
+          onPick: answered ? undefined : pickAt,
+        });
+        const actions = answered ? "" : el("div", { class: "lo-rb__actions" },
+          el("button", { type: "button", class: "lo-rb__act", onclick: () => act({ kind: "tie" }) }, "⌒ Sigue sonando"),
+          el("button", { type: "button", class: "lo-rb__act", onclick: () => act({ kind: "rest" }) }, "Silencio"));
+        box.replaceChildren(el("div", { class: "lo-rb" }, el("div", { class: "lo-rb__grid lo-rb__grid--one" }, bar)), el("p", { class: "lo-rb__say", "aria-live": "polite" }, say), actions, t.instrument === "keyboard" ? board : el("div", { class: "lo-ins-tap" }, board));
+      };
+      const finish = (verdict, step, extra = "") => {
+        const wantsNow = `En la parte ${at + 1} (${count(step.beats)}) iba ${step.kind === "chord" ? `${step.chord}: se toca su raíz, ${step.root}` : WHAT[step.kind]}.`;
+        if (verdict === "right") {
+          if (step.kind === "chord") sampler?.chord(chordMidis(step.chord), { strum: 0.02, duration: step.beats * BEAT });
+          at += 1;
+          if (at === t.steps.length) return answer(true, { text: `¡Compás tocado! ${t.explain}` });
+          return draw();
+        }
+        return answer(false, { text: `${extra}${wantsNow}` });
+      };
+      const pickAt = (place) => {
+        const step = t.steps[at];
+        sampler?.play(place.midi);
+        const label = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][place.midi % 12];
+        const v = judgeStep(step, { kind: "chord", chroma: place.midi % 12 });
+        if (v === "right") mark.push({ ...place, label: step.root });
+        finish(v, step, v === "right" ? "" : v === "wrongNote" ? `Esa es ${label}${placeSuffix(place)}. ` : `Tocaste una ${noun} donde ${WHAT[step.kind]} era lo correcto. `);
+      };
+      const act = (action) => finish(judgeStep(t.steps[at], action), t.steps[at], `Elegiste ${WHAT[action.kind]}. `);
+      draw();
+      return box;
+    },
+  };
+}
+
+function toQuiz(t, sampler) {
+  if (t.type === "play") return playQuiz(t, sampler);
   const base = { choices: t.choices, correct: t.correct, explain: t.explain, recap: t.explain };
   if (t.type === "split") {
     return { ...base, eyebrow: `Compás de ${t.bar.meter}/4`, big: t.chord, bigKind: "chord", ask: `¿Cuántos tiempos dura ${t.chord}?`, choiceKind: "number",
@@ -82,10 +146,11 @@ function toQuiz(t) {
   };
 }
 
-export function mount(container, { sampler, sfx, metadata, cover, next }) {
+export function mount(container, { sampler, sfx, metadata, cover, next, instrument }) {
+  const inst = instrumentId(instrument);
   return mountChoiceQuiz(container, {
-    metadata, sampler, sfx, cover, next, className: "lo-readbars",
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng)),
+    metadata: forInstrument(metadata, inst), sampler, sfx, cover, next, className: `lo-readbars lo-readbars--${inst}`,
+    makeQuestion: (rng, round) => toQuiz(makeQuestion(rng, inst, round), sampler),
     demo: ({ sampler: s }) => {
       const bars = [makeBar(["C"]), makeBar(["_"]), makeBar([["G", 2], "Am"]), makeBar(["F", "."])];
       return {

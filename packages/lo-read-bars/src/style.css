@@ -24,3 +24,17 @@
 .lo-tiles--figures .lo-rb__bar .lo-note { color: inherit; font-size: 1.05rem; }
 .lo-tiles--figures .lo-rb__part + .lo-rb__part { border-left: 1px dashed var(--ac-line); }
 @media (max-width: 560px) { .lo-rb__bar { font-size: 1.1rem; min-height: 3.2rem; } }
+/* «Toca el compás» (O46): la casilla por partes, la parte de turno resaltada y el instrumento debajo. */
+.lo-rb__play { display: grid; gap: .6rem; justify-items: center; }
+.lo-rb__say { margin: 0; font-size: .95rem; text-align: center; color: var(--ac-fg-muted); min-height: 1.4em; }
+.lo-rb__part.is-done { opacity: .45; }
+.lo-rb__part.is-now { outline: 3px solid var(--ac-accent); outline-offset: -3px; border-radius: .3rem; }
+.lo-rb__actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+.lo-rb__act { min-height: 2.75rem; padding: .4rem 1rem; border: 2px solid var(--ac-line); border-radius: .6rem; background: var(--ac-surface); color: var(--ac-fg); font: 700 1rem var(--ac-font-game, inherit); cursor: pointer; }
+.lo-rb__act:hover, .lo-rb__act:focus-visible { border-color: var(--ac-accent); }
+.lo-game--fit .lo-rb__play { gap: .3rem; }
+.lo-game--fit .lo-rb__say { font-size: .8rem; line-height: 1.2; min-height: 0; }
+.lo-game--fit .lo-rb__act { min-height: 2rem; padding: .2rem .7rem; font-size: .9rem; }
+.lo-game--fit .lo-rb { gap: .3rem; }
+.lo-game--fit .lo-rb__bar { min-height: 2.5rem; padding-block: .2rem; }
+.lo-game--fit .lo-rb__title { font-size: .95rem; }

@@ -657,4 +657,26 @@ solo contaba notas en un teclado.
   en móvil 390 × 664, pequeño 360 × 560 y laptop (al principio fallaron 6 de 10 a 360 × 560 en guitarra por el texto de «Mueve la 5ª» y se
   acortó); lugar más chico que se toca: 22 px en teclado en el móvil, 24 en guitarra.
 - **Pendiente (no comprobado):** oído, celular real y Firefox.
-- **IDs:** siguiente libre O46.
+- **IDs:** O46 es la lección 10 (abajo).
+
+## O46 · Lección 10 del Básico: «Lee los compases» se toca en tu instrumento (2026-12-16)
+
+Décimo y último arreglo del recorrido Básico de C87. El usuario decidió de a una: preguntas más «Toca el compás» (en lugar de solo
+preguntas o dejarla como estaba) y comprobarlo tocando cada acorde en su tiempo, sin cronómetro.
+
+- **`lo-read-bars` 0.2.0:** diez preguntas.
+  - **Lee la grilla (4 de 10):** las de siempre (tiempos de un acorde, orden, qué viene después, símbolos, × 2, clave de tiempo).
+  - **Toca el compás (4 de 10):** una casilla de 2 a 4 partes que se toca parte por parte: la raíz de cada acorde en tu instrumento (cualquier
+    octava en el teclado; en guitarra y bajo, cualquier lugar de esa nota del tramo) y los botones «Sigue sonando» y «Silencio» donde la
+    casilla lo pide. La parte de turno se resalta; un error cierra la pregunta y dice qué iba en esa parte. Al terminar suena el compás
+    entero. Etapas: 1) dos o tres partes, 2) cuatro partes con arcos y silencios, 3) todo, también 3/4.
+  - **De oído (2 de 10):** la casilla que suena (la de siempre).
+- **Distinto del plan:** se toca la **raíz** de cada acorde, no el acorde entero (armar varios acordes por casilla era demasiado largo), y las
+  preguntas de leer la grilla no muestran la forma del acorde en el instrumento (solo las nuevas usan el instrumento).
+- **C88:** al medir, «Toca el compás» no cabía a 360 × 560 en guitarra (64 px de sobra) y bajo; se acortó el tramo a los 5 primeros trastes y
+  se compactaron las casillas en el modo ajustado; la explicación del orden de lectura también se acortó (sobraban 11 px).
+- **Verificado:** 264 pruebas de la librería (las nuevas del juego) y build del playground; partidas completas en Chromium (390 y 1.280 px;
+  playground y Aprende) y WebKit con perfil de iPhone 14, en los tres instrumentos y con dos semillas; C88 en móvil, pequeño y laptop (0 sin
+  caber; lugar más chico que se toca: 20 px en teclado a 360 × 560, 22 en guitarra).
+- **Pendiente (no comprobado):** oído, celular real y Firefox.
+- **IDs:** siguiente libre O47.
