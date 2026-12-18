@@ -44,6 +44,7 @@ export function placeOf(instrument, note, { frets, keys } = {}) {
  * @param {string} t.name  nombre del acorde, como se escribe («G7»)
  * @param {string[]} t.notes  sus notas escritas como las pide la lección, de la raíz hacia arriba
  * @param {string[]} [t.degrees]  cómo se llama cada nota («raíz», «3ª», «7ª»), para la pista «Falta la 7ª»
+ * @param {string} [t.eyebrow]  título de la pregunta si no es un acorde («Arma la escala»); con `ask`, `bigKind`, `recapVerb`, `replayLabel` y `doneLabel`
  * @param {string} [t.first]  la nota que debe tocarse primero (el bajo)
  * @param {number[]} t.midis  lo que suena al oír el acorde
  * @param {string} t.explain  el comentario al terminar
@@ -68,13 +69,13 @@ export function buildNotesQuiz(t, sampler) {
     }
   };
   return {
-    eyebrow: "Arma el acorde",
+    eyebrow: t.eyebrow ?? "Arma el acorde",
     big: t.name,
-    bigKind: "chord",
-    ask: ASK[t.instrument],
+    bigKind: t.bigKind ?? "chord",
+    ask: t.ask ?? ASK[t.instrument],
     explain: t.explain,
-    recap: `Arma ${t.name}. ${t.explain}`,
-    replay: { label: "▶ Oír el acorde", play: (s) => play(s) },
+    recap: `${t.recapVerb ?? "Arma"} ${t.name}. ${t.explain}`,
+    replay: { label: t.replayLabel ?? "▶ Oír el acorde", play: (s) => play(s) },
     onAnswer: (s, ok) => play(s, ok ? 0.6 : 0.3),
     answerOn: ({ answer, answered }) => {
       const box = el("div", { class: "lo-build" });
@@ -88,7 +89,7 @@ export function buildNotesQuiz(t, sampler) {
           if (miss) marks.push({ ...miss, kind: "miss", label: mark(spell(miss.midi)) });
         }
         const node = drawInstrument({
-          instrument: t.instrument, frets, keys: BUILD_KEYS, marks, label: `${IN_YOUR[t.instrument]}: arma ${t.name}`,
+          instrument: t.instrument, frets, keys: BUILD_KEYS, marks, label: `${IN_YOUR[t.instrument]}: ${(t.recapVerb ?? "arma").toLowerCase()} ${t.name}`,
           onPick: answered ? undefined : (place) => pick(place),
         });
         box.replaceChildren(isKeys ? node : el("div", { class: "lo-ins-tap" }, node), answered ? "" : el("p", { class: "lo-build__say", "aria-live": "polite" }, say));
@@ -106,7 +107,7 @@ export function buildNotesQuiz(t, sampler) {
         }
         taps.push(place);
         const left = missingNotes(t, taps);
-        if (!left.length) return answer(true, { text: `¡${t.name} armado! ${t.explain}` });
+        if (!left.length) return answer(true, { text: `¡${t.name} ${t.doneLabel ?? "armado"}! ${t.explain}` });
         const next = degreeOf(left[0]);
         say = `${pretty(n)}. Faltan ${left.length}${next ? `: la siguiente es la ${next}` : ""}.`;
         return draw(place);
