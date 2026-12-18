@@ -35,3 +35,17 @@ describe("Avanzado: bancos", () => {
     expect(chordNotes("D", "m7b5")).toEqual(["D", "F", "Ab", "C"]);
   });
 });
+
+describe("L1: armar la escala", () => {
+  it("se presenta como escala, no como acorde", async () => {
+    const { armScale } = await import("../src/banks2.js");
+    const { buildNotesQuiz } = await import("@saul-music/instruments");
+    const q = armScale(() => 0.2);
+    expect(q.eyebrow).toBe("Arma la escala");
+    expect(q.first).toBeUndefined();
+    const built = buildNotesQuiz(q);
+    expect(built.eyebrow).toBe("Arma la escala");
+    expect(built.ask).toMatch(/escala/);
+    expect(built.bigKind).toBe("text");
+  });
+});

@@ -33,7 +33,7 @@ export function armScale(rng, instrument = "guitar") {
   const scale = Key.majorKey(key).scale;
   const base = Note.midi(`${key}3`);
   const midis = scale.map((_, i) => base + [0, 2, 4, 5, 7, 9, 11][i]);
-  return { type: "arm", instrument, root: key, suffix: "", name: `${key} mayor`, first: key, notes: scale, degrees: ["1", "2", "3", "4", "5", "6", "7"], midis, explain: `La escala de ${key} mayor: ${joinNotes(scale)}.` };
+  return { type: "arm", instrument, root: key, suffix: "", name: `${key} mayor`, eyebrow: "Arma la escala", bigKind: "text", ask: "Toca las 7 notas de la escala", recapVerb: "Toca la escala de", replayLabel: "▶ Oír la escala", doneLabel: "completa", notes: scale, midis, explain: `La escala de ${key} mayor: ${joinNotes(scale)}.` };
 }
 export function armDegree(rng, instrument = "guitar") {
   const key = pick(MAJ, rng);
