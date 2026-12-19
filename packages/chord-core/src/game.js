@@ -3,7 +3,8 @@
 //   visual?, visualAnswered?, play?, autoplay?, playOnAnswer? }
 // visual: { kind: "keyboard", marks, from, to } | { kind: "shapes", items: [{ name, shape }] } | { kind: "text", lines: [string] }
 //   | { kind: "bass", items: [{ name, dots, labels? }] } (arpegio en el bajo, O30)
-// play: { label?, chords?: [midis[]], notes?: [midi], gap? }
+// play: { label?, chords?: [midis[]], notes?: [midi], gap? }; playAnswer: otro `play` que suena solo al responder
+// makeQuestion(rng, at): `at` = { round, rounds }, para juegos por etapas
 import "./style.css";
 import { drawChordBox } from "@saul-music/lo-chord-shapes";
 import { chordLabel, drawBassBox, drawKeyboard, el, mountChoiceQuiz, richText } from "@saul-music/lo-kit";
@@ -30,7 +31,7 @@ export const playFn = (play) => (sampler) => {
 };
 
 export function toQuiz(spec) {
-  const { play, autoplay, playOnAnswer, visual, visualAnswered, ...rest } = spec;
+  const { play, autoplay, playOnAnswer, playAnswer, visual, visualAnswered, ...rest } = spec;
   const q = { ...rest, recap: spec.recap ?? spec.explain };
   if (visual) q.visual = (answered) => visualNode(answered && visualAnswered ? visualAnswered : visual);
   if (play) {
@@ -39,6 +40,7 @@ export function toQuiz(spec) {
     if (autoplay) q.onShow = run;
     if (playOnAnswer) q.onAnswer = run;
   }
+  if (playAnswer) q.onAnswer = playFn(playAnswer); // suena distinto al responder (p. ej. con la resolución)
   return q;
 }
 
@@ -50,7 +52,7 @@ export function toQuiz(spec) {
 export function mountTheoryGame(container, { sampler, sfx, metadata, cover, next }, { makeQuestion, demo, className = "lo-cc-game" }) {
   return mountChoiceQuiz(container, {
     metadata, sampler, sfx, cover, next, className,
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng)),
+    makeQuestion: (rng, at) => toQuiz(makeQuestion(rng, at)),
     demo: demo && (({ sampler: s }) => ({
       node: visualNode(demo.visual),
       caption: demo.caption,

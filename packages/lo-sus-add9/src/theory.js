@@ -43,13 +43,37 @@ export function compareQuestion(rng) {
   };
 }
 
-export function makeQuestion(rng = Math.random) {
+/** La etapa según la ronda (10 rondas: 1–3 los sus, 4–6 el add9, 7–10 todo, con 7sus4). */
+export const stageOf = ({ round, rounds } = {}) => (!round ? 3 : round <= Math.round(rounds * 0.3) ? 1 : round <= Math.round(rounds * 0.6) ? 2 : 3);
+
+export function makeQuestion(rng = Math.random, at) {
+  const stage = stageOf(at);
   const r = rng();
-  if (r < 0.16) return buildQuestion(rng, POOL, ["sus2", "sus4", "add9"]);
-  if (r < 0.32) return identifyQuestion(rng, POOL, ["sus2", "sus4", "add9"]);
-  if (r < 0.46) return differenceQuestion(rng, [["", "sus2"], ["", "sus4"], ["", "add9"]]);
+  if (stage === 1) {
+    const pool = ["", "sus2", "sus4"];
+    const sus = ["sus2", "sus4"];
+    if (r < 0.2) return buildQuestion(rng, pool, sus);
+    if (r < 0.4) return identifyQuestion(rng, pool, sus);
+    if (r < 0.55) return differenceQuestion(rng, [["", "sus2"], ["", "sus4"]]);
+    if (r < 0.72) return replacedQuestion(rng);
+    if (r < 0.86) return resolveQuestion(rng);
+    return earQuestion(rng, pool, sus);
+  }
+  if (stage === 2) {
+    const pool = ["", "sus2", "add9"];
+    if (r < 0.25) return buildQuestion(rng, pool, ["add9"]);
+    if (r < 0.5) return identifyQuestion(rng, pool, ["add9"]);
+    if (r < 0.65) return differenceQuestion(rng, [["", "add9"]]);
+    if (r < 0.82) return compareQuestion(rng);
+    return earQuestion(rng, pool, ["add9"]);
+  }
+  const all = [...POOL, "7sus4"];
+  const suffixes = ["sus2", "sus4", "add9", "7sus4"];
+  if (r < 0.2) return buildQuestion(rng, all, suffixes);
+  if (r < 0.4) return identifyQuestion(rng, all, suffixes);
+  if (r < 0.52) return differenceQuestion(rng, [["sus4", "7sus4"]]);
   if (r < 0.62) return replacedQuestion(rng);
-  if (r < 0.76) return resolveQuestion(rng);
-  if (r < 0.86) return compareQuestion(rng);
-  return earQuestion(rng, POOL, ["sus2", "sus4", "add9", ""]);
+  if (r < 0.72) return resolveQuestion(rng);
+  if (r < 0.8) return compareQuestion(rng);
+  return earQuestion(rng, all, suffixes);
 }

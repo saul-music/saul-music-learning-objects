@@ -5,8 +5,7 @@ import { buildChoices, buildQuestion, differenceQuestion, earQuestion, identifyQ
 export const POOL = ["dim7", "m7b5", "aug", "mmaj7", "m7"];
 
 /** El dim7 se repite cada 3 semitonos; el aug, cada 4. */
-export function distanceQuestion(rng) {
-  const suffix = pick(["dim7", "aug"], rng);
+export function distanceQuestion(rng, suffix = pick(["dim7", "aug"], rng)) {
   const root = pickRoot(rng, suffix);
   const answer = suffix === "dim7" ? "3" : "4";
   const { choices, correct } = buildChoices(answer, ["2", "3", "4", "5"], rng);
@@ -18,8 +17,7 @@ export function distanceQuestion(rng) {
 }
 
 /** Cada cuántos semitonos se repiten las mismas notas (dim7: 3; aug: 4); vale para cualquier instrumento (O30). */
-export function twinQuestion(rng) {
-  const suffix = pick(["dim7", "aug"], rng);
+export function twinQuestion(rng, suffix = pick(["dim7", "aug"], rng)) {
   const step = suffix === "dim7" ? "3m" : "3M";
   const root = pickRoot(rng, suffix, ["C", "D", "E", "F", "G", "A", "B", "Eb", "F#", "Ab"].filter((r) => notesOf(noteAt(r, step), suffix).every((n) => !/bb|##|^(Cb|Fb|E#|B#)$/.test(n))));
   const twin = noteAt(root, step);
@@ -33,12 +31,44 @@ export function twinQuestion(rng) {
   };
 }
 
+/** El ii–V–i de una tonalidad menor: [tonalidad, m7b5, V7]. */
+export const CADENCES = [["A", "B", "E"], ["D", "E", "A"], ["E", "F#", "B"], ["G", "A", "D"], ["C", "D", "G"], ["B", "C#", "F#"]];
+
+/** El m7b5 prepara el menor: ¿a qué acorde vas después del V7? Antes de responder no suena la llegada. */
+export function cadenceQuestion(rng) {
+  const [tonic, two, five] = pick(CADENCES, rng);
+  const answer = nameOf(tonic, "m");
+  const wrong = [nameOf(tonic, ""), nameOf(two, "m"), nameOf(five, "m"), nameOf(noteAt(tonic, "3m"), "m")];
+  const { choices, correct } = buildChoices(answer, wrong, rng);
+  const before = [midisOf(two, "m7b5"), midisOf(five, "7")];
+  const names = `${nameOf(two, "m7b5")} → ${nameOf(five, "7")}`;
+  return {
+    type: "cadence", eyebrow: "A dónde lleva", big: names, ask: "¿En qué acorde suele descansar este paso?", choices, correct, answer, choiceKind: "chord",
+    play: { label: "▶ Oír los dos acordes", chords: before }, playAnswer: { chords: [...before, midisOf(tonic, "m")] },
+    explain: `${names} → ${answer}: es el paso típico de una tonalidad menor. El m7b5 prepara, el 7 empuja y ${answer} es el descanso.`,
+  };
+}
+
+/** Qué tipos de pregunta admite cada acorde. */
+const KINDS = {
+  dim7: ["build", "identify", "ear", "distance", "twin"],
+  m7b5: ["build", "identify", "ear", "difference", "cadence"],
+  aug: ["build", "identify", "ear", "difference", "distance", "twin"],
+  mmaj7: ["build", "identify", "ear", "difference"],
+};
+const PAIRS = { m7b5: ["m7", "m7b5"], aug: ["", "aug"], mmaj7: ["m7", "mmaj7"] };
+
+/** 7 de cada 10 preguntas son de dim7 o m7b5, los que más aparecen en los temas. */
 export function makeQuestion(rng = Math.random) {
-  const r = rng();
-  if (r < 0.2) return buildQuestion(rng, POOL, ["dim7", "m7b5", "aug", "mmaj7"]);
-  if (r < 0.4) return identifyQuestion(rng, POOL, ["dim7", "m7b5", "aug", "mmaj7"]);
-  if (r < 0.55) return differenceQuestion(rng, [["m7", "m7b5"], ["m7", "mmaj7"], ["", "aug"]]);
-  if (r < 0.68) return distanceQuestion(rng);
-  if (r < 0.8) return twinQuestion(rng);
-  return earQuestion(rng, POOL, ["dim7", "m7b5", "aug", "mmaj7"]);
+  const suffix = pick(rng() < 0.7 ? ["dim7", "m7b5"] : ["aug", "mmaj7"], rng);
+  const make = {
+    build: () => buildQuestion(rng, POOL, [suffix]),
+    identify: () => identifyQuestion(rng, POOL, [suffix]),
+    ear: () => earQuestion(rng, POOL, [suffix]),
+    difference: () => differenceQuestion(rng, [PAIRS[suffix]]),
+    distance: () => distanceQuestion(rng, suffix),
+    twin: () => twinQuestion(rng, suffix),
+    cadence: () => cadenceQuestion(rng),
+  };
+  return { ...make[pick(KINDS[suffix], rng)](), focus: suffix };
 }

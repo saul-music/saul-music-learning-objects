@@ -740,3 +740,13 @@ Control C92 (cierra el juego pendiente de la lección 8 del Intermedio). Cuatro 
 - `instruments` 0.1.4: `buildNotesQuiz` acepta `optional` (notas del acorde que no se piden); los demás juegos no cambian.
 - **Verificado:** 307 pruebas y build; partidas en Chromium (360 × 560) y WebKit (iPhone 14) en los tres instrumentos, 61 preguntas de armar completadas. Una pregunta de teoría de 90 en Chromium (sin cambios en este PR) sobró 32 px a 360 × 560.
 - **Pendiente (no comprobado):** oído, celular real, Firefox.
+
+## O56 · Acordes de paso y sus: el juego sigue el peso de cada acorde (2026-12-19)
+
+Segundo paso del plan de las lecciones 5 y 6 del Intermedio (C92 del control).
+
+- **`lo-passing-chords` 0.2.0:** 7 de cada 10 preguntas son de dim7 o m7b5, los que más aparecen en los temas. Suma «¿En qué acorde descansa?» (ii–V–i de una tonalidad menor); la llegada suena solo al responder.
+- **`lo-sus-add9` 0.2.0:** por etapas según la ronda: sus2 y sus4 (1–3), add9 (4–6) y todo mezclado con 7sus4 (7–10).
+- **`chord-core` 0.1.1:** pasa `{ round, rounds }` a `makeQuestion` y admite `playAnswer`, un sonido distinto al responder.
+- Siguen como cuestionarios (solo las lecciones 2, 3, 4 y 8 se arman tocando).
+
