@@ -1,7 +1,7 @@
 {
   "$comment": "Metadatos del OA: subconjunto de IEEE LOM 1484.12.1 (estructura externa) más sus componentes internos (objetivo, contenido, actividad, evaluación).",
   "id": "lo-tensions",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "general": {
     "title": "Tensiones",
     "subtitle": "9, 11, 13 y las alteradas",
@@ -61,7 +61,7 @@
         "text": "Acordia las agrupa: G7(b9), G7(b9,#11,13)."
       }
     ],
-    "activity": "Diez preguntas: qué nota es cada tensión o alteración, las notas de cada acorde y qué acorde forman unas notas.",
+    "activity": "Diez preguntas: arma el acorde tocando raíz, 3ª, 7ª y tensión en tu instrumento, qué nota es cada tensión o alteración, las notas de cada acorde y qué acorde forman unas notas.",
     "evaluation": "Retroalimentación inmediata con la figura y el sonido; al final, el puntaje y un repaso de los errores."
   }
 }
