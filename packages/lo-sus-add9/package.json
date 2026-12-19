@@ -1,6 +1,6 @@
 {
   "name": "@saul-music/lo-sus-add9",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -8,7 +8,7 @@
     "./cover.svg": "./cover.svg"
   },
   "dependencies": {
-    "@saul-music/chord-core": "^0.1.0",
+    "@saul-music/chord-core": "^0.1.1",
     "@saul-music/lo-kit": "^0.1.0",
     "tonal": "^6.7.1"
   },
