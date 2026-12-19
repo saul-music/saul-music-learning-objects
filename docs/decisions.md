@@ -732,3 +732,11 @@ Control C93. Un paquete `@saul-music/lo-advanced` con `mountLesson(n)` (un juego
 - **Ejemplos inventados**, ningún tema nombrado; notas en americana.
 - **Verificado:** 13 pruebas (todos los tipos de pregunta, acordes y campo armónico); con la ruta en el sitio, partidas completas en Chromium (guitarra, teclado y bajo a 360 × 560) y WebKit (iPhone 14) con 0 de 10 sin caber en las diez lecciones y sin errores de página.
 - **Pendiente (no comprobado):** oído, celular real, Firefox; el paquete nace **privado**: hay que hacerlo público en la web antes de que el site lo instale.
+
+## O55 · `lo-tensions`: se arma sin la 5ª, que se puede omitir (2026-12-18)
+
+Control C92 (cierra el juego pendiente de la lección 8 del Intermedio). Cuatro de cada diez preguntas son «Arma el acorde» en guitarra, teclado o bajo. Se piden la raíz, la 3ª, la 7ª y la tensión (en m(add11), raíz, 3ª y 11ª); la 5ª, y la 9ª en m11, se pueden omitir: tocarlas avisa y no cuenta como error (decisión del usuario, opción recomendada).
+
+- `instruments` 0.1.4: `buildNotesQuiz` acepta `optional` (notas del acorde que no se piden); los demás juegos no cambian.
+- **Verificado:** 307 pruebas y build; partidas en Chromium (360 × 560) y WebKit (iPhone 14) en los tres instrumentos, 61 preguntas de armar completadas. Una pregunta de teoría de 90 en Chromium (sin cambios en este PR) sobró 32 px a 360 × 560.
+- **Pendiente (no comprobado):** oído, celular real, Firefox.

@@ -31,7 +31,7 @@
     "@saul-music/lo-strum-rhythm": "^0.1.0",
     "@saul-music/lo-study-song": "^0.1.0",
     "@saul-music/lo-sus-add9": "*",
-    "@saul-music/lo-tensions": "^0.1.0",
+    "@saul-music/lo-tensions": "^0.2.0",
     "@saul-music/lo-tonality": "^0.1.0",
     "@saul-music/theme": "^0.1.0"
   },

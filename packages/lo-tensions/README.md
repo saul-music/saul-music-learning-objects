@@ -19,7 +19,7 @@ Nombrar la nota de cada tensión (9, 11, 13) y de cada alteración (b9, #9, #11,
 
 ## Actividad
 
-Diez preguntas: qué nota es cada tensión o alteración, las notas de cada acorde y qué acorde forman unas notas.
+Diez preguntas: arma el acorde tocando raíz, 3ª, 7ª y tensión en tu instrumento (la 5ª se puede omitir), qué nota es cada tensión o alteración, las notas de cada acorde y qué acorde forman unas notas.
 
 ## Licencia
 

@@ -14,19 +14,22 @@ const ASK = { guitar: "Toca todas sus notas", keyboard: "Toca todas sus notas", 
 
 /**
  * Juzga un toque: "right" (nota del acorde que faltaba), "again" (esa nota ya está), "first" (se tocó otra antes que el bajo
- * pedido) o "wrong" (no es del acorde).
- * @param {{ notes: string[], first?: string }} t
+ * pedido), "optional" (es del acorde pero se puede omitir) o "wrong" (no es del acorde).
+ * @param {{ notes: string[], first?: string, optional?: { note: string, degree: string }[] }} t
  * @param {object[]} done  los toques correctos hasta ahora
  * @param {{ midi: number }} place
  */
 export function judgeNotes(t, done, place) {
   const pc = chroma(place.midi);
   const need = t.notes.map(pitchClass);
-  if (!need.includes(pc)) return "wrong";
+  if (!need.includes(pc)) return optionalOf(t, place.midi) ? "optional" : "wrong";
   if (done.some((p) => chroma(p.midi) === pc)) return "again";
   if (t.first && !done.length && pc !== pitchClass(t.first)) return "first";
   return "right";
 }
+
+/** La nota omitible del acorde que suena en ese MIDI, si la hay. */
+export const optionalOf = (t, midi) => (t.optional ?? []).find((o) => pitchClass(o.note) === chroma(midi));
 
 /** Las notas que aún faltan, en el orden del acorde. */
 export const missingNotes = (t, done) => t.notes.filter((n) => !done.some((p) => chroma(p.midi) === pitchClass(n)));
@@ -46,12 +49,13 @@ export function placeOf(instrument, note, { frets, keys } = {}) {
  * @param {string[]} [t.degrees]  cómo se llama cada nota («raíz», «3ª», «7ª»), para la pista «Falta la 7ª»
  * @param {string} [t.eyebrow]  título de la pregunta si no es un acorde («Arma la escala»); con `ask`, `bigKind`, `recapVerb`, `replayLabel` y `doneLabel`
  * @param {string} [t.first]  la nota que debe tocarse primero (el bajo)
+ * @param {{ note: string, degree: string }[]} [t.optional]  notas del acorde que no se piden («5ª»): al tocarlas, se avisa que se pueden omitir
  * @param {number[]} t.midis  lo que suena al oír el acorde
  * @param {string} t.explain  el comentario al terminar
  * @param {object} [sampler]
  */
 export function buildNotesQuiz(t, sampler) {
-  const spell = spellingOf(t.notes);
+  const spell = spellingOf([...t.notes, ...(t.optional ?? []).map((o) => o.note)]);
   const isKeys = t.instrument === "keyboard";
   const frets = BUILD_FRETS[t.instrument];
   const mark = (name) => (isKeys ? name : pretty(name));
@@ -100,6 +104,7 @@ export function buildNotesQuiz(t, sampler) {
         const verdict = judgeNotes(t, taps, place);
         const n = spell(place.midi);
         if (verdict === "again") return;
+        if (verdict === "optional") { say = `${pretty(n)} es la ${optionalOf(t, place.midi).degree}: se puede omitir.`; return draw(place); }
         if (verdict === "first") { say = `Esa es ${pretty(n)}, del acorde, pero el bajo va primero: ${pretty(t.first)}.`; return draw(place); }
         if (verdict === "wrong") {
           miss = place;

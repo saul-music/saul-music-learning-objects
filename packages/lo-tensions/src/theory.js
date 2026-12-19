@@ -1,5 +1,5 @@
 // Lógica de «Tensiones»: 9, 11 y 13, y las alteradas b9, #9, #11 y b13. Sin DOM ni audio.
-import { buildChoices, buildQuestion, identifyQuestion, midisOf, nameOf, noteAt, notesOf, pick, pickRoot } from "@saul-music/chord-core/theory";
+import { buildChoices, buildQuestion, identifyQuestion, joinNotes, midisOf, nameOf, noteAt, notesOf, pick, pickRoot } from "@saul-music/chord-core/theory";
 
 export const POOL = ["7(b9)", "7(#9)", "7(b13)", "maj7#11", "madd11", "13", "m11", "9"];
 const TENSIONS = { 9: { iv: "9M", from: "la 2ª" }, 11: { iv: "11P", from: "la 4ª" }, 13: { iv: "13M", from: "la 6ª" } };
@@ -32,6 +32,41 @@ export function alterQuestion(rng) {
     type: "alter", eyebrow: "Tensión alterada", big: `${root} → ?`, ask: `¿Qué nota es la ${t} sobre ${root}? (${text})`, choices, correct, answer, choiceKind: "note",
     explain: `La ${t} es ${text}: sobre ${root}, ${answer}.`,
   };
+}
+
+// «Arma el acorde» (O55): se piden raíz, 3ª, 7ª y la tensión; la 5ª (y la 9ª bajo una 11ª o 13ª) se puede omitir.
+// Por sufijo: el nombre de cada intervalo que se pide y el de cada uno que se omite.
+export const ARM = {
+  9: { ask: ["raíz", "3ª", "7ª", "9ª"], skip: { "5P": "5ª" } },
+  "7(b9)": { ask: ["raíz", "3ª", "7ª", "b9"], skip: { "5P": "5ª" } },
+  "7(#9)": { ask: ["raíz", "3ª", "7ª", "#9"], skip: { "5P": "5ª" } },
+  "7(b13)": { ask: ["raíz", "3ª", "7ª", "b13"], skip: { "5P": "5ª" } },
+  "maj7#11": { ask: ["raíz", "3ª", "7ª", "#11"], skip: { "5P": "5ª" } },
+  13: { ask: ["raíz", "3ª", "7ª", "13ª"], skip: { "5P": "5ª" } },
+  m11: { ask: ["raíz", "3ª", "7ª", "11ª"], skip: { "5P": "5ª", "9M": "9ª" } },
+  madd11: { ask: ["raíz", "3ª", "11ª"], skip: { "5P": "5ª" } },
+};
+
+/** Datos de una pregunta de armar, para `buildNotesQuiz`. */
+export function armQuestion(rng, instrument = "guitar") {
+  const suffix = pick(Object.keys(ARM), rng);
+  const root = pickRoot(rng, suffix);
+  const { ask, skip } = ARM[suffix];
+  const all = notesOf(root, suffix);
+  const skipped = Object.entries(skip).map(([iv, degree]) => ({ note: noteAt(root, iv), degree }));
+  const notes = all.filter((n) => !skipped.some((o) => o.note === n));
+  const name = nameOf(root, suffix);
+  const list = ask.join(", ").replace(/, ([^,]+)$/, " y $1");
+  return {
+    type: "arm", instrument, root, suffix, name, notes, degrees: ask, optional: skipped, midis: midisOf(root, suffix),
+    ask: `Toca ${list}`,
+    explain: `${name} = ${joinNotes(all)}. Basta con ${joinNotes(notes)}.`,
+  };
+}
+
+/** Una pregunta al azar con el instrumento: armar tocando 40 %, y el resto, las de teoría de siempre. */
+export function makeInstrumentQuestion(rng = Math.random, instrument = "guitar") {
+  return rng() < 0.4 ? armQuestion(rng, instrument) : makeQuestion(rng);
 }
 
 export function makeQuestion(rng = Math.random) {
