@@ -29,6 +29,12 @@
     "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [],
+  "test": {
+    "recipe": {
+      "arm": 5,
+      "read": 5
+    }
+  },
   "pedagogy": {
     "objective": "Descomponer un cifrado en notas y tocarlo sin la 5ª; en el bajo, raíz y notas guía.",
     "content": [

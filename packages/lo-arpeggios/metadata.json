@@ -42,6 +42,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "build": 4,
+      "step": 3,
+      "whichStep": 3
+    }
+  },
   "pedagogy": {
     "objective": "Armar en tu guitarra el arpegio 1ª – 3ª – 5ª – 8ª de los acordes mayores y menores más usados, y reconocer qué paso ocupa cada nota.",
     "content": [

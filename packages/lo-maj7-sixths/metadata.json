@@ -41,6 +41,16 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "arm": 4,
+      "identify": 1,
+      "difference": 1,
+      "twin": 1,
+      "distance": 1,
+      "ear": 2
+    }
+  },
   "pedagogy": {
     "objective": "Distinguir maj7, 7, m7, 6 y m6 por sus notas y por su sonido.",
     "content": [

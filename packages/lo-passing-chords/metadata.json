@@ -41,6 +41,16 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "build": 2,
+      "identify": 2,
+      "difference": 2,
+      "distance": 1,
+      "twin": 1,
+      "ear": 2
+    }
+  },
   "pedagogy": {
     "objective": "Armar y reconocer dim7, m7b5, aug y mmaj7, y explicar su simetría.",
     "content": [

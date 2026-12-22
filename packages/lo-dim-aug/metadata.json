@@ -42,6 +42,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "move": 4,
+      "identify": 3,
+      "ear": 3
+    }
+  },
   "pedagogy": {
     "objective": "Formar los acordes disminuidos y aumentados moviendo la 5ª del menor y del mayor en el instrumento, y reconocerlos por su forma y por el oído.",
     "content": [

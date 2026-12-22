@@ -42,6 +42,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "ear": 4,
+      "progression": 3,
+      "third": 3
+    }
+  },
   "pedagogy": {
     "objective": "Reconocer de oído si un acorde es mayor o menor, solo y dentro de una progresión, y encontrar en tu guitarra la 3ª que se oyó.",
     "content": [

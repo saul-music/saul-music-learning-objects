@@ -1,7 +1,7 @@
 // OA «Disminuidos y aumentados» (O45): tríadas con la 5ª alterada, en tu instrumento (guitarra, teclado o bajo).
 // Tres preguntas mezcladas, por etapas: mover la 5ª tocando, decir qué acorde es una forma y oír cuál suena.
 import { drawInstrument, focusPlace, IN_YOUR, placeSuffix, spellingOf } from "@saul-music/instruments";
-import { el, forInstrument, instrumentId, mountChoiceQuiz, pretty } from "@saul-music/lo-kit";
+import { el, forInstrument, instrumentId, kindOf, mountChoiceQuiz, pretty } from "@saul-music/lo-kit";
 import { chordName, FRETS, formOf, judgeMove, KEYS, makeQuestion, notesOf } from "./theory.js";
 
 export * from "./theory.js";
@@ -155,7 +155,10 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     cover,
     next,
     className: `lo-dimaug lo-dimaug--${inst}`,
-    makeQuestion: (rng, round) => toQuiz(makeQuestion(rng, inst, round), sampler),
+    makeQuestion: (rng, round) => {
+      const t = makeQuestion(rng, inst, round);
+      return kindOf(t, toQuiz(t, sampler));
+    },
     demo: ({ sampler: s }) => {
       const t = { instrument: inst, root: "C", kind: "dim", notes: notesOf("C", "dim"), ...formOf(inst, "C", "dim") };
       return {

@@ -1,6 +1,6 @@
 // OA «Escalera del acorde» (O41): el arpegio 1ª – 3ª – 5ª – 8ª, en tu instrumento (guitarra, bajo o teclado).
 import { drawInstrument, focusPlace, IN_YOUR, isNote, placeSuffix, spellingOf, tapAnswer } from "@saul-music/instruments";
-import { el, mountChoiceQuiz, noteLabel, pretty } from "@saul-music/lo-kit";
+import { el, kindOf, mountChoiceQuiz, noteLabel, pretty } from "@saul-music/lo-kit";
 import { FRETS, isStepTap, judgeTap, KEYS, ladderPlaces, makeQuestion, qualityLabel, rootPlace, semitonesOf, STEPS } from "./theory.js";
 
 export * from "./theory.js";
@@ -203,8 +203,7 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     className: "lo-arpeggios",
     makeQuestion: (rng, at = {}) => {
       const t = makeQuestion(rng, inst, at);
-      if (t.type === "build") return buildQuiz(t, sampler);
-      return t.type === "step" ? stepQuiz(t, sampler) : whichQuiz(t);
+      return kindOf(t, t.type === "build" ? buildQuiz(t, sampler) : t.type === "step" ? stepQuiz(t, sampler) : whichQuiz(t));
     },
     demo: ({ sampler: s }) => {
       const places = ladderPlaces(inst, rootPlace(inst, "C"), "major");

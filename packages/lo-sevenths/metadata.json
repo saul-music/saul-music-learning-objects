@@ -41,6 +41,17 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "arm": 4,
+      "identify": 1,
+      "difference": 1,
+      "seventh": 1,
+      "resolve": 1,
+      "ear": 1,
+      "interval": 1
+    }
+  },
   "pedagogy": {
     "objective": "Armar y reconocer acordes con 7 y m7, y explicar por qué un acorde con 7 apunta a otro.",
     "content": [

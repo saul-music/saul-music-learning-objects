@@ -40,6 +40,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "build": 4,
+      "identify": 3,
+      "third": 3
+    }
+  },
   "pedagogy": {
     "objective": "Armar un acorde de quinta (raíz y 5ª) en el instrumento, distinguirlo por su forma del mayor y del menor, y oír si un acorde tiene 3ª.",
     "content": [

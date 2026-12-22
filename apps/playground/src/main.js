@@ -285,6 +285,8 @@ function route() {
   const back = h("a", "pg-back", "← Mapa de niveles");
   back.href = "#/";
   const host = h("div");
+  // `?prueba` rinde el juego como prueba (C95), como lo aloja Aprende con `data-lo-test`.
+  if (new URLSearchParams(location.search).has("prueba")) host.setAttribute("data-lo-test", "");
   app.replaceChildren(back, host);
   const playing = gameInstrument(found.metadata, instrument);
   unmount = found.module.mount(host, {

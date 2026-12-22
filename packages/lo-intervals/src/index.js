@@ -1,6 +1,6 @@
 // OA «Ladrillos de la armonía» (O38): medio tono, tono e intervalos, en tu instrumento y de oído.
 import { drawInstrument, IN_YOUR, isNote, noteName, placeSuffix, tapAnswer } from "@saul-music/instruments";
-import { el, mountChoiceQuiz, noteLabel, pretty } from "@saul-music/lo-kit";
+import { el, kindOf, mountChoiceQuiz, noteLabel, pretty } from "@saul-music/lo-kit";
 import { FRETS, KEYS, makeQuestion } from "./theory.js";
 
 export * from "./theory.js";
@@ -119,8 +119,7 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     className: "lo-intervals",
     makeQuestion: (rng) => {
       const t = makeQuestion(rng, inst);
-      if (t.type === "step") return stepQuiz(t, sampler);
-      return t.type === "count" ? countQuiz(t) : earQuiz(t);
+      return kindOf(t, t.type === "step" ? stepQuiz(t, sampler) : t.type === "count" ? countQuiz(t) : earQuiz(t));
     },
     demo: ({ sampler: s }) => {
       const notes = C_CHORD[inst];

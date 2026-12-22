@@ -4,6 +4,8 @@
 
 ## Paso actual
 
+- **Modo prueba para Aprende (O57; `lo-kit` 0.1.5 y los 30 juegos de las lecciones; en PR):** `data-lo-test` rinde el juego como prueba de 10 preguntas fijas por receta (`metadata.test`), sin pistas ni bono, 7 de 10 aprueban, y avisa con `lo:test-result`.
+  **Verificado:** pruebas de recetas con los generadores reales y partidas en Chromium y WebKit con 4 juegos. **Pendiente (no comprobado):** celular real, Firefox y el resto de los juegos en navegador.
 - **Paquete `lo-figures` y marca de agua (O48; en producción desde 2026-12-16 (PR #35)):** figuras de diapositiva como paquete público sin contenido; franja «© Acordia · CC BY 4.0 · uso pedagógico» en el marco de todo juego (`lo-kit` 0.1.3). **Verificado:** 280 pruebas, `artifactory` 0, fit C88 sin cambios por la marca. **Pendiente (no comprobado):** Firefox, celular real; publicar `lo-figures` y `lo-kit` 0.1.3.
 - **«Lee los compases» se dicta de oído (O47, reemplaza a O46; `lo-read-bars` 0.3.0 y `audio` 0.3.0; en producción desde 2026-12-16 (PR #35)):**
   «Dicta el compás» (golpe, sigue o silencio por casilla, con clic y por etapas), casilla que suena con distinta cantidad de golpes y lectura de la

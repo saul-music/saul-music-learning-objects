@@ -41,6 +41,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "name": 4,
+      "fret": 4,
+      "change": 2
+    }
+  },
   "pedagogy": {
     "objective": "Reconocer los acordes de cejilla que salen de la forma de E y de la de A, y decir en qué traste va la cejilla para cada uno.",
     "content": [

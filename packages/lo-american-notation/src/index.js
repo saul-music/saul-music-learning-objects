@@ -1,6 +1,6 @@
 // OA «Do es C»: clave americana y nombres latinos, y la nota en tu instrumento (O37).
 import { drawInstrument, IN_YOUR, isNote, noteName, placeName, placeSuffix, tapAnswer } from "@saul-music/instruments";
-import { drawKeyboard, el, LETTERS, mountChoiceQuiz, pretty, spoken } from "@saul-music/lo-kit";
+import { drawKeyboard, el, kindOf, LETTERS, mountChoiceQuiz, pretty, spoken } from "@saul-music/lo-kit";
 import { FIND_FRETS, KEYS, makeQuestion, midiOf, placesOf, SHOW_FRETS } from "./theory.js";
 
 export * from "./theory.js";
@@ -118,7 +118,10 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     cover,
     next,
     className: "lo-an",
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng, inst), inst, sampler),
+    makeQuestion: (rng) => {
+      const t = makeQuestion(rng, inst);
+      return kindOf(t, toQuiz(t, inst, sampler));
+    },
     demo: ({ sampler: s }) => {
       // Las siete notas en el instrumento: en el teclado con su nombre en español; en el mástil, en los primeros trastes.
       const node = inst === "keyboard"

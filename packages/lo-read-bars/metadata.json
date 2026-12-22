@@ -42,6 +42,23 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "dictate": 5,
+      "ear": 2,
+      "read": 3
+    },
+    "groups": {
+      "read": [
+        "split",
+        "order",
+        "next",
+        "symbol",
+        "section",
+        "meter"
+      ]
+    }
+  },
   "pedagogy": {
     "objective": "Leer la grilla de acordes de un tema: cuánto dura cada acorde, en qué orden se lee y qué significan el arco, el gris, el silencio, la clave de tiempo y el × 2.",
     "content": [

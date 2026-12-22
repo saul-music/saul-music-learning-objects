@@ -2,7 +2,7 @@
 // cuerda», «¿qué nota es?» y el eco (la nota marcada, sin nombre, en otra cuerda u otra octava).
 // Uso: mount(elemento, { sampler, sfx, metadata, cover, next, instrument }) → devuelve una función para desmontar.
 import { drawFretboard, drawInstrument, geometry, IN_YOUR, isNote, noteName, ordinal, placeName, placeSuffix, stringCount, tapAnswer } from "@saul-music/instruments";
-import { drawKeyboard, el, forInstrument, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
+import { drawKeyboard, el, forInstrument, kindOf, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
 import { KEYS, makeQuestion, octaveRelation, octaveZone, OPEN_STRINGS, TUNINGS } from "./theory.js";
 
 export * from "./theory.js";
@@ -224,8 +224,7 @@ export function mount(container, { sampler, sfx, metadata: meta, cover, next, in
     className: "lo-fn",
     makeQuestion: (rng, at) => {
       const t = makeQuestion(rng, inst, at);
-      if (t.type === "tap") return tapQuiz(t, sampler);
-      return t.type === "name" ? nameQuiz(t) : echoQuiz(t, sampler);
+      return kindOf(t, t.type === "tap" ? tapQuiz(t, sampler) : t.type === "name" ? nameQuiz(t) : echoQuiz(t, sampler));
     },
     demo: () => (inst === "keyboard" ? buildKeyDemo(metadata.pedagogy.example, play) : buildDemo(metadata.pedagogy.example, orientation(), play, tuning)),
   });
