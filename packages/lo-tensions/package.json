@@ -1,6 +1,6 @@
 {
   "name": "@saul-music/lo-tensions",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -10,7 +10,7 @@
   "dependencies": {
     "@saul-music/chord-core": "^0.1.0",
     "@saul-music/instruments": "^0.1.4",
-    "@saul-music/lo-kit": "^0.1.0",
+    "@saul-music/lo-kit": "^0.1.5",
     "tonal": "^6.7.1"
   },
   "license": "CC-BY-4.0",

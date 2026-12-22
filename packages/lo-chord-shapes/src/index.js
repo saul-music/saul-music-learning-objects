@@ -1,7 +1,7 @@
 // OA «Manos de acorde» (O43): las formas de los acordes que más usan los temas, en tu instrumento (guitarra, teclado o bajo).
 // Tres preguntas mezcladas: armar el acorde tocando, decir qué acorde es una forma y qué nota suena en un lugar marcado.
 import { drawInstrument, focusPlace, IN_YOUR, placeSuffix } from "@saul-music/instruments";
-import { chordLabel, el, forInstrument, instrumentId, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
+import { chordLabel, el, forInstrument, instrumentId, kindOf, mountChoiceQuiz, pretty, svg } from "@saul-music/lo-kit";
 import {
   degreeOf, FRETS, formOf, judgeBuild, KEYS, makeQuestion, missingOf, parseChord, shapeMidis, shapeOf, spellerOf, stringNumber,
 } from "./theory.js";
@@ -257,7 +257,10 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     cover,
     next,
     className: `lo-chord-shapes lo-chord-shapes--${inst}`,
-    makeQuestion: (rng, at) => toQuiz(makeQuestion(rng, inst, at), sampler),
+    makeQuestion: (rng, at) => {
+      const t = makeQuestion(rng, inst, at);
+      return kindOf(t, toQuiz(t, sampler));
+    },
     demo: ({ sampler: s }) => {
       const node = el("div", { class: `lo-cs__demo${inst === "guitar" ? "" : " lo-cs__demo--keys"}` },
         ["G", "C", "Em"].map((name, i) => {

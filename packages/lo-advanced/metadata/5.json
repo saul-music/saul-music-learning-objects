@@ -29,6 +29,12 @@
     "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [],
+  "test": {
+    "recipe": {
+      "arm": 4,
+      "resolve": 6
+    }
+  },
   "pedagogy": {
     "objective": "Elegir la tensión del V7 según resuelva a mayor o a menor.",
     "content": [

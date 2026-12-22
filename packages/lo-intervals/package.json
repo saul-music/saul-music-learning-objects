@@ -1,6 +1,6 @@
 {
   "name": "@saul-music/lo-intervals",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@saul-music/instruments": "^0.1.1",
-    "@saul-music/lo-kit": "^0.1.2"
+    "@saul-music/lo-kit": "^0.1.5"
   },
   "license": "CC-BY-4.0",
   "repository": {

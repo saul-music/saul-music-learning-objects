@@ -42,6 +42,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "step": 4,
+      "count": 3,
+      "ear": 3
+    }
+  },
   "pedagogy": {
     "objective": "Medir distancias entre notas en tu guitarra: tocar medio tono y un tono arriba o abajo, contar medios tonos y reconocer de oído la 3ª menor, la 3ª mayor, la 5ª justa y la octava.",
     "content": [

@@ -73,6 +73,7 @@ export function buildNotesQuiz(t, sampler) {
     }
   };
   return {
+    kind: "arm",
     eyebrow: t.eyebrow ?? "Arma el acorde",
     big: t.name,
     bigKind: t.bigKind ?? "chord",

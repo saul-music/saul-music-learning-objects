@@ -42,6 +42,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "tap": 4,
+      "name": 3,
+      "echo": 3
+    }
+  },
   "pedagogy": {
     "objective": "Saber qué nota hay en cada traste de la guitarra, del 0 al 12: tocar una nota por su nombre en una cuerda, nombrar la nota de un traste y encontrar la misma nota en otra cuerda.",
     "content": [

@@ -1,6 +1,6 @@
 // OA «Enarmonía: mismo sonido, otro nombre» (O38): las teclas negras con sus dos nombres, en tu instrumento.
 import { drawInstrument, IN_YOUR, isNote, noteName, placeName, placeSuffix, tapAnswer } from "@saul-music/instruments";
-import { el, mountChoiceQuiz, pretty, spoken } from "@saul-music/lo-kit";
+import { el, kindOf, mountChoiceQuiz, pretty, spoken } from "@saul-music/lo-kit";
 import { FRETS, KEYS, makeQuestion } from "./theory.js";
 
 export * from "./theory.js";
@@ -80,7 +80,7 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     className: "lo-enharmonic",
     makeQuestion: (rng) => {
       const t = makeQuestion(rng, inst);
-      return t.type === "find" ? findQuiz(t, sampler) : twinQuiz(t);
+      return kindOf(t, t.type === "find" ? findQuiz(t, sampler) : twinQuiz(t));
     },
     demo: ({ sampler: s }) => {
       const [d, black, e] = D_E[inst];

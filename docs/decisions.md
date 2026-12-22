@@ -750,3 +750,19 @@ Segundo paso del plan de las lecciones 5 y 6 del Intermedio (C92 del control).
 - **`chord-core` 0.1.1:** pasa `{ round, rounds }` a `makeQuestion` y admite `playAnswer`, un sonido distinto al responder.
 - Siguen como cuestionarios (solo las lecciones 2, 3, 4 y 8 se arman tocando).
 
+## O57 · Modo prueba: 10 preguntas fijas por receta, sin pistas (2026-12-22)
+
+Parte de C95 del control (el juego-prueba de Aprende, que homologa cada lección de quien está en seguimiento).
+
+- **`lo-kit` 0.1.5:** `mountChoiceQuiz` se rinde como **prueba** cuando quien lo aloja pone `data-lo-test` en el contenedor (como `data-lo-fit`). Saca las 10 preguntas de la
+  **receta** de `metadata.test` (`recipe`: tipo → cantidad; `groups`: un nombre que reúne varios tipos), **sin repetir**; no suena la nota al mostrarla, ni hay botón de oír, bono, combo ni cronómetro;
+  tras cada respuesta solo dice «Correcto.» o «Incorrecto.», sin revelar la alternativa correcta ni dónde estaba la nota; las explicaciones llegan al final, en el repaso. **7 de 10 aprueban**
+  (`passMark`). No guarda récord ni estrellas y avisa con `lo:test-result` (`{ correct, rounds, pass, passed, answers }`), nunca con `lo:result`. Lógica pura en `test-mode.js`.
+- **Cada pregunta lleva su `kind`** (el `type` de su generador): `kindOf` en los juegos con `toQuiz` propio y `kind: "arm"` en `buildNotesQuiz` (`instruments` 0.1.5). Los de `chord-core` y `lo-barre-chords` ya conservaban `type`.
+- **Recetas en los 30 juegos** de las lecciones (`lo-advanced` en sus 10 `metadata/N.json`), con la proporción de tipos que ya tenía cada juego, y las etapas 4-3-3 donde las hay. En los tres juegos que se arman tocando
+  (`lo-sevenths`, `lo-maj7-sixths`, `lo-slash-chords`) «armar» pesa 4 de 10, como en el juego. Un grupo en `lo-read-bars` (`read`: seis tipos de lectura).
+- **`lo-advanced` 0.1.2:** la pregunta de oído de la lección 2 pedía siempre el V en 4 tonalidades; ahora pide la casa, el viaje o la tensión, en orden al azar y en las 7 tonalidades.
+- **Pruebas:** `test/recipes.test.js` comprueba con los generadores reales que cada receta suma 10, que cada tipo sale y que una partida completa cabe sin repetir ni aflojar la receta (25 semillas por juego);
+  `lo-kit/test/test-mode.test.js` cubre la lógica. **Verificado a mano:** partidas completas en Chromium y WebKit (`?prueba` en el playground) con «Do es C», «Eco en el mástil», «Séptimas» y «La tonalidad»: sin puntos,
+  sin pistas, récord intacto y un solo `lo:test-result`. **Pendiente (no comprobado):** oído en un celular real, Firefox, y las partidas de los otros 26 juegos en navegador.
+

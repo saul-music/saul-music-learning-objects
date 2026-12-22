@@ -41,6 +41,13 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "build": 4,
+      "name": 3,
+      "note": 3
+    }
+  },
   "pedagogy": {
     "objective": "Tocar en el mástil y reconocer las formas de los acordes mayores y menores que más se usan (G, C, D, Em, Am, A, E, Dm, y F y Bm con cejilla), y decir qué nota del acorde suena en cada cuerda.",
     "content": [

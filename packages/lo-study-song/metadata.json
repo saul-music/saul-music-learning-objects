@@ -41,6 +41,12 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "family": 5,
+      "scenario": 5
+    }
+  },
   "pedagogy": {
     "objective": "Clasificar un acorde nuevo en su familia y elegir cómo estudiar un tema con el reproductor.",
     "content": [

@@ -500,3 +500,10 @@
 .lo-tile.is-lose .lo-bass-box .dot { fill: var(--ac-on-lose); }
 .lo-tile.is-lose .lo-bass-box .string, .lo-tile.is-lose .lo-bass-box .nut { stroke: var(--ac-on-lose); }
 .lo-tile .lo-keyboard { max-width: 100%; }
+
+/* Modo prueba (C95): sin puntos ni racha en el marcador, con la figura bloqueada tras responder y las reglas en la portada. */
+.lo-quiz--test .lo-hud__points, .lo-quiz--test .lo-hud__combo { display: none; }
+.lo-panel--answer.is-locked { pointer-events: none; }
+.lo-intro--test { display: grid; gap: .9rem; justify-items: start; max-width: 36rem; margin-inline: auto; padding: 1.4rem 1rem; }
+.lo-test-rules { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; line-height: 1.45; }
+.lo-results--test .lo-results__review[open] ul { text-align: left; }

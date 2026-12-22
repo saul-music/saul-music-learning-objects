@@ -29,6 +29,13 @@
     "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [],
+  "test": {
+    "recipe": {
+      "meter": 4,
+      "tempo": 3,
+      "halves": 3
+    }
+  },
   "pedagogy": {
     "objective": "Contar pulsos de 6/8, 9/8 y 12/8, convertir la figura y leer mitades.",
     "content": [

@@ -41,6 +41,15 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "arm": 4,
+      "bass": 2,
+      "degree": 1,
+      "identify": 2,
+      "line": 1
+    }
+  },
   "pedagogy": {
     "objective": "Leer un acorde con bajo (X/Y), decir qué nota va abajo y qué lugar ocupa en el acorde.",
     "content": [

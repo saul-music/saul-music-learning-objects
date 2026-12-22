@@ -41,6 +41,14 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "build": 2,
+      "identify": 2,
+      "degree": 3,
+      "alter": 3
+    }
+  },
   "pedagogy": {
     "objective": "Nombrar la nota de cada tensión (9, 11, 13) y de cada alteración (b9, #9, #11, b13), y reconocer los acordes que las llevan.",
     "content": [

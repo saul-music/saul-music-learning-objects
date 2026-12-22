@@ -40,6 +40,12 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "find": 5,
+      "twin": 5
+    }
+  },
   "pedagogy": {
     "objective": "Reconocer los dos nombres de cada tecla negra (C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb), encontrarlos en tu guitarra y saber que la tonalidad del tema decide cuál se escribe.",
     "content": [

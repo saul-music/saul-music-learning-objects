@@ -41,6 +41,17 @@
       }
     }
   ],
+  "test": {
+    "recipe": {
+      "build": 2,
+      "identify": 2,
+      "difference": 1,
+      "replaced": 2,
+      "resolve": 1,
+      "compare": 1,
+      "ear": 1
+    }
+  },
   "pedagogy": {
     "objective": "Armar y reconocer sus2, sus4 y add9, y explicar qué pasa con la 3ª en cada uno.",
     "content": [

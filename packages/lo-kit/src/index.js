@@ -9,3 +9,4 @@ export { drawKeyboard } from "./keyboard.js";
 export { closeVoicing, forInstrument, gameInstrument, INSTRUMENT_IDS, INSTRUMENT_LABEL, INSTRUMENT_SLUG, INSTRUMENT_THE, instrumentId } from "./instrument.js";
 export { bassArpeggio, bassPattern, BASS_PATTERNS, BASS_STRINGS, BASS_TUNING, drawBassBox } from "./bass.js";
 export { mountChoiceQuiz } from "./choice-quiz.js";
+export { kindOf, passMark, pickTestQuestion, recipeTotal, signatureOf, slotsOf, TEST_PASS, TEST_ROUNDS } from "./test-mode.js";

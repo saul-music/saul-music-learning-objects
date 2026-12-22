@@ -1,6 +1,6 @@
 {
   "name": "@saul-music/lo-maj7-sixths",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@saul-music/chord-core": "^0.1.0",
-    "@saul-music/instruments": "^0.1.1",
-    "@saul-music/lo-kit": "^0.1.0",
+    "@saul-music/instruments": "^0.1.5",
+    "@saul-music/lo-kit": "^0.1.5",
     "tonal": "^6.7.1"
   },
   "license": "CC-BY-4.0",

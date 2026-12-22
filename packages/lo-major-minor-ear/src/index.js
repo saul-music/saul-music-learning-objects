@@ -1,6 +1,6 @@
 // OA «Luz y sombra» (O42): reconocer de oído si un acorde es mayor o menor, en tu instrumento (guitarra, bajo o teclado).
 import { drawInstrument, IN_YOUR, isNote, placeSuffix, spellingOf, tapAnswer } from "@saul-music/instruments";
-import { chordLabel, el, mountChoiceQuiz, noteLabel, pretty, richText, svg } from "@saul-music/lo-kit";
+import { chordLabel, el, kindOf, mountChoiceQuiz, noteLabel, pretty, richText, svg } from "@saul-music/lo-kit";
 import { chordName, FRETS, isThirdTap, KEYS, makeQuestion, qualityLabel, triad, voicing } from "./theory.js";
 
 export * from "./theory.js";
@@ -174,8 +174,7 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     className: "lo-ear",
     makeQuestion: (rng, at = {}) => {
       const t = makeQuestion(rng, inst, at);
-      if (t.type === "ear") return earQuiz(t, sampler);
-      return t.type === "progression" ? progressionQuiz(t) : thirdQuiz(t, sampler);
+      return kindOf(t, t.type === "ear" ? earQuiz(t, sampler) : t.type === "progression" ? progressionQuiz(t) : thirdQuiz(t, sampler));
     },
     demo: ({ sampler: s }) => {
       const major = voicing(inst, "C", "major");

@@ -2,7 +2,7 @@
 // Tres preguntas mezcladas: armar el acorde tocando, decir si es X, Xm o X5 por su forma y oír si tiene 3ª.
 import { drawInstrument, focusPlace, IN_YOUR, placeSuffix, spellingOf } from "@saul-music/instruments";
 import { drawChordBox } from "@saul-music/lo-chord-shapes";
-import { drawBassBox, el, forInstrument, instrumentId, mountChoiceQuiz, pretty } from "@saul-music/lo-kit";
+import { drawBassBox, el, forInstrument, instrumentId, kindOf, mountChoiceQuiz, pretty } from "@saul-music/lo-kit";
 import { chordName, FRETS, formOf, joinNotes, judgeBuild, KEYS, makeQuestion, missingOf, notesOf } from "./theory.js";
 
 export * from "./theory.js";
@@ -185,7 +185,10 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
     cover,
     next,
     className: `lo-power lo-power--${inst}`,
-    makeQuestion: (rng) => toQuiz(makeQuestion(rng, inst), sampler),
+    makeQuestion: (rng) => {
+      const t = makeQuestion(rng, inst);
+      return kindOf(t, toQuiz(t, sampler));
+    },
     demo: ({ sampler: s }) => {
       const t = { instrument: inst, root: "E", kind: "power", notes: notesOf("E", "power"), ...formOf(inst, "E", "power", () => 0) };
       return {

@@ -1,6 +1,6 @@
 // Bancos de las lecciones 1, 2, 4, 7, 8, 9 y 10 del Avanzado (C93). Sin DOM ni audio; ejemplos inventados.
 import { Interval, Key, Note } from "tonal";
-import { buildChoices, joinNotes, nameOf, pick } from "@saul-music/chord-core/theory";
+import { buildChoices, joinNotes, nameOf, pick, shuffle } from "@saul-music/chord-core/theory";
 import { notesOf as advNotes, CHORDS } from "./theory.js";
 
 const BASIC = {
@@ -60,12 +60,19 @@ export function functionQuestion(rng) {
   return { type: "function", eyebrow: `En ${key} mayor`, big: f.name, bigKind: "chord", ask: "¿Qué función cumple este acorde?", choices, correct, answer, choiceKind: "text", play: play(`▶ Oír ${f.name}`, [chordMidis(f.root, f.suffix)]), playOnAnswer: true, explain: `${f.name} es el grado ${GRADES[f.degree - 1]}: ${answer.toLowerCase()}. ${answer === "Casa" ? "Es donde se descansa." : answer === "Viaje" ? "Sale de casa y va hacia la tensión." : "Pide volver a casa."}` };
 }
 export function earFunctionQuestion(rng) {
-  const key = pick(["C", "G", "D", "F"], rng);
+  const key = pick(MAJ, rng);
   const f = fieldOf(key);
-  const picks = [f[0], f[3], f[4]];
-  const answer = f[4].name;
-  const { choices, correct } = buildChoices(answer, [f[0].name, f[3].name], rng, 3);
-  return { type: "ear-function", eyebrow: "De oído", big: "♪", ask: `Suenan ${picks.map((p) => p.name).join(", ")}. ¿Cuál es la tensión que pide volver a casa?`, choices, correct, answer, choiceKind: "chord", play: play("▶ Oír los tres", picks.map((p) => chordMidis(p.root, p.suffix)), 1.4), autoplay: true, explain: `${answer} es el V: la tensión. ${f[0].name} es casa y ${f[3].name}, viaje.` };
+  // Suenan la casa (I), el viaje (IV) y la tensión (V) en orden al azar, y se pide una de las tres: no siempre la tensión.
+  const roles = [
+    { f: f[0], ask: "¿Cuál es la casa, donde se descansa?" },
+    { f: f[3], ask: "¿Cuál es el viaje, el que sale de casa?" },
+    { f: f[4], ask: "¿Cuál es la tensión que pide volver a casa?" },
+  ];
+  const want = pick(roles, rng);
+  const picks = shuffle(roles.map((r) => r.f), rng);
+  const answer = want.f.name;
+  const { choices, correct } = buildChoices(answer, roles.filter((r) => r !== want).map((r) => r.f.name), rng, 3);
+  return { type: "ear-function", eyebrow: "De oído", big: "♪", ask: `Suenan ${picks.map((p) => p.name).join(", ")}. ${want.ask}`, choices, correct, answer, choiceKind: "chord", play: play("▶ Oír los tres", picks.map((p) => chordMidis(p.root, p.suffix)), 1.4), autoplay: true, explain: `${f[0].name} es casa, ${f[3].name} es viaje y ${f[4].name} es la tensión: el V pide volver a casa.` };
 }
 export const bankL2 = (rng) => (rng() < 0.55 ? functionQuestion(rng) : earFunctionQuestion(rng));
 

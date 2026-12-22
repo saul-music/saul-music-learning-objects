@@ -29,6 +29,12 @@
     "description": "© 2026 Acordia (SAÚL música). Licencia CC BY 4.0: se puede usar y adaptar dando crédito. Muestras de guitarra, piano y bajo: FluidR3_GM (CC BY 3.0)."
   },
   "relation": [],
+  "test": {
+    "recipe": {
+      "function": 5,
+      "ear-function": 5
+    }
+  },
   "pedagogy": {
     "objective": "Distinguir tónica (casa), subdominante (viaje) y dominante (tensión).",
     "content": [

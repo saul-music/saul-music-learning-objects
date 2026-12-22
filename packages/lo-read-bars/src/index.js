@@ -1,5 +1,5 @@
 // OA «Lee los compases»: cómo se lee la grilla de acordes de un tema (para quien toca, no para quien escribe).
-import { chordLabel, el, forInstrument, instrumentId, mountChoiceQuiz, svg } from "@saul-music/lo-kit";
+import { chordLabel, el, forInstrument, instrumentId, kindOf, mountChoiceQuiz, svg } from "@saul-music/lo-kit";
 import { chordMidis, COLUMNS, dictationFeedback, hits, judgeDictation, makeBar, makeQuestion, MARK_WORD, MARKS } from "./theory.js";
 
 export * from "./theory.js";
@@ -158,7 +158,10 @@ export function mount(container, { sampler, sfx, metadata, cover, next, instrume
   const inst = instrumentId(instrument);
   return mountChoiceQuiz(container, {
     metadata: forInstrument(metadata, inst), sampler, sfx, cover, next, className: `lo-readbars lo-readbars--${inst}`,
-    makeQuestion: (rng, round) => toQuiz(makeQuestion(rng, inst, round)),
+    makeQuestion: (rng, round) => {
+      const t = makeQuestion(rng, inst, round);
+      return kindOf(t, toQuiz(t));
+    },
     demo: ({ sampler: s }) => {
       const bars = [makeBar(["C"]), makeBar(["_"]), makeBar([["G", 2], "Am"]), makeBar(["F", "."])];
       return {

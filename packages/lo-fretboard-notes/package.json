@@ -1,6 +1,6 @@
 {
   "name": "@saul-music/lo-fretboard-notes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -13,7 +13,7 @@
   "dependencies": {
     "@saul-music/audio": "^0.3.0",
     "@saul-music/instruments": "^0.1.1",
-    "@saul-music/lo-kit": "^0.1.2",
+    "@saul-music/lo-kit": "^0.1.5",
     "@saul-music/theme": "^0.1.0"
   },
   "license": "CC-BY-4.0",
