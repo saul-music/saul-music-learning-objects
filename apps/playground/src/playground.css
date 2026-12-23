@@ -100,3 +100,7 @@ a:hover { color: var(--ac-accent-hover); }
 .pg-instrument button { font: inherit; font-weight: 700; padding: .3rem .95rem; border: 2px solid var(--ac-line); border-radius: 999px; background: transparent; color: var(--ac-fg); cursor: pointer; }
 .pg-instrument button:hover, .pg-instrument button:focus-visible { border-color: var(--ac-accent); outline: none; }
 .pg-instrument button[aria-pressed="true"] { background: var(--ac-fill); border-color: var(--ac-fill); color: var(--ac-on-fill); }
+
+/* La prueba de curso, a pantalla completa como en Aprende (O58). */
+.pg-full { position: fixed; inset: 0; z-index: 10; background: var(--ac-bg); }
+.pg-tests { margin: 0; }

@@ -11,6 +11,7 @@
   "dependencies": {
     "@saul-music/audio": "^0.3.0",
     "@saul-music/instruments": "^0.1.1",
+    "@saul-music/lo-advanced": "^0.1.0",
     "@saul-music/lo-american-notation": "^0.1.0",
     "@saul-music/lo-arpeggios": "^0.2.0",
     "@saul-music/lo-barre-chords": "^0.1.0",

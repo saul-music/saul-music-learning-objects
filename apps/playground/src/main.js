@@ -7,7 +7,7 @@ import "@saul-music/lo-kit/kit.css";
 import "@saul-music/instruments/style.css";
 import "./playground.css";
 import { createInstrumentSound, currentAudioContext, createSfx, installGestureUnlock, resumeAudio } from "@saul-music/audio";
-import { forInstrument, gameInstrument, INSTRUMENT_IDS, INSTRUMENT_LABEL, INSTRUMENT_SLUG, instrumentId, instrumentOf, levelOf, loadBest, minutesOf, richText, starIcon } from "@saul-music/lo-kit";
+import { forInstrument, gameInstrument, INSTRUMENT_IDS, INSTRUMENT_LABEL, INSTRUMENT_SLUG, instrumentId, instrumentOf, levelOf, loadBest, minutesOf, mountCourseTest, richText, starIcon } from "@saul-music/lo-kit";
 
 import * as americanNotation from "@saul-music/lo-american-notation";
 import americanNotationMeta from "@saul-music/lo-american-notation/metadata.json";
@@ -90,6 +90,8 @@ import tonalityCover from "@saul-music/lo-tonality/cover.svg";
 import * as studySong from "@saul-music/lo-study-song";
 import studySongMeta from "@saul-music/lo-study-song/metadata.json";
 import studySongCover from "@saul-music/lo-study-song/cover.svg";
+import * as advanced from "@saul-music/lo-advanced";
+const advancedMeta = import.meta.glob("../../../packages/lo-advanced/metadata/*.json", { eager: true, import: "default" });
 
 // Registro explícito, en el orden del recorrido. Los prerrequisitos (LOM relation «requires») marcan ese orden.
 const OBJECTS = [
@@ -115,6 +117,17 @@ const OBJECTS = [
   { module: tonality, metadata: tonalityMeta, cover: tonalityCover },
   { module: studySong, metadata: studySongMeta, cover: studySongCover },
 ];
+
+// Los cursos de Aprende, para rendir su prueba de curso (O58) en `#/prueba/<curso>`. `?jugadas=6` simula las lecciones ya jugadas.
+const lesson = ({ module, metadata }) => ({ mount: module.mount, metadata });
+const COURSES = {
+  basico: { title: "Básico", lessons: OBJECTS.slice(0, 10).map(lesson) },
+  intermedio: { title: "Intermedio", lessons: OBJECTS.slice(11).map(lesson) },
+  avanzado: {
+    title: "Avanzado",
+    lessons: Array.from({ length: 10 }, (_, i) => ({ mount: advanced.mountLesson(i + 1), metadata: advancedMeta[`../../../packages/lo-advanced/metadata/${i + 1}.json`] })),
+  },
+};
 
 const INSTRUMENT_KEY = "pg-instrumento";
 /** El instrumento: el de la dirección (`?instrumento=teclado`) si viene, si no el guardado, si no la guitarra. */
@@ -252,6 +265,17 @@ function picker() {
   return box;
 }
 
+/** Enlaces a la prueba de cada curso. */
+function tests() {
+  const box = h("p", "pg-tests", "Prueba de curso: ");
+  for (const [id, { title }] of Object.entries(COURSES)) {
+    const a = h("a", "", title);
+    a.href = `#/prueba/${id}`;
+    box.append(a, " ");
+  }
+  return box;
+}
+
 function gallery() {
   const bests = OBJECTS.map((o) => loadBest(o.metadata.id));
   const totalStars = bests.reduce((a, b) => a + b.stars, 0);
@@ -267,10 +291,28 @@ function gallery() {
     h("h1", "", "Mapa de niveles"),
     h("p", "pg-lead", `${OBJECTS.length} juegos cortos para aprender música, cada uno con una misión. Síguelos en orden: cada nivel prepara el siguiente.`),
     picker(),
-    score);
+    score,
+    tests());
   const map = h("ol", "pg-map");
   map.append(...OBJECTS.map((o, i) => level(o, i, bests[i], i === next)));
   app.replaceChildren(head, map);
+}
+
+/** La prueba de un curso, como la aloja Aprende: a pantalla completa y con su ✕. */
+function courseTest({ title, lessons }) {
+  const host = h("div", "pg-full");
+  host.setAttribute("data-lo-fit", "");
+  host.setAttribute("data-lo-exit", "Volver");
+  host.addEventListener("lo:exit", () => { location.hash = "#/"; });
+  app.replaceChildren(host);
+  const played = Number(new URLSearchParams(location.search).get("jugadas") ?? 0);
+  unmount = mountCourseTest(host, {
+    title,
+    lessons: lessons.map(({ mount, metadata }, i) => {
+      const playing = gameInstrument(metadata, instrument);
+      return { id: metadata.id, title: forInstrument(metadata, playing).general.title, mount, stars: i < played ? null : 0, ctx: { sampler: soundOf(playing), sfx, metadata, instrument: playing } };
+    }),
+  });
 }
 
 function route() {
@@ -279,14 +321,14 @@ function route() {
   const id = location.hash.replace(/^#\/?/, "");
   const idx = OBJECTS.findIndex((o) => o.metadata.id === id);
   scrollTo(0, 0);
+  const course = COURSES[id.replace(/^prueba\//, "")];
+  if (course) return courseTest(course);
   if (idx < 0) return gallery();
   const found = OBJECTS[idx];
   const after = OBJECTS[idx + 1];
   const back = h("a", "pg-back", "← Mapa de niveles");
   back.href = "#/";
   const host = h("div");
-  // `?prueba` rinde el juego como prueba (C95), como lo aloja Aprende con `data-lo-test`.
-  if (new URLSearchParams(location.search).has("prueba")) host.setAttribute("data-lo-test", "");
   app.replaceChildren(back, host);
   const playing = gameInstrument(found.metadata, instrument);
   unmount = found.module.mount(host, {

@@ -766,3 +766,21 @@ Parte de C95 del control (el juego-prueba de Aprende, que homologa cada lección
   `lo-kit/test/test-mode.test.js` cubre la lógica. **Verificado a mano:** partidas completas en Chromium y WebKit (`?prueba` en el playground) con «Do es C», «Eco en el mástil», «Séptimas» y «La tonalidad»: sin puntos,
   sin pistas, récord intacto y un solo `lo:test-result`. **Pendiente (no comprobado):** oído en un celular real, Firefox, y las partidas de los otros 26 juegos en navegador.
 
+## O58 · Prueba de curso: 20 preguntas, 2 de cada lección (2026-12-23)
+
+Parte de C101 del control. **Reemplaza el modo prueba por lección de O57**; las recetas de `metadata.test` siguen y ahora dicen qué tipos de pregunta evalúan cada lección (sus cantidades ya no se usan).
+
+- **`lo-kit` 0.1.6 suma `mountCourseTest(contenedor, { title, lessons })`:** encadena los juegos de un curso en una sola partida. Cada juego se monta con su propio `mount`, así conserva su estilo, su
+  instrumento y su sonido, y pone 2 preguntas; la partida compartida viaja en el contenedor (`COURSE`). **No cambia ningún otro paquete.** Aprueban 14 de 20 (`passMark`).
+- **Las 2 preguntas son de tipos distintos** de la receta (salvo `lo-advanced` 4, que tiene uno solo), una de la mitad de la subida del juego y otra del final (`TEST_STAGES`), sin repetir.
+- **Al responder** solo se dice si acertó; la figura tampoco revela la respuesta. Las explicaciones llegan al final. Sin puntos, racha, récord ni cronómetro.
+- **Resultado:** aciertos por lección y las estrellas ganadas donde la persona no había jugado (`stars`: `null` si ya la jugó). Avisa con `lo:course-result`
+  (`{ correct, rounds, pass, passed, lessons: { id: 0 a 2 } }`). Quien la aloja guarda; salir antes no guarda nada.
+- **Error de O57 corregido:** el modo prueba quitaba el sonido a todas las preguntas, también a las que solo se responden escuchando («¿Mayor o menor?», «Dicta el compás»), que quedaban al azar.
+  Ahora esos tipos (`LISTEN_KINDS`: `ear`, `ear-function`, `dictate`, `progression` y `third`) conservan su sonido y su botón para repetirlo; en los demás es una pista y se quita.
+- **Se retiran** `data-lo-test`, `lo:test-result`, `TEST_ROUNDS` y `recipeTotal`. Aprende usa hoy ese modo con la versión 0.1.5 fija en su lock: **no debe subir a 0.1.6 sin el cambio del sitio** (entrega 2 de C101),
+  porque su «prueba de la lección» se jugaría como partida normal.
+- **Playground:** `#/prueba/basico`, `intermedio` y `avanzado`; `?jugadas=6` simula las lecciones ya jugadas.
+- **Verificado:** las 30 lecciones con los generadores reales, en los tres instrumentos donde cambian; y pruebas completas de 20 preguntas en los tres cursos, en Chromium y WebKit, de 320 a 1.280 px.
+- **Ya estaba así, no se tocó:** a 360 × 560 algunas preguntas de «Eco en el mástil» se desplazan (hasta 53 px), y «Lee los compases» se corta por la derecha en anchos de 360 px o menos.
+- **Pendiente (no comprobado):** oído, celular real y Firefox.

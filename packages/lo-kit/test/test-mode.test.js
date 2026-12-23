@@ -1,20 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { kindOf, passMark, pickTestQuestion, recipeTotal, signatureOf, slotsOf, TEST_PASS, TEST_ROUNDS } from "../src/test-mode.js";
+import { forTest, kindOf, passMark, pickTestQuestion, scoreByLesson, signatureOf, slotsOf } from "../src/test-mode.js";
 
 const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32);
 
 describe("la prueba", () => {
-  it("pide 10 preguntas y 7 aciertos", () => {
-    expect(TEST_ROUNDS).toBe(10);
-    expect(TEST_PASS).toBe(0.7);
-    expect(passMark()).toBe(7);
+  it("se aprueba con 14 de 20, sin que el decimal flotante lo mueva", () => {
+    expect(passMark(20)).toBe(14);
     expect(passMark(10)).toBe(7);
+    expect(passMark(5)).toBe(4);
   });
 
-  it("el 70 % se redondea hacia arriba sin que el decimal flotante lo mueva", () => {
-    expect(passMark(5)).toBe(4);
-    expect(passMark(20)).toBe(14);
-    expect(passMark(3)).toBe(3);
+  it("quita el sonido que es una pista y lo deja donde hay que escuchar para responder", () => {
+    const sound = { onShow: () => 0, replay: { label: "▶" }, onAnswer: () => 0, extras: [{}] };
+    const seen = forTest({ kind: "tap", ask: "x", ...sound });
+    expect([seen.onShow, seen.replay, seen.onAnswer, seen.extras]).toEqual([undefined, undefined, undefined, undefined]);
+    const heard = forTest({ kind: "ear", ask: "x", ...sound });
+    expect(heard.onShow).toBe(sound.onShow);
+    expect(heard.replay).toBe(sound.replay);
+    expect([heard.onAnswer, heard.extras]).toEqual([undefined, undefined]); // sonarían la respuesta
+  });
+
+  it("cuenta los aciertos de cada lección, de 0 a 2", () => {
+    expect(scoreByLesson(["a", "b", "c"], [true, true, false, true, false, false])).toEqual({ a: 2, b: 1, c: 0 });
   });
 
   it("kindOf marca la pregunta con el tipo de su generador y la devuelve", () => {
@@ -24,22 +31,15 @@ describe("la prueba", () => {
   });
 });
 
-describe("slotsOf y recipeTotal", () => {
-  it("cada clave de la receta es una casilla con su cantidad", () => {
-    const slots = slotsOf({ recipe: { a: 3, b: 7 } });
-    expect(slots.map((s) => [s.id, s.left])).toEqual([["a", 3], ["b", 7]]);
-    expect(slots[0].kinds.has("a")).toBe(true);
+describe("slotsOf", () => {
+  it("cada tipo de la receta sale una vez, para que las dos preguntas sean distintas", () => {
+    const slots = slotsOf({ recipe: { a: 3, read: 7 }, groups: { read: ["split", "order"] } });
+    expect(slots.map((s) => [s.id, s.left, [...s.kinds]])).toEqual([["a", 1, ["a"]], ["read", 1, ["split", "order"]]]);
   });
 
-  it("un grupo reúne varios tipos", () => {
-    const [read] = slotsOf({ recipe: { read: 3 }, groups: { read: ["split", "order"] } });
-    expect([...read.kinds]).toEqual(["split", "order"]);
-  });
-
-  it("sin receta no hay casillas", () => {
+  it("un juego con un solo tipo da las dos de ese tipo", () => {
+    expect(slotsOf({ recipe: { a: 10 } })[0].left).toBe(2);
     expect(slotsOf(undefined)).toEqual([]);
-    expect(recipeTotal(undefined)).toBe(0);
-    expect(recipeTotal({ recipe: { a: 4, b: 6 } })).toBe(10);
   });
 });
 
@@ -64,7 +64,7 @@ const toyGame = (rng) => {
   return { kind, ask: `${kind}${n}`, choices: [`${n}`] };
 };
 
-function play(make, test, seed = 3, rounds = TEST_ROUNDS) {
+function play(make, test, seed = 3, rounds = 2) {
   const rng = seeded(seed);
   const slots = slotsOf(test);
   const seen = new Set();
@@ -74,56 +74,27 @@ function play(make, test, seed = 3, rounds = TEST_ROUNDS) {
 }
 
 describe("pickTestQuestion", () => {
-  const test = { recipe: { a: 3, b: 4, c: 3 } };
-
-  it("arma 10 preguntas con la cantidad exacta de cada tipo, sin repetir", () => {
+  it("da dos preguntas distintas y de tipos distintos", () => {
     for (let seed = 1; seed <= 40; seed++) {
-      const drawn = play(toyGame, test, seed);
-      const kinds = drawn.map((d) => d.q.kind).sort();
-      expect(kinds, `semilla ${seed}`).toEqual(["a", "a", "a", "b", "b", "b", "b", "c", "c", "c"]);
-      expect(new Set(drawn.map((d) => signatureOf(d.q))).size).toBe(10);
+      const drawn = play(toyGame, { recipe: { a: 3, b: 4, c: 3 } }, seed);
+      expect(new Set(drawn.map((d) => d.q.kind)).size, `semilla ${seed}`).toBe(2);
       expect(drawn.every((d) => d.exact)).toBe(true);
     }
   });
 
-  it("con un grupo acepta cualquiera de sus tipos", () => {
-    const grouped = { recipe: { read: 4, c: 6 }, groups: { read: ["a", "b"] } };
-    const drawn = play(toyGame, grouped, 5);
-    expect(drawn.filter((d) => d.slot.id === "read")).toHaveLength(4);
-    expect(drawn.filter((d) => ["a", "b"].includes(d.q.kind))).toHaveLength(4);
-  });
-
-  it("si un tipo no sale en una etapa, deja la casilla para una ronda posterior", () => {
-    // `echo` solo sale desde la ronda 5, como en el teclado de «Eco en el mástil».
-    const staged = (rng, at) => {
-      const r = rng();
-      const kind = at.round >= 5 && r < 0.4 ? "echo" : r < 0.7 ? "tap" : "name";
-      return { kind, ask: `${kind}${Math.floor(rng() * 50)}` };
-    };
-    for (let seed = 1; seed <= 30; seed++) {
-      const drawn = play(staged, { recipe: { tap: 4, name: 3, echo: 3 } }, seed);
-      expect(drawn.slice(0, 4).every((d) => d.q.kind !== "echo")).toBe(true);
-      expect(drawn.filter((d) => d.q.kind === "echo")).toHaveLength(3);
-    }
+  it("de un grupo sale solo uno de sus tipos", () => {
+    const drawn = play(toyGame, { recipe: { read: 4, c: 6 }, groups: { read: ["a", "b"] } }, 5);
+    expect(drawn.map((d) => d.slot.id).sort()).toEqual(["c", "read"]);
   });
 
   it("si faltan combinaciones, afloja la repetición antes que quedarse sin pregunta", () => {
-    const poor = () => ({ kind: "a", ask: "siempre la misma" });
-    const drawn = play(poor, { recipe: { a: 10 } }, 1);
-    expect(drawn).toHaveLength(10);
-    expect(drawn[0].exact).toBe(true);
-    expect(drawn.slice(1).every((d) => d.exact === false && d.slot?.id === "a")).toBe(true);
+    const drawn = play(() => ({ kind: "a", ask: "siempre la misma" }), { recipe: { a: 10 } }, 1);
+    expect(drawn.map((d) => d.exact)).toEqual([true, false]);
   });
 
   it("si ningún tipo de la receta sale, devuelve igual una pregunta", () => {
-    const other = () => ({ kind: "z", ask: "otra" });
-    const [first] = play(other, { recipe: { a: 10 } }, 1, 1);
+    const [first] = play(() => ({ kind: "z", ask: "otra" }), { recipe: { a: 10 } }, 1, 1);
     expect(first.q.kind).toBe("z");
     expect(first.slot).toBeNull();
-  });
-
-  it("sin receta no restringe nada", () => {
-    const drawn = play(toyGame, undefined, 2);
-    expect(drawn).toHaveLength(10);
   });
 });
