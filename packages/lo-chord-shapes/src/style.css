@@ -52,4 +52,6 @@
 .lo-game--fit .lo-cs__build { gap: clamp(.3rem, 1cqh, .75rem); }
 .lo-game--fit .lo-cs__say { font-size: .85rem; }
 .lo-game--fit .lo-cs__single { max-width: none; display: flex; justify-content: center; }
-.lo-game--fit .lo-cs__single .lo-cs__box { width: auto; max-width: 220px; }
+/* Ancho explícito, no `auto`: un svg con solo `viewBox` dentro de un flex queda sin tamaño en WebKit (el diagrama no se veía en
+   iPhone) y diminuto en Firefox. El alto sale de la proporción y `fitScreen` lo limita con `max-height`. */
+.lo-game--fit .lo-cs__single .lo-cs__box { width: 220px; max-width: 100%; }
