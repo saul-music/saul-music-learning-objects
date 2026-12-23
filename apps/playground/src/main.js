@@ -328,7 +328,14 @@ function route() {
   const after = OBJECTS[idx + 1];
   const back = h("a", "pg-back", "← Mapa de niveles");
   back.href = "#/";
-  const host = h("div");
+  // `?pantalla=1`: el juego a pantalla completa y de alto fijo, como lo aloja Aprende (el modo `data-lo-fit` del kit).
+  const full = new URLSearchParams(location.search).has("pantalla");
+  const host = full ? h("div", "pg-full") : h("div");
+  if (full) {
+    host.setAttribute("data-lo-fit", "");
+    host.setAttribute("data-lo-exit", "Volver");
+    host.addEventListener("lo:exit", () => { location.hash = "#/"; });
+  }
   app.replaceChildren(back, host);
   const playing = gameInstrument(found.metadata, instrument);
   unmount = found.module.mount(host, {

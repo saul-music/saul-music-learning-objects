@@ -12,4 +12,5 @@
 .lo-game--fit .lo-pw__say { font-size: .8rem; line-height: 1.2; min-height: 0; }
 .lo-game--fit .lo-pw__hint { font-size: 1rem; }
 .lo-game--fit .lo-pw__box { max-width: none; display: flex; justify-content: center; }
-.lo-game--fit .lo-pw__box svg { width: auto; max-width: 190px; }
+/* Ancho explícito, no `auto`: un svg con solo `viewBox` dentro de un flex queda sin tamaño en WebKit (iPhone) y diminuto en Firefox. */
+.lo-game--fit .lo-pw__box svg { width: 190px; max-width: 100%; }

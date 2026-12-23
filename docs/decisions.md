@@ -784,3 +784,15 @@ Parte de C101 del control. **Reemplaza el modo prueba por lección de O57**; las
 - **Verificado:** las 30 lecciones con los generadores reales, en los tres instrumentos donde cambian; y pruebas completas de 20 preguntas en los tres cursos, en Chromium y WebKit, de 320 a 1.280 px.
 - **Ya estaba así, no se tocó:** a 360 × 560 algunas preguntas de «Eco en el mástil» se desplazan (hasta 53 px), y «Lee los compases» se corta por la derecha en anchos de 360 px o menos.
 - **Pendiente (no comprobado):** oído, celular real y Firefox.
+
+## O59 · El diagrama de acorde no se veía en iPhone (2026-12-23)
+
+Error grave hallado por el usuario en un iPhone (capturas de `BUGS/`, 2026-12-23): en «Manos de acorde» (pregunta «¿Qué acorde es?», «Mira el diagrama») el diagrama no aparecía y solo se veían las cuatro alternativas.
+
+- **Causa:** en la pantalla completa de Aprende (`data-lo-fit`, C88) el diagrama quedaba dentro de un `flex` con `width: auto`, y un `svg` que trae solo `viewBox` (sin ancho ni alto) no recibe tamaño de WebKit en esa situación: medía **0 × 0 px**. Chromium y Firefox sí lo dibujan, y por eso no se vio antes. Afectaba a dos juegos: `lo-chord-shapes` (`.lo-cs__single .lo-cs__box`) y `lo-power-chords` (`.lo-pw__box svg`, la forma de la guitarra), solo con `data-lo-fit`; fuera de él (la partida suelta) las reglas son otras y se veían bien.
+- **Arreglo (`lo-chord-shapes` 0.2.2, `lo-power-chords` 0.2.2):** ancho explícito (`width: 220px` y `190px`, con `max-width: 100%`) en vez de `auto`. El alto sale de la proporción del `viewBox` y `fitScreen` lo sigue limitando con `max-height`, así que las figuras se achican igual que antes. No cambia lógica, preguntas ni sonido.
+- **Playground:** `?pantalla=1` monta cualquier juego a pantalla completa y de alto fijo, como lo aloja Aprende (antes solo la prueba de curso entraba en ese modo, y por eso las partidas sueltas del playground nunca ejercitaron `data-lo-fit`).
+- **Verificado en WebKit (iPhone 13, 320 a 768 px de ancho):** con el CSS anterior el diagrama mide 0 × 0 en los dos juegos; con el arreglo mide 220 px de ancho y se achica según el alto. Recorrido de las tres pruebas de curso en los tres instrumentos a 375 × 667 y 390 × 844 (18 combinaciones), buscando cualquier figura de menos de 10 px: con el CSS anterior marca los dos fallos; con el arreglo, ninguno. En las 18 se vieron 19 o 20 de las 20 pantallas; en 5 el recorrido se detuvo en «Dicta el compás», que su script no sabe responder. 556 pruebas.
+- **Aprende debe subir** a `lo-chord-shapes` y `lo-power-chords` 0.2.2 (el sitio las pide con `^0.2.1`): sin ese cambio en su lock, el arreglo no llega a producción.
+- **Pendiente (no comprobado):** un iPhone real con la versión desplegada, y el diagrama de ayuda de «Arma el acorde» (etapa 1) y el de las opciones de «¿Cuál es el acorde?» en un iPhone real.
+- **Lección:** «partidas en Chromium y WebKit» (O43, O44) no probaban la pantalla completa; el motor y el modo de alojamiento cuentan por separado.
