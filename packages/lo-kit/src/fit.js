@@ -72,6 +72,7 @@ export function smallestSide(boxes) {
 }
 
 function smallestTarget(node) {
+  if (node.closest?.(".is-locked")) return null; // en la prueba, la figura ya respondida no se toca: puede achicarse más
   const boxes = [...node.querySelectorAll(TARGETS)].map((t) => t.getBoundingClientRect()).filter((r) => r.width && r.height);
   return boxes.length ? smallestSide(boxes) : null;
 }

@@ -1,9 +1,9 @@
-// Las recetas de la prueba (C95): cada juego de las 30 lecciones declara en su metadata cuántas preguntas de cada tipo pide.
-// Aquí se comprueba contra los generadores reales que la receta suma 10, que cada tipo existe y que se puede armar una partida
-// completa sin tener que aflojar la receta ni repetir preguntas.
+// La prueba de curso (O58): cada juego de las 30 lecciones declara en su metadata qué tipos de pregunta evalúan su lección.
+// Aquí se comprueba contra los generadores reales, en los tres instrumentos, que cada tipo existe, que siempre salen 2 preguntas
+// de tipos distintos sin aflojar la receta, y que toda pregunta que solo se responde escuchando conserva su sonido.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { pickTestQuestion, recipeTotal, slotsOf } from "../packages/lo-kit/src/test-mode.js";
+import { LISTEN_KINDS, PER_LESSON, pickTestQuestion, slotsOf, TEST_STAGES } from "../packages/lo-kit/src/test-mode.js";
 
 import * as american from "../packages/lo-american-notation/src/theory.js";
 import * as intervals from "../packages/lo-intervals/src/theory.js";
@@ -33,29 +33,30 @@ const meta = (path) => JSON.parse(readFileSync(new URL(`../packages/${path}`, im
 
 // Cada juego: de dónde sale su metadata y cómo se llama a su generador (como lo hace su `index.js`).
 const adv = { 1: advBanks.bankL1, 2: advBanks.bankL2, ...advTheory.BANKS3, 4: advBanks.bankL4, 7: advBanks.bankL7, 8: advBanks.bankL8, 9: advBanks.bankL9, 10: advBanks.bankL10 };
+const INSTRUMENTS = ["guitar", "keyboard", "bass"];
+const inEach = (name, make) => INSTRUMENTS.map((inst) => [`${name} (${inst})`, `${name}/metadata.json`, (rng, at) => make(rng, inst, at)]);
 const GAMES = [
-  ["lo-american-notation", "metadata.json", (rng) => american.makeQuestion(rng, "guitar")],
-  ["lo-intervals", "metadata.json", (rng) => intervals.makeQuestion(rng, "guitar")],
-  ["lo-enharmonic-spelling", "metadata.json", (rng) => enharmonic.makeQuestion(rng, "guitar")],
-  ["lo-fretboard-notes", "metadata.json", (rng, at) => fretboard.makeQuestion(rng, "guitar", at)],
-  ["lo-fretboard-notes (teclado)", "lo-fretboard-notes/metadata.json", (rng, at) => fretboard.makeQuestion(rng, "keyboard", at)],
-  ["lo-arpeggios", "metadata.json", (rng, at) => arpeggios.makeQuestion(rng, "guitar", at)],
-  ["lo-major-minor-ear", "metadata.json", (rng, at) => ear.makeQuestion(rng, "guitar", at)],
-  ["lo-chord-shapes", "metadata.json", (rng, at) => shapes.makeQuestion(rng, "guitar", at)],
-  ["lo-power-chords", "metadata.json", (rng) => power.makeQuestion(rng, "guitar")],
-  ["lo-dim-aug", "metadata.json", (rng, at) => dimaug.makeQuestion(rng, "guitar", at)],
-  ["lo-read-bars", "metadata.json", (rng, at) => bars.makeQuestion(rng, "guitar", at)],
-  ["lo-barre-chords", "metadata.json", (rng) => barre.makeQuestion(rng, "guitar")],
-  ["lo-sevenths", "metadata.json", (rng) => sevenths.makeInstrumentQuestion(rng, "guitar")],
-  ["lo-maj7-sixths", "metadata.json", (rng) => maj7.makeInstrumentQuestion(rng, "guitar")],
-  ["lo-slash-chords", "metadata.json", (rng) => slash.makeInstrumentQuestion(rng, "guitar")],
+  ...inEach("lo-american-notation", american.makeQuestion),
+  ...inEach("lo-intervals", intervals.makeQuestion),
+  ...inEach("lo-enharmonic-spelling", enharmonic.makeQuestion),
+  ...inEach("lo-fretboard-notes", fretboard.makeQuestion),
+  ...inEach("lo-arpeggios", arpeggios.makeQuestion),
+  ...inEach("lo-major-minor-ear", ear.makeQuestion),
+  ...inEach("lo-chord-shapes", shapes.makeQuestion),
+  ...inEach("lo-power-chords", power.makeQuestion),
+  ...inEach("lo-dim-aug", dimaug.makeQuestion),
+  ...inEach("lo-read-bars", bars.makeQuestion),
+  ...inEach("lo-barre-chords", barre.makeQuestion),
+  ...inEach("lo-sevenths", sevenths.makeInstrumentQuestion),
+  ...inEach("lo-maj7-sixths", maj7.makeInstrumentQuestion),
+  ...inEach("lo-slash-chords", slash.makeInstrumentQuestion),
   ["lo-passing-chords", "metadata.json", (rng, at) => passing.makeQuestion(rng, at)],
   ["lo-sus-add9", "metadata.json", (rng, at) => sus.makeQuestion(rng, at)],
   ["lo-ninths", "metadata.json", (rng, at) => ninths.makeQuestion(rng, at)],
   ["lo-tensions", "metadata.json", (rng, at) => tensions.makeQuestion(rng, at)],
   ["lo-tonality", "metadata.json", (rng, at) => tonality.makeQuestion(rng, at)],
   ["lo-study-song", "metadata.json", (rng, at) => study.makeQuestion(rng, at)],
-  ...Object.keys(adv).map((n) => [`lo-advanced-${n}`, `lo-advanced/metadata/${n}.json`, (rng) => adv[n](rng, "guitar")]),
+  ...Object.keys(adv).flatMap((n) => INSTRUMENTS.map((inst) => [`lo-advanced-${n} (${inst})`, `lo-advanced/metadata/${n}.json`, (rng) => adv[n](rng, inst)])),
 ].map(([name, file, make]) => {
   const dir = name.replace(/ \(.*\)$/, "").replace(/^(lo-advanced)-\d+$/, "$1");
   return { name, make, file: file.includes("/") ? file : `${dir}/${file}` };
@@ -67,50 +68,43 @@ const dataSignature = (q) => {
   return JSON.stringify([rest, (choices ?? []).map((c) => (typeof c === "string" ? c : c?.text ?? c)).sort(), answer ?? null]);
 };
 
-function partida(make, test, seed) {
+/** Las 2 preguntas de una lección, como las saca `mountCourseTest`. */
+function pareja(make, test, seed) {
   const rng = seeded(seed);
   const slots = slotsOf(test);
   const seen = new Set();
-  const kinds = [];
-  let loose = 0;
-  for (let round = 1; round <= 10; round++) {
-    const at = { round, rounds: 10 };
-    // Las firmas se calculan sobre los datos de la pregunta, que aquí no traen `kind`: se pasa el tipo como `kind`.
-    const { exact, slot, q } = pickTestQuestion({ make: (r, a) => { const t = make(r, a); return { ...t, kind: t.type, ask: dataSignature(t) }; }, rng, at, slots, seen });
-    kinds.push(slot?.id ?? `(${q.kind})`);
-    if (!exact) loose += 1;
-  }
-  return { kinds, loose };
+  // Las firmas se calculan sobre los datos de la pregunta, que aquí no traen `kind`: se pasa el tipo como `kind`.
+  return TEST_STAGES.map((at) => pickTestQuestion({ make: (r, a) => { const t = make(r, a); return { ...t, kind: t.type, ask: dataSignature(t) }; }, rng, at, slots, seen }));
 }
 
-describe.each(GAMES)("receta de $name", ({ name, make, file }) => {
+describe.each(GAMES)("prueba de $name", ({ name, make, file }) => {
   const test = meta(file).test;
-
-  it("declara una receta que suma 10", () => {
-    expect(test, `${file} sin test`).toBeTruthy();
-    expect(recipeTotal(test)).toBe(10);
-  });
-
-  it("todos sus tipos los genera el juego", () => {
-    const seen = new Set();
+  const samples = (() => {
     const rng = seeded(11);
-    for (let i = 0; i < 1500; i++) {
-      const t = make(rng, { round: 1 + (i % 10), rounds: 10 });
-      seen.add(t.type);
-    }
+    return Array.from({ length: 600 }, (_, i) => make(rng, { round: 1 + (i % 10), rounds: 10 }));
+  })();
+
+  it("el juego genera todos los tipos que pide su receta", () => {
+    expect(test, `${file} sin test`).toBeTruthy();
+    const seen = new Set(samples.map((q) => q.type));
     for (const slot of slotsOf(test)) {
       expect([...slot.kinds].some((k) => seen.has(k)), `${name}: «${slot.id}» no sale (salen ${[...seen].join(", ")})`).toBe(true);
     }
   });
 
-  it("arma la partida completa con las cantidades de la receta, sin repetir ni aflojar", () => {
-    const want = Object.fromEntries(Object.entries(test.recipe));
-    for (let seed = 1; seed <= 25; seed++) {
-      const { kinds, loose } = partida(make, test, seed);
-      const got = {};
-      kinds.forEach((k) => { got[k] = (got[k] ?? 0) + 1; });
-      expect(got, `semilla ${seed}`).toEqual(want);
-      expect(loose, `semilla ${seed}: preguntas que hubo que repetir o aflojar`).toBe(0);
+  it("siempre da 2 preguntas distintas, de tipos distintos si los hay", () => {
+    const types = Math.min(PER_LESSON, Object.keys(test.recipe).length);
+    for (let seed = 1; seed <= 40; seed++) {
+      const drawn = pareja(make, test, seed);
+      expect(drawn.every((d) => d.exact), `semilla ${seed}: ${drawn.map((d) => d.q.kind)}`).toBe(true);
+      expect(new Set(drawn.map((d) => d.slot.id)).size, `semilla ${seed}`).toBe(types);
+    }
+  });
+
+  it("una pregunta que suena sin mostrar nada está entre las que conservan su sonido", () => {
+    for (const q of samples) {
+      const onlySound = (q.autoplay && !q.visual) || /de oído|escucha/i.test(`${q.eyebrow ?? ""} ${q.ask ?? ""}`);
+      if (onlySound) expect(LISTEN_KINDS.has(q.type), `${name}: ${q.type}`).toBe(true);
     }
   });
 });
