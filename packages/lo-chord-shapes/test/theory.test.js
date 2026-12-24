@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Note } from "tonal";
 import {
   barreOf, bassArp, buildQuestion, chordFigure, chordNotes, chordsOf, figureMidis, formOf, judgeBuild, makeQuestion, missingOf,
-  nameQuestion, noteQuestion, QUALITIES, ROOTS, shapeMidis, shapeOf, shapesOf, stageOf, STAGE_CHORDS,
+  nameQuestion, noteQuestion, QUALITIES, ROOTS, shapeMidis, shapeOf, shapesOf, stageOf, STAGE_CHORDS, TUNING,
 } from "../src/theory.js";
 
 const seeded = (seed) => () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32);
@@ -118,9 +118,9 @@ describe("Manos de acorde: armar", () => {
     throw new Error(name);
   };
 
-  it("guitarra: cada cuerda en su traste, en cualquier orden; repetirla solo suena", () => {
+  it("guitarra: la forma de ejemplo se arma en cualquier orden; repetir un lugar solo suena", () => {
     const t = build("guitar", "C");
-    expect(t.hint).toBe(false);
+    expect(t.hint).toBeUndefined(); // la ayuda ya no viene sola: se pide con «Pista»
     const done = [];
     for (const p of [...t.targets].reverse()) {
       expect(judgeBuild(t, done, p)).toBe("right");
@@ -130,12 +130,48 @@ describe("Manos de acorde: armar", () => {
     expect(missingOf(t, done)).toEqual([]);
   });
 
-  it("guitarra: la 6ª en C es un error (lleva ×) y otro traste en una cuerda también", () => {
+  it("guitarra: vale cualquier forma con las notas del acorde, no solo la de ejemplo (O60)", () => {
+    const t = build("guitar", "G");
+    // G con la 2ª cuerda en el traste 3 (3 2 0 0 3 3) o al aire (3 2 0 0 0 3): las dos arman G, B y D
+    const voicings = [
+      [[6, 3], [5, 2], [4, 0], [3, 0], [2, 0], [1, 3]],
+      [[6, 3], [5, 2], [4, 0], [3, 0], [2, 3], [1, 3]],
+      [[5, 2], [4, 0], [3, 0]], // solo cuatro notas del acorde, en el centro del mástil
+    ];
+    for (const voicing of voicings) {
+      const done = [];
+      for (const [string, fret] of voicing) {
+        const place = { string, fret, midi: TUNING[6 - string] + fret };
+        expect(judgeBuild(t, done, place)).toBe("right");
+        done.push(place);
+      }
+      expect(missingOf(t, done)).toEqual([]);
+    }
+  });
+
+  it("guitarra: se completa cuando suenan todas sus notas; falta una → el lugar de la forma de ejemplo", () => {
+    const t = build("guitar", "G");
+    const at = (string, fret) => ({ string, fret, midi: TUNING[6 - string] + fret });
+    const done = [at(3, 0), at(4, 0)]; // G y D
+    const left = missingOf(t, done);
+    expect(left).toHaveLength(1); // falta la B
+    expect(left[0].midi % 12).toBe(11);
+  });
+
+  it("guitarra: una nota que no es del acorde es error, en cualquier lugar; cuerdas al aire o sin tocar ya no lo son", () => {
     const t = build("guitar", "C");
-    expect(judgeBuild(t, [], { string: 6, fret: 3, midi: 43 })).toBe("muted");
-    expect(judgeBuild(t, [], { string: 5, fret: 2, midi: 47 })).toBe("wrong");
+    expect(judgeBuild(t, [], { string: 6, fret: 3, midi: 43 })).toBe("right"); // G en la 6ª: es del acorde
+    expect(judgeBuild(t, [], { string: 6, fret: 0, midi: 40 })).toBe("right"); // E al aire
+    expect(judgeBuild(t, [], { string: 5, fret: 1, midi: 46 })).toBe("wrong"); // A♯
+    expect(judgeBuild(t, [], { string: 2, fret: 3, midi: 62 })).toBe("wrong"); // D
+  });
+
+  it("guitarra: otro traste en una cuerda ya tocada vale si es del acorde (reemplaza al anterior)", () => {
+    const t = build("guitar", "C");
     const done = [{ string: 5, fret: 3, midi: 48 }];
+    expect(judgeBuild(t, done, { string: 5, fret: 7, midi: 52 })).toBe("right"); // E en la 5ª
     expect(judgeBuild(t, done, { string: 5, fret: 1, midi: 46 })).toBe("wrong");
+    expect(judgeBuild(t, done, { string: 5, fret: 3, midi: 48 })).toBe("again");
   });
 
   it("guitarra: F se arma con sus seis cuerdas, con la cejilla en el traste 1", () => {
@@ -163,9 +199,8 @@ describe("Manos de acorde: armar", () => {
     expect(missingOf(t, [{ string: 2, fret: 0, midi: 38 }]).map((p) => p.midi)).toEqual([35, 43]);
   });
 
-  it("solo la etapa 1 trae la ayuda", () => {
-    expect(buildQuestion(seeded(1), "guitar", 1).hint).toBe(true);
-    expect(buildQuestion(seeded(1), "guitar", 2).hint).toBe(false);
+  it("ninguna etapa trae la ayuda de entrada: la pregunta no lleva forma ni notas a la vista", () => {
+    for (const stage of [1, 2, 3]) expect(buildQuestion(seeded(1), "guitar", stage).hint).toBeUndefined();
   });
 });
 

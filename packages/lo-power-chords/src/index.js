@@ -55,6 +55,7 @@ const board = (t, marks, { onPick, label } = {}) => drawInstrument({ instrument:
 
 const ASK = { guitar: "Toca su raíz y su 5ª", keyboard: "Toca su raíz y su 5ª", bass: "Toca su 5ª" };
 
+/** La ayuda de «Pista»: no viene sola, la pide la persona. */
 function firstSay(t) {
   if (t.instrument === "guitar") return "La raíz, en la 6ª o la 5ª cuerda; la 5ª, al lado, dos trastes arriba.";
   if (t.instrument === "keyboard") return "Son dos notas: la raíz y la 5ª, en cualquier octava.";
@@ -67,7 +68,8 @@ function buildQuiz(t, sampler) {
   const taps = [];
   const extras = [];
   let miss = null;
-  let say = firstSay(t);
+  let hinted = false;
+  let say = "Cada nota que toques suena y queda marcada.";
   return {
     eyebrow: "Arma el acorde",
     big: t.name,
@@ -91,7 +93,10 @@ function buildQuiz(t, sampler) {
           if (miss) marks.push(at(miss, "miss", named(t, spell(miss.midi))));
         }
         const node = board(t, marks, { label: `${IN_YOUR[t.instrument]}: arma ${t.name}`, onPick: answered ? undefined : (place) => pickAt(place) });
-        box.replaceChildren(wrap(t, node), answered ? "" : el("p", { class: "lo-pw__say", "aria-live": "polite" }, say));
+        const ask = !answered && !hinted
+          ? el("button", { type: "button", class: "lo-btn lo-btn--ghost lo-pw__hintbtn", onclick: () => { hinted = true; say = firstSay(t); draw(); } }, "Pista")
+          : "";
+        box.replaceChildren(wrap(t, node), answered ? "" : el("p", { class: "lo-pw__say", "aria-live": "polite" }, say), ask);
         if (focus && viaKeys) focusPlace(box, focus, { keys: KEYS });
       };
       const pickAt = (place) => {

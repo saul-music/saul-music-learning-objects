@@ -104,12 +104,17 @@ export function buildQuestion(rng, instrument) {
   };
 }
 
-/** ¿Cómo cuenta un toque al armar? "right", "again" (ya está), "extra" (la raíz de arriba, suena), "elsewhere" (nota del acorde en otro lugar) o "wrong". */
+/**
+ * ¿Cómo cuenta un toque al armar? "right", "again" (el mismo lugar, solo suena), "extra" (una nota del acorde que ya suena, p. ej.
+ * la raíz de arriba: suena y no cuenta), "elsewhere" (bajo: nota del acorde en otro lugar) o "wrong".
+ * En guitarra se juzga la nota, no el lugar (O60): la raíz y la 5ª valen en cualquier cuerda y traste.
+ */
 export function judgeBuild(t, done, place) {
-  const isRoot = place.midi % 12 === chroma(t.root);
-  const isFifth = place.midi % 12 === chroma(notesOf(t.root, "power")[1]);
+  const pc = place.midi % 12;
+  const isRoot = pc === chroma(t.root);
+  const isFifth = pc === chroma(notesOf(t.root, "power")[1]);
   if (t.instrument === "keyboard") {
-    if (done.some((p) => p.midi % 12 === place.midi % 12)) return "again";
+    if (done.some((p) => p.midi % 12 === pc)) return "again";
     return isRoot || isFifth ? "right" : "wrong";
   }
   const same = (a, b) => a.string === b.string && a.fret === b.fret;
@@ -119,16 +124,14 @@ export function judgeBuild(t, done, place) {
     if (place.midi === t.start.midi + 12) return "extra";
     return isRoot || isFifth ? "elsewhere" : "wrong";
   }
-  if (t.targets.some((p) => same(p, place))) return "right";
-  if (same(t.shape.octave, place)) return "extra";
-  return isRoot || isFifth ? "elsewhere" : "wrong";
+  if (!isRoot && !isFifth) return "wrong";
+  return done.some((p) => p.midi % 12 === pc) ? "extra" : "right";
 }
 
-/** Lo que falta tocar después de unos toques. */
+/** Lo que falta tocar después de unos toques: por nota (la raíz y la 5ª), en el lugar que se quiera salvo en el bajo. */
 export function missingOf(t, done) {
-  if (t.instrument === "keyboard") return t.targets.filter((p) => !done.some((d) => d.midi % 12 === p.midi % 12));
   if (t.instrument === "bass") return t.targets.filter((p) => !done.some((d) => d.midi === p.midi));
-  return t.targets.filter((p) => !done.some((d) => d.string === p.string && d.fret === p.fret));
+  return t.targets.filter((p) => !done.some((d) => d.midi % 12 === p.midi % 12));
 }
 
 const KINDS = ["power", "major", "minor"];

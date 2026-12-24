@@ -93,26 +93,29 @@ function namedMarks(t, kind = "answer") {
 }
 
 const ASK = {
-  guitar: "Toca cada cuerda que suena, en su traste",
+  guitar: "Toca las notas del acorde en el mástil: vale cualquier forma",
   keyboard: "Toca sus tres teclas",
   bass: "Toca su 3ª, su 5ª y su 8ª",
 };
 
-/** La primera línea de ayuda al armar: en F y Bm, la cejilla. */
-function firstSay(t) {
+/** La ayuda de «Pista»: no viene sola, la pide la persona. En guitarra va con el diagrama de una forma posible. */
+function hintSay(t) {
   if (t.instrument === "keyboard") return `Busca ${t.notes.join(", ")}: en cualquier orden.`;
   if (t.instrument === "bass") return `La 1ª, ${t.root}, ya está. Sube por el mástil.`;
-  if (t.barre) return `${t.name} lleva cejilla en el traste ${t.barre.fret}: toca también las cuerdas que aprieta el índice.`;
-  const muted = t.muted.length ? ` No toques la ${t.muted.map((s) => `${s}ª`).join(" ni la ")}.` : "";
-  return `Una cuerda al aire es el traste 0.${muted}`;
+  const barre = t.barre ? ` En esta forma, el índice hace cejilla en el traste ${t.barre.fret}.` : "";
+  return `${t.name} lleva ${t.notes.join(", ")}: cada una vale en la cuerda y el traste que quieras. Aquí tienes una forma.${barre}`;
 }
 
-/** «Arma el acorde»: cada toque suena y queda marcado; el primer error cierra la pregunta y muestra la forma. */
+/**
+ * «Arma el acorde»: cada toque suena y queda marcado; una nota que no es del acorde cierra la pregunta y muestra una forma. Se
+ * juzga la nota, no el lugar (O60): termina cuando suenan todas las del acorde. La ayuda es el botón «Pista».
+ */
 function buildQuiz(t, sampler) {
   const spell = spellerOf(t);
   const taps = [];
   let miss = null;
-  let say = firstSay(t);
+  let hinted = false;
+  let say = "Cada nota que toques suena y queda marcada.";
   return {
     eyebrow: "Arma el acorde",
     big: t.name,
@@ -132,43 +135,45 @@ function buildQuiz(t, sampler) {
         const marks = taps.map((p) => at(p, "answer", named(t, spell(p.midi))));
         if (t.start) marks.unshift(at(t.start, "source", named(t, t.root)));
         if (answered) {
-          missingOf(t, taps).forEach((p) => marks.push(at(p, "answer", named(t, spell(p.midi)))));
-          if (miss) marks.push(at(miss, "miss", miss.muted ? "×" : named(t, spell(miss.midi))));
+          // Al fallar, una forma posible sin pisar las cuerdas que ya tocó (una cuerda, una nota); al acertar, solo lo que tocó.
+          const rest = t.instrument !== "guitar" ? missingOf(t, taps) : miss ? t.targets.filter((p) => !taps.some((d) => d.string === p.string)) : [];
+          rest.forEach((p) => marks.push(at(p, "answer", named(t, spell(p.midi)))));
+          if (miss) marks.push(at(miss, "miss", named(t, spell(miss.midi))));
         }
         const node = board(t, marks, {
           barre: answered,
           label: `${IN_YOUR[t.instrument]}: arma ${t.name}`,
           onPick: answered ? undefined : (place) => pickAt(place),
         });
-        // En la etapa 1 de la guitarra, el diagrama al lado: del diagrama al mástil.
-        const hint = t.hint && t.instrument === "guitar" && !answered
+        // «Pista»: en guitarra, el diagrama al lado (del diagrama al mástil); en las demás, solo el texto.
+        const diagram = hinted && t.instrument === "guitar" && !answered
           ? el("div", { class: "lo-cs__hint" }, drawChordBox(t.shape, { label: `Diagrama de ${t.name}` }))
           : "";
+        const ask = !answered && !hinted
+          ? el("button", { type: "button", class: "lo-btn lo-btn--ghost lo-cs__hintbtn", onclick: () => { hinted = true; say = hintSay(t); draw(); box.querySelector(".lo-cs__say")?.focus?.(); } }, "Pista")
+          : "";
         box.replaceChildren(
-          el("div", { class: `lo-cs__work${hint ? " has-hint" : ""}` }, hint, wrap(t, node)),
-          answered ? "" : el("p", { class: "lo-cs__say", "aria-live": "polite" }, say),
+          el("div", { class: `lo-cs__work${diagram ? " has-hint" : ""}` }, diagram, wrap(t, node)),
+          answered ? "" : el("p", { class: "lo-cs__say", "aria-live": "polite", tabindex: "-1" }, say),
+          ask,
         );
         if (focus && viaKeys) focusPlace(box, focus, { keys: KEYS });
       };
       const pickAt = (place) => {
         const verdict = judgeBuild(t, taps, place);
-        if (verdict !== "muted") sampler?.play(place.midi);
+        sampler?.play(place.midi);
         if (verdict === "again") return;
         if (verdict === "octave") {
           say = `Esa es ${pretty(spell(place.midi))}, pero en otra octava: el arpegio sube desde la 1ª hasta su 8ª.`;
           return draw(place);
         }
-        if (verdict === "muted") {
-          miss = { ...place, muted: true };
-          return answer(false, { text: `En ${t.name}, la ${place.string}ª cuerda no se toca: en el diagrama lleva ×. ${t.full}.` });
-        }
         if (verdict === "wrong") {
           miss = place;
-          const which = t.instrument === "guitar"
-            ? `En ${t.name}, la ${place.string}ª cuerda va ${(() => { const p = t.places.find((q) => q.string === place.string); return p.fret === 0 ? "al aire" : `en el traste ${p.fret}`; })()}.`
-            : `${t.name} tiene ${t.notes.join(", ")}.`;
-          return answer(false, { text: `Esa es ${spell(place.midi)}${placeSuffix(place)}. ${which} ${t.explain}` });
+          return answer(false, { text: `Esa es ${spell(place.midi)}${placeSuffix(place)}: no es una nota de ${t.name}. ${t.explain}` });
         }
+        // Una cuerda suena una sola nota: otro traste en una cuerda ya tocada reemplaza al anterior.
+        const before = taps.findIndex((p) => p.string === place.string && t.instrument === "guitar");
+        if (before >= 0) taps.splice(before, 1);
         taps.push(place);
         if (!missingOf(t, taps).length) return answer(true, { text: `¡${t.name} armado! ${t.explain}` });
         const left = missingOf(t, taps).length;

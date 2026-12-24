@@ -70,19 +70,21 @@ describe("Acordes de quinta: armar", () => {
     throw new Error(root);
   };
 
-  it("guitarra: la raíz y la 5ª en su lugar, en cualquier orden; la raíz de arriba suena y no cuenta", () => {
+  it("guitarra: la raíz y la 5ª, en cualquier orden; una segunda raíz suena y no cuenta", () => {
     const t = build("guitar", "E");
     const [root, fifth] = t.targets;
     expect(judgeBuild(t, [], fifth)).toBe("right");
     expect(judgeBuild(t, [fifth], fifth)).toBe("again");
     expect(judgeBuild(t, [fifth], root)).toBe("right");
     expect(missingOf(t, [fifth, root])).toEqual([]);
-    expect(judgeBuild(t, [], t.shape.octave)).toBe("extra");
+    expect(judgeBuild(t, [root], t.shape.octave)).toBe("extra"); // la raíz de arriba, con la raíz ya tocada
+    expect(judgeBuild(t, [], t.shape.octave)).toBe("right"); // sola, es la raíz en otro lugar (O60)
   });
 
-  it("guitarra: la misma nota en otro lugar no es error y la 3ª sí", () => {
+  it("guitarra: la raíz y la 5ª valen en cualquier cuerda y traste; la 3ª es error (O60)", () => {
     const t = build("guitar", "E");
-    expect(judgeBuild(t, [], { string: 4, fret: 2, midi: 52 })).toBe("elsewhere"); // E en la 4ª cuerda
+    expect(judgeBuild(t, [], { string: 4, fret: 2, midi: 52 })).toBe("right"); // E en la 4ª cuerda
+    expect(missingOf(t, [{ string: 4, fret: 2, midi: 52 }]).map((p) => p.midi % 12)).toEqual([11]); // falta la 5ª (B)
     expect(judgeBuild(t, [], { string: 3, fret: 1, midi: 56 })).toBe("wrong"); // G#, la 3ª de E
   });
 
