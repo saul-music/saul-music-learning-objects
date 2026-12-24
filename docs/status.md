@@ -4,7 +4,7 @@
 
 ## Paso actual
 
-- **«Arma el acorde» sin pista de entrada y por nota (O60; `lo-chord-shapes` y `lo-power-chords` 0.2.3; en local, rama `feat/lote-c104`, sin push por C104):** cualquier forma con las notas del acorde vale (G `3 2 0 0 0 3` y `3 2 0 0 3 3`); la ayuda es un botón «Pista», a pedido. 559 pruebas; probado en el playground en Chromium y WebKit. **Falta:** iPhone real y que Aprende pida `^0.2.3` al integrar.
+- **«Arma el acorde» sin pista de entrada y por nota (O60; `lo-chord-shapes` y `lo-power-chords` 0.2.3; en local, rama `feat/lote-c104`, sin push por C104):** cualquier forma con las notas del acorde vale (G `3 2 0 0 0 3` y `3 2 0 0 3 3`); la ayuda es un botón «Pista», a pedido. 559 pruebas; probado en el playground en Chromium y WebKit, con «Acordes de quinta» tocado de punta a punta en guitarra, bajo y teclado. **Falta:** iPhone real y que Aprende pida `^0.2.3` al integrar.
 - **El diagrama de acorde no se veía en iPhone (O59; `lo-chord-shapes` y `lo-power-chords` 0.2.2; en PR):** en la pantalla completa de Aprende, WebKit dejaba el diagrama en 0 × 0 px
   («Manos de acorde» y «Acordes de quinta» en guitarra). Arreglado con un ancho explícito. **Verificado:** reproducido y corregido en WebKit; recorrido de las tres pruebas de curso
   en los tres instrumentos (19 o 20 de 20 pantallas) sin figuras de tamaño 0; 556 pruebas. **Falta:** que Aprende suba a 0.2.2 y comprobarlo en un iPhone real.
