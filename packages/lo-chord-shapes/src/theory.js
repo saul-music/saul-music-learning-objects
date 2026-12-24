@@ -190,16 +190,21 @@ const named = (name) => {
 
 // ── Las preguntas ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** «Arma el acorde»: el nombre y el instrumento vacío (en el bajo, con la raíz marcada). En la etapa 1, con ayuda. */
+/**
+ * «Arma el acorde»: el nombre y el instrumento vacío (en el bajo, con la raíz marcada). La ayuda ya no viene sola: la pide la
+ * persona con «Pista». `pcs` son las clases de nota (0 a 11) que lleva el acorde: en guitarra vale cualquier cuerda y traste
+ * con una de ellas (O60), así que `targets` es solo una forma posible, la que se muestra al pedir ayuda o al fallar.
+ */
 export function buildQuestion(rng, instrument, stage = 1) {
   const c = chordFor(rng, stage);
   const form = formOf(instrument, c.name);
   const start = instrument === "bass" ? form.places[0] : null;
   const targets = instrument === "bass" ? form.places.slice(1) : form.places;
+  const pcs = [...new Set([...chordNotes(c.root, c.quality).map((n) => Note.chroma(n)), ...form.places.map((p) => p.midi % 12)])];
   return {
-    type: "build", instrument, stage, ...c, ...form, start, targets, hint: stage === 1,
+    type: "build", instrument, stage, ...c, ...form, start, targets, pcs,
     notes: chordNotes(c.root, c.quality), full: named(c.name),
-    explain: instrument === "guitar" ? `${named(c.name)}${shapeText(form)}.` : `${named(c.name)}.`,
+    explain: instrument === "guitar" ? `${named(c.name)}. Una forma habitual${shapeText(form)}.` : `${named(c.name)}.`,
   };
 }
 
@@ -212,9 +217,11 @@ function shapeText(form) {
 
 /**
  * ¿Cómo cuenta un toque al armar?
- * - "right": una nota que falta; "again": una que ya está (solo suena);
- * - "muted": una cuerda que no se toca en esta forma; "wrong": otra nota (o, en guitarra, otro traste en esa cuerda);
+ * - "right": una nota del acorde; "again": el mismo lugar otra vez (solo suena);
+ * - "wrong": una nota que no es del acorde;
  * - "octave" (bajo): la nota pedida, pero fuera de la octava del arpegio (no cuenta como error).
+ * En guitarra se juzga la nota, no el lugar (O60): `G` vale tanto `3 2 0 0 0 3` como `3 2 0 0 3 3`. Una cuerda con otro traste
+ * reemplaza al toque anterior de esa cuerda, porque una cuerda suena una sola nota.
  */
 export function judgeBuild(t, done, place) {
   if (t.instrument === "keyboard") {
@@ -226,17 +233,24 @@ export function judgeBuild(t, done, place) {
     if (t.targets.some((p) => p.midi === place.midi)) return "right";
     return t.targets.some((p) => p.midi % 12 === place.midi % 12) || place.midi % 12 === t.start.midi % 12 ? "octave" : "wrong";
   }
-  if (t.muted.includes(place.string)) return "muted";
-  const prev = done.find((p) => p.string === place.string);
-  if (prev) return prev.fret === place.fret ? "again" : "wrong";
-  return t.targets.some((p) => p.string === place.string && p.fret === place.fret) ? "right" : "wrong";
+  if (done.some((p) => p.string === place.string && p.fret === place.fret)) return "again";
+  return t.pcs.includes(place.midi % 12) ? "right" : "wrong";
 }
 
-/** Lo que falta por tocar después de unos toques: en el teclado, por nota; en el mástil, por lugar. */
+/**
+ * Lo que falta por tocar después de unos toques. En el teclado, por nota; en guitarra, un lugar de la forma de ejemplo por cada
+ * nota del acorde que aún no suena (da igual en qué cuerda se haya tocado); en el bajo, por lugar.
+ */
 export function missingOf(t, done) {
   if (t.instrument === "keyboard") return t.places.filter((p) => !done.some((d) => d.midi % 12 === p.midi % 12));
   if (t.instrument === "bass") return t.targets.filter((p) => !done.some((d) => d.midi === p.midi));
-  return t.targets.filter((p) => !done.some((d) => d.string === p.string));
+  const heard = new Set(done.map((d) => d.midi % 12));
+  return t.targets.filter((p) => {
+    const pc = p.midi % 12;
+    if (heard.has(pc)) return false;
+    heard.add(pc); // un solo lugar por nota que falta
+    return true;
+  });
 }
 
 /** Distractores de un acorde: el gemelo (misma raíz, la otra calidad) si es de la ruta, y otros de la etapa. */

@@ -48,6 +48,8 @@
 .lo-cs__work > .lo-ins-tap, .lo-cs__work > svg { flex: 1 1 auto; min-width: 0; }
 .lo-cs__hint { flex: 0 0 auto; width: clamp(84px, 26%, 130px); }
 .lo-cs__say { margin: 0; text-align: center; font-size: .95rem; color: var(--ac-fg-muted); min-height: 1.4em; }
+.lo-cs__hintbtn { justify-self: center; }
+.lo-game--fit .lo-cs__hintbtn { padding-block: .2rem; font-size: .85rem; }
 .lo-cs__demo-item .lo-board, .lo-cs__demo-item .lo-keyboard { width: 100%; height: auto; }
 .lo-game--fit .lo-cs__build { gap: clamp(.3rem, 1cqh, .75rem); }
 .lo-game--fit .lo-cs__say { font-size: .85rem; }

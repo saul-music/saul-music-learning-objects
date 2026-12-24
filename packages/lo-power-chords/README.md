@@ -21,9 +21,9 @@ Armar un acorde de quinta (raíz y 5ª) en el instrumento, distinguirlo por su f
 
 Diez preguntas de tres tipos mezclados, con las 12 raíces desde el inicio:
 
-- **Arma el acorde (4 de cada 10).** El nombre y el instrumento vacío: en guitarra se toca la raíz y la 5ª en su lugar del mástil
-  (trastes 0 a 9); la raíz de arriba suena pero no cuenta; la misma nota en otro lugar avisa sin penalizar y una nota que no es del
-  acorde cierra la pregunta. En el teclado, las dos teclas en cualquier octava. En el bajo, la raíz viene marcada y se toca su 5ª.
+- **Arma el acorde (4 de cada 10).** El nombre y el instrumento vacío: en guitarra se tocan la raíz y la 5ª donde se quiera del mástil
+  (trastes 0 a 9), porque se juzga la nota y no el lugar (O60); repetir una nota ya tocada avisa sin penalizar y una nota que no es
+  del acorde cierra la pregunta. El botón «Pista» (a pedido, nunca de entrada) dice dónde buscar. En el teclado, las dos teclas en cualquier octava. En el bajo, la raíz viene marcada y se toca su 5ª.
 - **¿Es X, Xm o X5? (3 de 10).** La forma (diagrama, teclas o arpegio) y las tres calidades de la misma raíz: hay que mirar si hay 3ª.
 - **¿Tiene 3ª? (3 de 10).** Suena un acorde; sí (mayor o menor) o no (de quinta). Al responder se ve en tu instrumento.
 

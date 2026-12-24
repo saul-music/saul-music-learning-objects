@@ -22,9 +22,11 @@ Bm con cejilla), y decir qué nota del acorde suena en cada cuerda.
 
 Diez preguntas por etapas, de tres tipos mezclados:
 
-- **Arma el acorde (4 de cada 10).** El nombre y el mástil vacío, del traste 0 al 4: se toca cada cuerda que suena en su
-  traste, en cualquier orden. Cada toque suena y queda marcado; tocar una cuerda que no va (la × del diagrama) o otro traste
-  cierra la pregunta y muestra la forma, con la cejilla en F y Bm. En la etapa 1, el diagrama queda al lado del mástil.
+- **Arma el acorde (4 de cada 10).** El nombre y el mástil vacío, del traste 0 al 4, sin diagrama a la vista: se tocan las
+  notas del acorde donde se quiera y en cualquier orden, porque se juzga la nota y no el lugar (O60); la pregunta termina
+  cuando suenan todas (G vale como 3 2 0 0 0 3 y como 3 2 0 0 3 3). Cada toque suena y queda marcado; una nota que no es del
+  acorde cierra la pregunta y muestra una forma habitual, con la cejilla en F y Bm. El botón «Pista» (a pedido, nunca de
+  entrada) dice qué notas lleva el acorde y, en guitarra, muestra el diagrama de una forma.
 - **¿Qué acorde es? (3 de 10).** El diagrama, con cuatro alternativas de la etapa y, si existe, el mismo acorde en la otra
   calidad (E y Em).
 - **¿Qué nota suena en esta cuerda? (3 de 10).** La forma en el mástil con un lugar marcado: al responder se ven todas las
@@ -35,7 +37,7 @@ de los nuevos). Las formas son las de chords-db que muestra el sitio. Sin sépti
 
 ## Evaluación
 
-Retroalimentación inmediata: cada toque suena y el acorde suena cuerda por cuerda y junto; un error muestra la forma completa.
+Retroalimentación inmediata: cada toque suena y el acorde suena cuerda por cuerda y junto; una nota ajena al acorde muestra una forma habitual.
 Al final, el puntaje y un repaso de los errores.
 
 ## En teclado y bajo (O30, O43)
